@@ -1,0 +1,207 @@
+<main class="page-content operations-screen" id="operaciones">
+    <section class="page-heading operations-heading" aria-labelledby="operations-title">
+      <div>
+        <p class="eyebrow">GESTIÓN DEL NEGOCIO</p>
+        <h1 id="operations-title">Operaciones</h1>
+        <p class="page-description">Selecciona una reserva para entregar el equipo o registrar su recolección.</p>
+      </div>
+      <span class="article-sample-badge">Datos de muestra</span>
+    </section>
+
+    <section class="occupation-day-panel" aria-label="Día de ocupación">
+      <strong>Día de ocupación</strong>
+      <label><input type="radio" name="occupation-day" checked disabled /> Hoy</label>
+      <label><input type="radio" name="occupation-day" disabled /> Otro día</label>
+      <label class="operation-date-field">
+        <span>Fecha</span>
+        <input type="date" value="2025-12-05" disabled />
+      </label>
+    </section>
+
+    <div class="operations-board">
+      <section class="panel operations-table-panel" aria-labelledby="delivery-table-title">
+        <div class="operations-table-heading">
+          <div>
+            <p class="eyebrow">SALIDA DE EQUIPO</p>
+            <h2 id="delivery-table-title">Entregas</h2>
+          </div>
+          <span>{{ deliveryReservations.length }} reservas</span>
+        </div>
+        <div class="operation-table-scroll" role="region" aria-label="Tabla desplazable de entregas" tabindex="0">
+          <table class="operations-table">
+            <thead>
+              <tr><th scope="col">Folio</th><th scope="col">Creación</th><th scope="col">Cliente</th><th scope="col">Piezas</th><th scope="col">Total</th></tr>
+            </thead>
+            <tbody>
+              @for (reservation of deliveryReservations; track reservation.folio) {
+                <tr>
+                  <td><a class="operation-folio-link" [attr.aria-label]="'Confirmar entrega de ' + reservation.folio" routerLink="/operaciones" fragment="confirmar-entrega" (click)="selectOperation(reservation)">#{{ reservation.folio }}</a></td>
+                  <td>{{ reservation.creation }}</td>
+                  <td>{{ reservation.client }}</td>
+                  <td>{{ reservation.pieces }}</td>
+                  <td class="operation-total">{{ reservation.total }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel operations-table-panel" aria-labelledby="collection-table-title">
+        <div class="operations-table-heading">
+          <div>
+            <p class="eyebrow">REGRESO DE EQUIPO</p>
+            <h2 id="collection-table-title">Recolecciones</h2>
+          </div>
+          <span>{{ collectionReservations.length }} reservas</span>
+        </div>
+        <div class="operation-table-scroll" role="region" aria-label="Tabla desplazable de recolecciones" tabindex="0">
+          <table class="operations-table">
+            <thead>
+              <tr><th scope="col">Folio</th><th scope="col">Creación</th><th scope="col">Cliente</th><th scope="col">Piezas</th><th scope="col">Total</th></tr>
+            </thead>
+            <tbody>
+              @for (reservation of collectionReservations; track reservation.folio) {
+                <tr>
+                  <td><a class="operation-folio-link" [attr.aria-label]="'Registrar recolección de ' + reservation.folio" routerLink="/operaciones" fragment="confirmar-recoleccion" (click)="selectOperation(reservation)">#{{ reservation.folio }}</a></td>
+                  <td>{{ reservation.creation }}</td>
+                  <td>{{ reservation.client }}</td>
+                  <td>{{ reservation.pieces }}</td>
+                  <td class="operation-total">{{ reservation.total }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+@if (fragment() === 'confirmar-entrega') {
+<section class="operation-modal-overlay is-open" id="confirmar-entrega" role="dialog" aria-modal="true" aria-labelledby="delivery-confirm-title">
+    <a class="operation-modal-backdrop" routerLink="/operaciones" fragment="operaciones" aria-label="Cerrar confirmación de entrega"></a>
+    @if (selectedOperation(); as operation) {
+      <div class="operation-dialog delivery-confirm-dialog">
+        <a class="operation-dialog-close" routerLink="/operaciones" fragment="operaciones" aria-label="Cerrar confirmación de entrega">×</a>
+        <p class="eyebrow">SALIDA DE EQUIPO</p>
+        <h2 id="delivery-confirm-title">Confirmar entrega · #{{ operation.folio }}</h2>
+        <div class="delivery-confirm-details">
+          <div class="delivery-detail-grid">
+            <div><span>Período de renta</span><strong>04 dic — 06 dic, 2025</strong></div>
+            <div><span>Fecha de creación</span><strong>{{ operation.creation }}</strong></div>
+            <div><span>Cliente</span><strong>{{ operation.client }}</strong></div>
+            <div><span>Dirección</span><strong>Salón Jardín · Coyoacán</strong></div>
+            <div><span>Cantidad de artículos</span><strong>3 artículos</strong></div>
+            <div><span>Cantidad de piezas</span><strong>{{ operation.pieces }} piezas</strong></div>
+          </div>
+          <div class="delivery-confirm-total">
+            <div><span>Monto de artículos</span><strong>$7,500</strong></div>
+            <div><span>Monto de garantía</span><strong>$950</strong></div>
+            <div class="delivery-final-total"><span>Total de la reserva</span><strong>{{ operation.total }} MXN</strong></div>
+          </div>
+          <fieldset class="delivery-time-fieldset">
+            <legend>Fecha y hora de entrega</legend>
+            <div class="delivery-time-options">
+              <label><input type="radio" name="delivery-time-option" checked /> Actual</label>
+              <label><input type="radio" name="delivery-time-option" /> Otra fecha</label>
+            </div>
+            <div class="delivery-date-fields">
+              <label class="article-field"><span>Fecha</span><input type="date" value="2025-12-05" /></label>
+              <label class="article-field"><span>Hora</span><input type="time" value="09:00" /></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="operation-dialog-actions">
+          <a class="operation-action-button operation-action-cancel" routerLink="/operaciones" fragment="operaciones">Volver</a>
+          <a class="operation-action-button operation-action-confirm" routerLink="/operaciones" fragment="operaciones">Confirmar entrega</a>
+        </div>
+      </div>
+    }
+  </section>
+  }
+
+  @if (fragment() === 'confirmar-recoleccion') {
+    <section class="operation-modal-overlay is-open" id="confirmar-recoleccion" role="dialog" aria-modal="true" aria-labelledby="collection-confirm-title">
+    <a class="operation-modal-backdrop" routerLink="/operaciones" fragment="operaciones" aria-label="Cerrar confirmación de recolección"></a>
+    @if (selectedOperation(); as operation) {
+      <div class="operation-dialog collection-confirm-dialog">
+        <a class="operation-dialog-close" routerLink="/operaciones" fragment="operaciones" aria-label="Cerrar confirmación de recolección">×</a>
+        <p class="eyebrow">REGRESO DE EQUIPO</p>
+        <h2 id="collection-confirm-title">Registrar recolección · #{{ operation.folio }}</h2>
+        <div class="collection-dialog-grid">
+          <aside class="collection-reservation-summary">
+            <div><span>Período</span><strong>04 dic — 06 dic, 2025</strong></div>
+            <label class="article-field"><span>Fecha de recolección</span><input type="date" value="2025-12-05" /></label>
+            <div><span>Cliente</span><strong>{{ operation.client }}</strong></div>
+            <div><span>Dirección</span><strong>Salón Jardín · Coyoacán</strong></div>
+            <div class="collection-counts">
+              <span><b>3</b> artículos</span>
+              <span><b>{{ operation.pieces }}</b> piezas</span>
+            </div>
+            <div class="collection-financial-summary">
+              <div><span>Monto de artículos</span><strong>$7,500</strong></div>
+              <div><span>Garantía recibida</span><strong>$950</strong></div>
+              <div><span>Devolución de garantía</span><strong>$950</strong></div>
+              <div class="collection-final-total"><span>Total de la reserva</span><strong>{{ operation.total }}</strong></div>
+            </div>
+          </aside>
+
+          <section class="collection-capture" aria-labelledby="piece-capture-title">
+            <div class="collection-capture-heading">
+              <h3 id="piece-capture-title">Captura de piezas</h3>
+              <p>Indica las piezas intactas, dañadas o perdidas.</p>
+            </div>
+            <div class="collection-capture-list" role="region" aria-label="Lista desplazable de piezas de los artículos" tabindex="0">
+              <article class="collection-capture-item">
+                <div class="collection-item-heading">
+                  <span class="collection-item-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><rect x="7" y="13" width="34" height="23" rx="4" /><path d="m15 13 3-5h12l4 5" /><circle cx="24" cy="24" r="8" /><circle cx="24" cy="24" r="4" /></svg>
+                  </span>
+                  <div><strong>Sony Alpha A7 IV</strong><span>Cámara mirrorless full-frame</span></div>
+                  <b>2 piezas</b>
+                </div>
+                <div class="collection-piece-inputs">
+                  <label><span>Intactas</span><input type="number" min="0" value="2" /></label>
+                  <label><span>Dañadas</span><input type="number" min="0" value="0" /></label>
+                  <label><span>Perdidas</span><input type="number" min="0" value="0" /></label>
+                </div>
+              </article>
+              <article class="collection-capture-item">
+                <div class="collection-item-heading">
+                  <span class="collection-item-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M16 7h16l4 7v20l-4 7H16l-4-7V14l4-7Z" /><circle cx="24" cy="24" r="12" /><circle cx="24" cy="24" r="6" /></svg>
+                  </span>
+                  <div><strong>Lente Sony 24-70 mm</strong><span>Objetivo zoom estándar</span></div>
+                  <b>1 pieza</b>
+                </div>
+                <div class="collection-piece-inputs">
+                  <label><span>Intactas</span><input type="number" min="0" value="1" /></label>
+                  <label><span>Dañadas</span><input type="number" min="0" value="0" /></label>
+                  <label><span>Perdidas</span><input type="number" min="0" value="0" /></label>
+                </div>
+              </article>
+              <article class="collection-capture-item">
+                <div class="collection-item-heading">
+                  <span class="collection-item-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><rect x="18" y="5" width="12" height="25" rx="6" /><path d="M13 23v3a11 11 0 0 0 22 0v-3M24 37v6m-7 0h14" /></svg>
+                  </span>
+                  <div><strong>Micrófono inalámbrico</strong><span>Audio · Sistema de mano</span></div>
+                  <b>3 piezas</b>
+                </div>
+                <div class="collection-piece-inputs">
+                  <label><span>Intactas</span><input type="number" min="0" value="3" /></label>
+                  <label><span>Dañadas</span><input type="number" min="0" value="0" /></label>
+                  <label><span>Perdidas</span><input type="number" min="0" value="0" /></label>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+        <div class="operation-dialog-actions">
+          <a class="operation-action-button operation-action-cancel" routerLink="/operaciones" fragment="operaciones">Cancelar</a>
+          <a class="operation-action-button operation-action-confirm" routerLink="/operaciones" fragment="operaciones">Confirmar recolección</a>
+        </div>
+      </div>
+    }
+  </section>
+}
