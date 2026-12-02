@@ -1,0 +1,412 @@
+@if (fragment() === null || fragment() === 'articulos') {
+<main class="page-content catalog-screen" id="articulos">
+    <section class="page-heading catalog-heading" aria-labelledby="catalog-title">
+      <div>
+        <p class="eyebrow">INVENTARIO</p>
+        <h1 id="catalog-title">Catálogo de artículos</h1>
+        <p class="page-description">Administra el equipo disponible para renta.</p>
+      </div>
+      <a class="catalog-add-button" routerLink="/articulos" fragment="nuevo-articulo">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+        Agregar artículo
+      </a>
+    </section>
+
+    <div class="catalog-browser">
+      <aside class="panel catalog-filters" aria-label="Filtros de artículos">
+        <div class="catalog-filter-heading">
+          <h2>Filtros</h2>
+          <span>Limpiar</span>
+        </div>
+        <fieldset class="catalog-price-filter">
+          <legend>Precio por día</legend>
+          <label>
+            <span>Precio mínimo</span>
+            <input type="text" value="$ 0" disabled />
+          </label>
+          <label>
+            <span>Precio máximo</span>
+            <input type="text" value="$ 5,000" disabled />
+          </label>
+        </fieldset>
+        <fieldset class="catalog-category-filter">
+          <legend>Categoría</legend>
+          <label><input type="checkbox" checked disabled /> <span>Cámaras</span><small>12</small></label>
+          <label><input type="checkbox" disabled /> <span>Lentes</span><small>8</small></label>
+          <label><input type="checkbox" disabled /> <span>Audio</span><small>10</small></label>
+          <label><input type="checkbox" disabled /> <span>Video</span><small>9</small></label>
+          <label><input type="checkbox" disabled /> <span>Iluminación</span><small>7</small></label>
+          <label><input type="checkbox" disabled /> <span>Accesorios</span><small>5</small></label>
+        </fieldset>
+        <div class="catalog-stock-note">
+          <span class="stock-note-dot" aria-hidden="true"></span>
+          Existencias disponibles
+        </div>
+      </aside>
+
+      <section class="panel catalog-results" aria-label="Artículos del catálogo">
+        <div class="catalog-toolbar">
+          <label class="catalog-search">
+            <span class="sr-only">Buscar por nombre</span>
+            <input type="search" placeholder="Buscar por nombre" disabled />
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="m13 13 4 4" />
+            </svg>
+          </label>
+          <div class="catalog-pagination" aria-label="Paginación de artículos">
+            <button type="button" disabled aria-label="Página anterior">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+            </button>
+            <span><strong>1</strong> de 33</span>
+            <button type="button" disabled aria-label="Página siguiente">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="catalog-cards-scroll">
+          <div class="catalog-card-grid">
+            @for (article of catalogArticles(); track article.id) {
+              <article class="catalog-card">
+                <div class="catalog-product-visual" [attr.data-image-index]="article.imageIndex">
+                  <span class="catalog-category-tag">{{ article.category }}</span>
+                  <div class="catalog-product-art" role="img" [attr.aria-label]="'Imagen ' + (article.imageIndex + 1) + ' de ' + article.name">
+                    @switch (article.kind) {
+                      @case ('camera') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="23" width="76" height="48" rx="8" /><path d="m38 23 7-11h29l8 11" /><circle cx="60" cy="47" r="17" /><circle cx="60" cy="47" r="9" /><path d="M84 31h5" /></svg>
+                      }
+                      @case ('lens') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M37 18h46l9 12v31l-9 12H37l-9-12V30l9-12Z" /><circle cx="60" cy="45" r="23" /><circle cx="60" cy="45" r="13" /><path d="M39 18v12m42-12v12M28 34h9m46 0h9M28 56h9m46 0h9" /></svg>
+                      }
+                      @case ('speaker') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M38 12h44a6 6 0 0 1 6 6v54a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z" /><circle cx="60" cy="37" r="15" /><circle cx="60" cy="37" r="6" /><circle cx="60" cy="64" r="8" /><path d="M52 18h16" /></svg>
+                      }
+                      @case ('projector') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M28 25h64a8 8 0 0 1 8 8v29a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8V33a8 8 0 0 1 8-8Z" /><circle cx="69" cy="46" r="14" /><circle cx="69" cy="46" r="7" /><path d="m43 25 8-10h20l8 10M49 70l-5 7m32-7 5 7" /></svg>
+                      }
+                      @case ('microphone') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="48" rx="12" /><path d="M39 43v6a21 21 0 0 0 42 0v-6M60 70v10m-13 0h26M53 24h14M53 32h14M53 40h14" /></svg>
+                      }
+                      @case ('lighting') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M37 15h46l8 8v38l-8 8H37l-8-8V23l8-8Z" /><circle cx="60" cy="42" r="18" /><circle cx="60" cy="42" r="10" /><path d="M44 69v8m32-8v8M40 77h40" /></svg>
+                      }
+                      @case ('monitor') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="16" width="70" height="48" rx="6" /><path d="M48 75h24m-12-11v11" /><path d="m46 40 9 9 20-20" /></svg>
+                      }
+                      @case ('console') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="17" width="76" height="56" rx="7" /><path d="M34 28h8m10 0h8m10 0h8m10 0h8M37 39v19m14-19v19m14-19v19m14-19v19m-42 9h43" /><circle cx="41" cy="63" r="2" /><circle cx="55" cy="63" r="2" /><circle cx="69" cy="63" r="2" /><circle cx="83" cy="63" r="2" /></svg>
+                      }
+                      @case ('tripod') {
+                        <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="43" y="12" width="34" height="24" rx="4" /><circle cx="60" cy="24" r="7" /><path d="M60 36v18m0 0L39 79m21-25 21 25m-21-25v25m-24-9h48" /></svg>
+                      }
+                    }
+                  </div>
+                  <div class="catalog-image-controls">
+                    <button type="button" [attr.aria-label]="'Imagen anterior de ' + article.name" (click)="moveCatalogImage(article.id, -1)">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+                    </button>
+                    <span>{{ article.imageIndex + 1 }} / 3</span>
+                    <button type="button" [attr.aria-label]="'Imagen siguiente de ' + article.name" (click)="moveCatalogImage(article.id, 1)">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="catalog-card-body">
+                  <span class="catalog-item-code">{{ article.id }}</span>
+                  <h2>{{ article.name }}</h2>
+                  <p>{{ article.description }}</p>
+                  <div class="catalog-card-footer">
+                    <strong>{{ article.price }} <small>por día</small></strong>
+                    <span class="catalog-stock">Existencias <b>{{ article.stock }}</b></span>
+                  </div>
+                  <a class="catalog-card-detail-link" routerLink="/articulos" fragment="detalle-articulo" (click)="openArticleDetails(article)">Ver detalle</a>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  }
+
+  @if (fragment() === 'nuevo-articulo') {
+  <main class="page-content article-create-screen route-visible" id="nuevo-articulo">
+    <a class="article-back-link" routerLink="/articulos" fragment="articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="page-heading article-page-heading" aria-labelledby="create-article-title">
+      <div>
+        <p class="eyebrow">INVENTARIO</p>
+        <h1 id="create-article-title">Registrar artículo</h1>
+        <p class="page-description">Completa la información para agregar equipo al catálogo.</p>
+      </div>
+    </section>
+
+    <section class="panel article-editor-panel" aria-label="Formulario para registrar un artículo">
+      <div class="article-image-editor">
+        <div class="article-gallery-preview" data-image-index="0" role="img" aria-label="Vista previa del artículo">
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <rect x="22" y="23" width="76" height="48" rx="8" />
+            <path d="m38 23 7-11h29l8 11" />
+            <circle cx="60" cy="47" r="17" />
+            <circle cx="60" cy="47" r="9" />
+          </svg>
+          <span>Vista previa</span>
+        </div>
+        <div class="article-thumbnail-row" aria-label="Imágenes del artículo">
+          @for (slot of [0, 1, 2, 3, 4]; track slot) {
+            <button class="article-thumbnail" type="button" [attr.aria-label]="'Imagen ' + (slot + 1)">
+              <svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="3" width="34" height="24" rx="4" /><circle cx="13" cy="11" r="2" /><path d="m5 24 9-8 6 5 5-6 10 9" /></svg>
+            </button>
+          }
+          <button class="article-thumbnail article-thumbnail-add" type="button" aria-label="Agregar imagen">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+          </button>
+        </div>
+        <p class="article-image-hint">Agrega hasta cinco imágenes para mostrar el artículo.</p>
+      </div>
+
+      <div class="article-form-fields">
+        <label class="article-field article-field-full">
+          <span>Nombre del artículo</span>
+          <input type="text" placeholder="Ej. Cámara Sony Alpha A7 IV" />
+        </label>
+        <label class="article-field">
+          <span>Precio por día</span>
+          <span class="article-input-with-prefix">
+            <span aria-hidden="true">$</span>
+            <input type="number" min="0" placeholder="0.00" />
+            <span class="article-input-suffix">MXN</span>
+          </span>
+        </label>
+        <label class="article-field">
+          <span>Existencia inicial</span>
+          <input type="number" min="0" placeholder="0" />
+        </label>
+        <label class="article-field article-field-full">
+          <span>Categoría</span>
+          <select>
+            <option value="" selected disabled>Selecciona una categoría</option>
+            <option>Cámaras</option>
+            <option>Lentes</option>
+            <option>Audio</option>
+            <option>Video</option>
+            <option>Iluminación</option>
+            <option>Accesorios</option>
+          </select>
+        </label>
+        <label class="article-field article-field-full">
+          <span>Descripción</span>
+          <textarea rows="4" placeholder="Describe las características principales del artículo"></textarea>
+        </label>
+        <div class="article-form-actions article-field-full">
+          <p>Prototipo visual: la información no se guarda.</p>
+          <button class="article-primary-button" type="button">Crear artículo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  }
+
+  @if (fragment() === 'detalle-articulo' || fragment() === 'ajustar-existencias' || fragment() === 'bloquear-mantenimiento') {
+  <main class="page-content article-detail-screen route-visible" id="detalle-articulo">
+    <a class="article-back-link" routerLink="/articulos" fragment="articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+      Volver al catálogo
+    </a>
+    @if (detailArticle(); as article) {
+      <section class="page-heading article-page-heading" aria-labelledby="detail-article-title">
+        <div>
+          <p class="eyebrow">INVENTARIO · {{ article.id }}</p>
+          <h1 id="detail-article-title">Detalle del artículo</h1>
+          <p class="page-description">Consulta y edita la información de este equipo.</p>
+        </div>
+        <span class="article-sample-badge">Datos de muestra</span>
+      </section>
+
+      <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle editable del artículo">
+        <div class="article-image-editor">
+          <div class="article-gallery-preview" [attr.data-image-index]="detailImageIndex()" role="img" [attr.aria-label]="'Imagen ' + (detailImageIndex() + 1) + ' de ' + article.name">
+            <span class="article-gallery-category">{{ article.category }}</span>
+            @switch (article.kind) {
+              @case ('camera') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="23" width="76" height="48" rx="8" /><path d="m38 23 7-11h29l8 11" /><circle cx="60" cy="47" r="17" /><circle cx="60" cy="47" r="9" /></svg>
+              }
+              @case ('lens') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M37 18h46l9 12v31l-9 12H37l-9-12V30l9-12Z" /><circle cx="60" cy="45" r="23" /><circle cx="60" cy="45" r="13" /><path d="M39 18v12m42-12v12M28 34h9m46 0h9M28 56h9m46 0h9" /></svg>
+              }
+              @case ('speaker') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M38 12h44a6 6 0 0 1 6 6v54a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z" /><circle cx="60" cy="37" r="15" /><circle cx="60" cy="37" r="6" /><circle cx="60" cy="64" r="8" /><path d="M52 18h16" /></svg>
+              }
+              @case ('projector') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M28 25h64a8 8 0 0 1 8 8v29a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8V33a8 8 0 0 1 8-8Z" /><circle cx="69" cy="46" r="14" /><circle cx="69" cy="46" r="7" /><path d="m43 25 8-10h20l8 10M49 70l-5 7m32-7 5 7" /></svg>
+              }
+              @case ('microphone') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="48" rx="12" /><path d="M39 43v6a21 21 0 0 0 42 0v-6M60 70v10m-13 0h26M53 24h14M53 32h14M53 40h14" /></svg>
+              }
+              @case ('lighting') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M37 15h46l8 8v38l-8 8H37l-8-8V23l8-8Z" /><circle cx="60" cy="42" r="18" /><circle cx="60" cy="42" r="10" /><path d="M44 69v8m32-8v8M40 77h40" /></svg>
+              }
+              @case ('monitor') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="16" width="70" height="48" rx="6" /><path d="M48 75h24m-12-11v11" /><path d="m46 40 9 9 20-20" /></svg>
+              }
+              @case ('console') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="17" width="76" height="56" rx="7" /><path d="M34 28h8m10 0h8m10 0h8m10 0h8M37 39v19m14-19v19m14-19v19m14-19v19m-42 9h43" /><circle cx="41" cy="63" r="2" /><circle cx="55" cy="63" r="2" /><circle cx="69" cy="63" r="2" /><circle cx="83" cy="63" r="2" /></svg>
+              }
+              @case ('tripod') {
+                <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="43" y="12" width="34" height="24" rx="4" /><circle cx="60" cy="24" r="7" /><path d="M60 36v18m0 0L39 79m21-25 21 25m-21-25v25m-24-9h48" /></svg>
+              }
+            }
+            <span class="article-gallery-index">{{ detailImageIndex() + 1 }} / 5</span>
+          </div>
+          <div class="article-thumbnail-row article-detail-thumbnails" aria-label="Selecciona una imagen">
+            @for (slot of [0, 1, 2, 3, 4]; track slot) {
+              <button class="article-thumbnail" [class.is-active]="detailImageIndex() === slot" [attr.data-image-index]="slot" type="button" [attr.aria-label]="'Mostrar imagen ' + (slot + 1)" [attr.aria-pressed]="detailImageIndex() === slot" (click)="moveDetailImage(slot)">
+                <svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="3" width="34" height="24" rx="4" /><circle cx="13" cy="11" r="2" /><path d="m5 24 9-8 6 5 5-6 10 9" /></svg>
+              </button>
+            }
+          </div>
+          <p class="article-image-hint">Selecciona una miniatura para cambiar la imagen principal.</p>
+        </div>
+
+        <div class="article-detail-fields">
+          <label class="article-field article-field-full">
+            <span>Nombre del artículo</span>
+            <input type="text" [value]="article.name" />
+          </label>
+          <label class="article-field article-field-full">
+            <span>Descripción</span>
+            <textarea rows="3" [value]="article.description"></textarea>
+          </label>
+          <div class="article-detail-field-row">
+            <label class="article-field">
+              <span>Categoría</span>
+              <select [value]="article.category">
+                <option>Cámaras</option>
+                <option>Lentes</option>
+                <option>Audio</option>
+                <option>Video</option>
+                <option>Iluminación</option>
+                <option>Accesorios</option>
+              </select>
+            </label>
+            <label class="article-field">
+              <span>Precio por día</span>
+              <span class="article-input-with-prefix">
+                <span aria-hidden="true">$</span>
+                <input type="number" min="0" [value]="article.price.slice(1).replace(',', '')" />
+                <span class="article-input-suffix">MXN</span>
+              </span>
+            </label>
+          </div>
+          <div class="article-stock-management">
+            <div class="article-stock-count">
+              <span>Existencias disponibles</span>
+              <strong>{{ article.stock }} <small>piezas</small></strong>
+            </div>
+            <div class="article-stock-actions">
+              <a class="article-secondary-button" routerLink="/articulos" fragment="ajustar-existencias">Ajustar existencias</a>
+              <a class="article-secondary-button article-maintenance-button" routerLink="/articulos" fragment="bloquear-mantenimiento">Bloquear por mantenimiento</a>
+            </div>
+          </div>
+          <div class="article-form-actions article-field-full">
+            <p>Prototipo visual: los cambios no se guardan.</p>
+            <button class="article-primary-button" type="button">Guardar cambios</button>
+          </div>
+        </div>
+      </section>
+    }
+  </main>
+  }
+
+  @if (fragment() === 'ajustar-existencias') {
+  <section class="article-modal-overlay is-open" id="ajustar-existencias" role="dialog" aria-modal="true" aria-labelledby="adjust-stock-title">
+    <a class="article-modal-backdrop" routerLink="/articulos" fragment="detalle-articulo" aria-label="Cerrar ajuste de existencias"></a>
+    <div class="article-dialog">
+      <a class="article-dialog-close" routerLink="/articulos" fragment="detalle-articulo" aria-label="Cerrar ajuste de existencias">×</a>
+      <p class="eyebrow">INVENTARIO</p>
+      <h2 id="adjust-stock-title">Ajustar existencias</h2>
+      <p class="article-dialog-subtitle">{{ detailArticle()?.name }}</p>
+      <div class="article-current-stock">
+        <span>Existencias actuales</span>
+        <strong>{{ detailArticle()?.stock }} <small>piezas</small></strong>
+      </div>
+      <fieldset class="article-dialog-fieldset">
+        <legend>Aumentar o disminuir las piezas</legend>
+        <div class="article-direction-options">
+          <label><input type="radio" name="stock-direction" checked /> Aumentar</label>
+          <label><input type="radio" name="stock-direction" /> Disminuir</label>
+        </div>
+      </fieldset>
+      <div class="article-dialog-fields">
+        <label class="article-field">
+          <span>Cantidad</span>
+          <span class="article-quantity-stepper">
+            <button type="button" aria-label="Disminuir cantidad" (click)="changeAdjustmentQuantity(-1)">−</button>
+            <input type="number" min="1" [value]="adjustmentQuantity()" readonly />
+            <button type="button" aria-label="Aumentar cantidad" (click)="changeAdjustmentQuantity(1)">+</button>
+          </span>
+        </label>
+        <label class="article-field">
+          <span>Motivo del ajuste</span>
+          <select>
+            <option>Deterioro</option>
+            <option>Pérdida</option>
+            <option>Corrección de inventario</option>
+            <option>Otro</option>
+          </select>
+        </label>
+      </div>
+      <div class="article-dialog-actions">
+        <a class="article-dialog-button article-dialog-cancel" routerLink="/articulos" fragment="detalle-articulo">Cancelar</a>
+        <a class="article-dialog-button article-dialog-confirm" routerLink="/articulos" fragment="detalle-articulo">Confirmar</a>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (fragment() === 'bloquear-mantenimiento') {
+  <section class="article-modal-overlay is-open" id="bloquear-mantenimiento" role="dialog" aria-modal="true" aria-labelledby="maintenance-title">
+    <a class="article-modal-backdrop" routerLink="/articulos" fragment="detalle-articulo" aria-label="Cerrar bloqueo por mantenimiento"></a>
+    <div class="article-dialog">
+      <a class="article-dialog-close" routerLink="/articulos" fragment="detalle-articulo" aria-label="Cerrar bloqueo por mantenimiento">×</a>
+      <p class="eyebrow">DISPONIBILIDAD</p>
+      <h2 id="maintenance-title">Bloquear piezas por mantenimiento</h2>
+      <p class="article-dialog-subtitle">{{ detailArticle()?.name }}</p>
+      <div class="article-maintenance-period">
+        <label class="article-field">
+          <span>Desde</span>
+          <input type="date" />
+        </label>
+        <label class="article-field">
+          <span>Hasta</span>
+          <input type="date" />
+        </label>
+      </div>
+      <div class="article-dialog-fields article-maintenance-details">
+        <label class="article-field">
+          <span>Cantidad de piezas</span>
+          <span class="article-quantity-stepper">
+            <button type="button" aria-label="Disminuir piezas" (click)="changeMaintenanceQuantity(-1)">−</button>
+            <input type="number" min="1" [value]="maintenanceQuantity()" readonly />
+            <button type="button" aria-label="Aumentar piezas" (click)="changeMaintenanceQuantity(1)">+</button>
+          </span>
+        </label>
+        <fieldset class="article-dialog-fieldset">
+          <legend>Motivo</legend>
+          <div class="article-direction-options article-maintenance-reasons">
+            <label><input type="radio" name="maintenance-reason" checked /> Reparación</label>
+            <label><input type="radio" name="maintenance-reason" /> Limpieza</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="article-dialog-actions">
+        <a class="article-dialog-button article-dialog-cancel" routerLink="/articulos" fragment="detalle-articulo">Cancelar</a>
+        <a class="article-dialog-button article-dialog-confirm" routerLink="/articulos" fragment="detalle-articulo">Confirmar bloqueo</a>
+      </div>
+    </div>
+  </section>
+  }
