@@ -1,0 +1,52 @@
+<div class="dashboard">
+  <header class="topbar">
+    <a class="brand" routerLink="/resumen" aria-label="Renta AV, inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="6" width="13" height="12" rx="2" />
+          <path d="m16 10 5-3v10l-5-3" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Renta <span>AV</span></span>
+        <span class="brand-tagline">EQUIPO PARA TUS EVENTOS</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link" routerLink="/resumen" routerLinkActive="active" ariaCurrentWhenActive="page">Resumen</a>
+      <a class="nav-link" routerLink="/reservas" routerLinkActive="active" ariaCurrentWhenActive="page">Reservas</a>
+      <a class="nav-link" routerLink="/articulos" routerLinkActive="active" ariaCurrentWhenActive="page">Artículos</a>
+      <a class="nav-link" routerLink="/operaciones" routerLinkActive="active" ariaCurrentWhenActive="page">Operaciones</a>
+    </nav>
+
+    @if (sesion.usuario(); as usuario) {
+      <div class="profile-session">
+        <div class="profile-identity">
+          <span class="profile-avatar" aria-hidden="true">
+            <svg class="profile-icon" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </span>
+          <span class="profile-name">{{ usuario.nombre }}</span>
+        </div>
+        <button class="logout-button" type="button" (click)="salir()" aria-label="Cerrar sesión">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 17l5-5-5-5M15 12H3" />
+            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+          </svg>
+          <span class="logout-label">Cerrar sesión</span>
+        </button>
+      </div>
+    } @else {
+      <span class="profile-avatar profile-guest" role="img" aria-label="Sin usuario conectado">
+        <svg class="profile-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 20a7 7 0 0 1 14 0" />
+        </svg>
+      </span>
+    }
+  </header>
+  <router-outlet />
+</div>

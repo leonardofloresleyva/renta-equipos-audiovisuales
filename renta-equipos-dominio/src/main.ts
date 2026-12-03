@@ -16,7 +16,13 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.enableCors({
-    origin: ['http://localhost:5173'],
+    origin: [
+      'http://localhost:5173',
+      'http://localhost:4173',
+      'http://localhost:4200',
+      'http://localhost:8081',
+      ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+    ],
     exposedHeaders: ['Location', 'X-Request-Id'],
   });
 
