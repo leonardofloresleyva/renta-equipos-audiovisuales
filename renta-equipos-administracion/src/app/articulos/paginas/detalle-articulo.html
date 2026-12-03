@@ -1,5 +1,7 @@
 <main class="page-content article-detail-screen route-visible" id="detalle-articulo">
-  @if (articulo(); as articuloActual) {
+  @if (cargando()) {
+    <section class="panel article-editor-panel" role="status">Cargando artículo…</section>
+  } @else if (articulo(); as articuloActual) {
     <a class="article-back-link" routerLink="/articulos">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
       Volver al catálogo
@@ -11,23 +13,33 @@
         <h1>{{ articuloActual.nombre }}</h1>
         <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
       </div>
-      <span class="article-sample-badge">{{ articuloActual.identificador }}</span>
+      <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
     </header>
 
     <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
       <div class="article-image-editor">
         <div class="article-gallery-preview" [attr.data-image-index]="indiceImagen()">
-          <svg viewBox="0 0 160 110" aria-hidden="true">
-            <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
-            <circle cx="80" cy="68" r="20" />
-            <circle cx="80" cy="68" r="11" />
-            <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
-          </svg>
+          @if (articuloActual.fotografiasUrl.length > 0) {
+            <img
+              class="article-gallery-image"
+              [src]="urlFotografia(articuloActual.fotografiasUrl[indiceImagen()])"
+              [alt]="'Fotografía de ' + articuloActual.nombre"
+            />
+          } @else {
+            <svg viewBox="0 0 160 110" aria-hidden="true">
+              <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+              <circle cx="80" cy="68" r="20" />
+              <circle cx="80" cy="68" r="11" />
+              <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+            </svg>
+          }
           <span class="article-gallery-category">{{ articuloActual.categoria }}</span>
-          <span>Imagen {{ indiceImagen() + 1 }} de 5</span>
+          @if (articuloActual.fotografiasUrl.length > 0) {
+            <span>Imagen {{ indiceImagen() + 1 }} de {{ articuloActual.fotografiasUrl.length }}</span>
+          }
         </div>
         <div class="article-thumbnail-row article-detail-thumbnails" aria-label="Imágenes del artículo">
-          @for (indice of [0, 1, 2, 3, 4]; track indice) {
+          @for (fotografia of articuloActual.fotografiasUrl; track $index; let indice = $index) {
             <button
               class="article-thumbnail"
               [class.is-active]="indiceImagen() === indice"
@@ -36,15 +48,11 @@
               [attr.aria-pressed]="indiceImagen() === indice"
               (click)="cambiarImagen(indice)"
             >
-              <svg viewBox="0 0 80 55" aria-hidden="true">
-                <rect x="12" y="12" width="56" height="32" rx="5" />
-                <circle cx="40" cy="28" r="10" />
-                <path d="M20 18h8m-8 5h5" />
-              </svg>
+              <img [src]="urlFotografia(fotografia)" [alt]="'Ver imagen ' + (indice + 1) + ' de ' + articuloActual.nombre" />
             </button>
           }
         </div>
-        <p class="article-image-hint">Imágenes de referencia para este artículo de muestra.</p>
+        <p class="article-image-hint">Fotografías del artículo.</p>
       </div>
 
       <div class="article-detail-fields">
@@ -55,7 +63,7 @@
         <div class="article-detail-field-row">
           <label class="article-field">
             <span>Identificador</span>
-            <input type="text" [value]="articuloActual.identificador" readonly />
+            <input type="text" [value]="articuloActual.id" readonly />
           </label>
           <label class="article-field">
             <span>Categoría</span>
@@ -70,7 +78,7 @@
           <span>Precio de renta por día</span>
           <span class="article-input-with-prefix">
             $
-            <input type="text" [value]="precioNumerico(articuloActual.precio)" readonly />
+            <input type="text" [value]="articuloActual.precioPorDia" readonly />
             <span class="article-input-suffix">MXN / día</span>
           </span>
         </label>
@@ -221,7 +229,7 @@
     <section class="panel article-editor-panel">
       <div class="article-form-fields article-field-full">
         <h1>Artículo no encontrado</h1>
-        <p>No encontramos el artículo solicitado en el catálogo de muestra.</p>
+        <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
         <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
       </div>
     </section>

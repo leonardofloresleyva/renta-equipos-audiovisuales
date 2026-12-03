@@ -892,10 +892,19 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-size: 16px;
 }
 
-.catalog-filter-heading > span {
+.catalog-filter-heading > button {
+  padding: 0;
+  border: 0;
   color: #536073;
+  background: transparent;
+  font: inherit;
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.catalog-filter-heading > button:hover {
+  color: #2457a5;
 }
 
 .catalog-price-filter,
@@ -926,6 +935,13 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-size: 12px;
 }
 
+.catalog-filter-error {
+  display: block;
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 11px;
+}
+
 .catalog-price-filter input {
   width: 100%;
   height: 38px;
@@ -941,8 +957,11 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 }
 
 .catalog-category-filter {
+  min-height: 0;
+  flex: 1 1 auto;
   padding-top: 13px;
   border-top: 1px solid #edf0f4;
+  overflow-y: auto;
 }
 
 .catalog-category-filter label {
@@ -1083,6 +1102,16 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   scrollbar-width: thin;
 }
 
+.catalog-empty-state {
+  min-height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: #5b6679;
+  font-size: 14px;
+  text-align: center;
+}
+
 .catalog-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1158,6 +1187,12 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.catalog-product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .catalog-category-tag {
@@ -1430,6 +1465,12 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   transition: transform 280ms ease;
 }
 
+.article-gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .article-gallery-preview[data-image-index='1'] > svg {
   transform: scale(1.13) translateX(8px) rotate(2deg);
 }
@@ -1508,6 +1549,12 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
+}
+
+.article-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .article-detail-thumbnails .article-thumbnail.is-active {

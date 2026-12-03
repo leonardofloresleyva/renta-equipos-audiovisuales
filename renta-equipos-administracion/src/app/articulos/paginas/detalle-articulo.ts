@@ -1,24 +1,60 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { articulosMock } from '../../mock/catalog-articles.mock';
+import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import type { Articulo } from '../../model/articulo';
+import { API_URL } from '../../config';
+import { CatalogoApi } from '../../services/catalogo-api';
+import { mensajeDeApi } from '../../services/errores';
+
+interface ResultadoDetalle {
+  articulo: Articulo | null;
+  cargando: boolean;
+  error: string | null;
+}
 
 @Component({
   imports: [RouterLink],
   selector: 'app-detalle-articulo',
   standalone: true,
-  templateUrl: './detalle-articulo.html'
+  templateUrl: './detalle-articulo.html',
 })
 export class DetalleArticulo {
   private readonly ruta = inject(ActivatedRoute);
-  private readonly parametros = toSignal(this.ruta.paramMap, {
-    initialValue: this.ruta.snapshot.paramMap,
-  });
+  private readonly catalogoApi = inject(CatalogoApi);
 
-  protected readonly articulo = computed(() => {
-    const identificador = this.parametros().get('identificador');
-    return articulosMock.find((articuloActual) => articuloActual.identificador === identificador) ?? null;
-  });
+  private readonly resultado = toSignal(
+    this.ruta.paramMap.pipe(
+      map((parametros) => Number(parametros.get('identificador'))),
+      distinctUntilChanged(),
+      switchMap((id) => {
+        if (!Number.isInteger(id) || id < 1) {
+          return of<ResultadoDetalle>({
+            articulo: null,
+            cargando: false,
+            error: 'El identificador del artículo no es válido.',
+          });
+        }
+
+        return this.catalogoApi.obtener(id).pipe(
+          map((articulo): ResultadoDetalle => ({ articulo, cargando: false, error: null })),
+          catchError((error: unknown) =>
+            of<ResultadoDetalle>({
+              articulo: null,
+              cargando: false,
+              error: mensajeDeApi(error),
+            }),
+          ),
+          startWith<ResultadoDetalle>({ articulo: null, cargando: true, error: null }),
+        );
+      }),
+    ),
+    { initialValue: { articulo: null, cargando: true, error: null } as ResultadoDetalle },
+  );
+
+  protected readonly articulo = computed(() => this.resultado().articulo);
+  protected readonly cargando = computed(() => this.resultado().cargando);
+  protected readonly error = computed(() => this.resultado().error);
   protected readonly indiceImagen = signal(0);
   protected readonly mostrarModalAjuste = signal(false);
   protected readonly mostrarModalMantenimiento = signal(false);
@@ -26,11 +62,14 @@ export class DetalleArticulo {
   protected readonly cantidadMantenimiento = signal(1);
 
   protected cambiarImagen(indice: number): void {
-    this.indiceImagen.set(indice);
+    const cantidadImagenes = this.articulo()?.fotografiasUrl.length ?? 0;
+    if (indice >= 0 && indice < cantidadImagenes) {
+      this.indiceImagen.set(indice);
+    }
   }
 
-  protected precioNumerico(precio: string): string {
-    return precio.replace(/[$,]/g, '');
+  protected urlFotografia(url: string): string {
+    return new URL(url, API_URL).href;
   }
 
   protected abrirModalAjuste(): void {
