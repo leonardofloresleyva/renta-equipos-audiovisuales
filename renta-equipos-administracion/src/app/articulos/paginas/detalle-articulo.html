@@ -1,0 +1,237 @@
+<main class="page-content article-detail-screen route-visible" id="detalle-articulo">
+  @if (cargando()) {
+    <section class="panel article-editor-panel" role="status">Cargando artículo…</section>
+  } @else if (articulo(); as articuloActual) {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+
+    <header class="page-heading article-page-heading">
+      <div>
+        <p class="eyebrow">DETALLE DEL ARTÍCULO</p>
+        <h1>{{ articuloActual.nombre }}</h1>
+        <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
+      </div>
+      <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
+    </header>
+
+    <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
+      <div class="article-image-editor">
+        <div class="article-gallery-preview" [attr.data-image-index]="indiceImagen()">
+          @if (articuloActual.fotografiasUrl.length > 0) {
+            <img
+              class="article-gallery-image"
+              [src]="urlFotografia(articuloActual.fotografiasUrl[indiceImagen()])"
+              [alt]="'Fotografía de ' + articuloActual.nombre"
+            />
+          } @else {
+            <svg viewBox="0 0 160 110" aria-hidden="true">
+              <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+              <circle cx="80" cy="68" r="20" />
+              <circle cx="80" cy="68" r="11" />
+              <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+            </svg>
+          }
+          <span class="article-gallery-category">{{ articuloActual.categoria }}</span>
+          @if (articuloActual.fotografiasUrl.length > 0) {
+            <span>Imagen {{ indiceImagen() + 1 }} de {{ articuloActual.fotografiasUrl.length }}</span>
+          }
+        </div>
+        <div class="article-thumbnail-row article-detail-thumbnails" aria-label="Imágenes del artículo">
+          @for (fotografia of articuloActual.fotografiasUrl; track $index; let indice = $index) {
+            <button
+              class="article-thumbnail"
+              [class.is-active]="indiceImagen() === indice"
+              type="button"
+              [attr.aria-label]="'Ver imagen ' + (indice + 1)"
+              [attr.aria-pressed]="indiceImagen() === indice"
+              (click)="cambiarImagen(indice)"
+            >
+              <img [src]="urlFotografia(fotografia)" [alt]="'Ver imagen ' + (indice + 1) + ' de ' + articuloActual.nombre" />
+            </button>
+          }
+        </div>
+        <p class="article-image-hint">Fotografías del artículo.</p>
+      </div>
+
+      <div class="article-detail-fields">
+        <label class="article-field article-field-full">
+          <span>Nombre del artículo</span>
+          <input type="text" [value]="articuloActual.nombre" readonly />
+        </label>
+        <div class="article-detail-field-row">
+          <label class="article-field">
+            <span>Identificador</span>
+            <input type="text" [value]="articuloActual.id" readonly />
+          </label>
+          <label class="article-field">
+            <span>Categoría</span>
+            <input type="text" [value]="articuloActual.categoria" readonly />
+          </label>
+        </div>
+        <label class="article-field article-field-full">
+          <span>Descripción</span>
+          <textarea rows="3" readonly>{{ articuloActual.descripcion }}</textarea>
+        </label>
+        <label class="article-field">
+          <span>Precio de renta por día</span>
+          <span class="article-input-with-prefix">
+            $
+            <input type="text" [value]="articuloActual.precioPorDia" readonly />
+            <span class="article-input-suffix">MXN / día</span>
+          </span>
+        </label>
+        <div class="article-stock-management">
+          <div class="article-stock-count">
+            <span>Existencias disponibles</span>
+            <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+          </div>
+          <div class="article-stock-actions">
+            <button class="article-secondary-button" type="button" (click)="abrirModalAjuste()">
+              Ajustar existencias
+            </button>
+            <button
+              class="article-secondary-button article-maintenance-button"
+              type="button"
+              (click)="abrirModalMantenimiento()"
+            >
+              Registrar mantenimiento
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    @if (mostrarModalAjuste()) {
+      <div class="article-modal-overlay is-open">
+        <button
+          class="article-modal-backdrop"
+          type="button"
+          aria-label="Cerrar ajuste de existencias"
+          (click)="cerrarModalAjuste()"
+        ></button>
+        <section
+          class="article-dialog article-stock-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="stock-dialog-title"
+        >
+          <button class="article-dialog-close" type="button" aria-label="Cerrar" (click)="cerrarModalAjuste()">×</button>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="stock-dialog-title">Ajustar existencias</h2>
+          <p class="article-dialog-subtitle">Registra una entrada o salida para {{ articuloActual.nombre }}.</p>
+          <div class="article-current-stock">
+            <span>Existencias actuales</span>
+            <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+          </div>
+          <fieldset class="article-dialog-fieldset">
+            <legend>Tipo de ajuste</legend>
+            <div class="article-direction-options">
+              <label><input type="radio" name="tipo-ajuste" checked /> Agregar</label>
+              <label><input type="radio" name="tipo-ajuste" /> Retirar</label>
+            </div>
+          </fieldset>
+          <div class="article-dialog-fields">
+            <label class="article-field">
+              <span>Cantidad</span>
+              <span class="article-quantity-stepper">
+                <button type="button" aria-label="Disminuir cantidad" (click)="cambiarCantidadAjuste(-1)">−</button>
+                <input type="number" [value]="cantidadAjuste()" readonly />
+                <button type="button" aria-label="Aumentar cantidad" (click)="cambiarCantidadAjuste(1)">+</button>
+              </span>
+            </label>
+            <label class="article-field">
+              <span>Motivo</span>
+              <select>
+                <option>Reposición de inventario</option>
+                <option>Corrección de inventario</option>
+                <option>Otro</option>
+              </select>
+            </label>
+          </div>
+          <div class="article-dialog-actions">
+            <button class="article-dialog-button" type="button" (click)="cerrarModalAjuste()">Cancelar</button>
+            <button class="article-dialog-button article-dialog-confirm" type="button" (click)="cerrarModalAjuste()">
+              Guardar ajuste
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (mostrarModalMantenimiento()) {
+      <div class="article-modal-overlay is-open">
+        <button
+          class="article-modal-backdrop"
+          type="button"
+          aria-label="Cerrar registro de mantenimiento"
+          (click)="cerrarModalMantenimiento()"
+        ></button>
+        <section class="article-dialog" role="dialog" aria-modal="true" aria-labelledby="maintenance-dialog-title">
+          <button
+            class="article-dialog-close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="cerrarModalMantenimiento()"
+          >×</button>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="maintenance-dialog-title">Registrar mantenimiento</h2>
+          <p class="article-dialog-subtitle">Programa el mantenimiento de {{ articuloActual.nombre }}.</p>
+          <div class="article-maintenance-period">
+            <label class="article-field">
+              <span>Unidades</span>
+              <span class="article-quantity-stepper">
+                <button
+                  type="button"
+                  aria-label="Disminuir unidades"
+                  (click)="cambiarCantidadMantenimiento(-1)"
+                >−</button>
+                <input type="number" [value]="cantidadMantenimiento()" readonly />
+                <button
+                  type="button"
+                  aria-label="Aumentar unidades"
+                  (click)="cambiarCantidadMantenimiento(1)"
+                >+</button>
+              </span>
+            </label>
+            <label class="article-field">
+              <span>Fecha de inicio</span>
+              <input type="date" />
+            </label>
+            <label class="article-field">
+              <span>Fecha estimada de fin</span>
+              <input type="date" />
+            </label>
+            <label class="article-field">
+              <span>Motivo</span>
+              <input type="text" placeholder="Describe el mantenimiento" />
+            </label>
+          </div>
+          <div class="article-dialog-actions">
+            <button class="article-dialog-button" type="button" (click)="cerrarModalMantenimiento()">Cancelar</button>
+            <button
+              class="article-dialog-button article-dialog-confirm"
+              type="button"
+              (click)="cerrarModalMantenimiento()"
+            >
+              Guardar mantenimiento
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+  } @else {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="panel article-editor-panel">
+      <div class="article-form-fields article-field-full">
+        <h1>Artículo no encontrado</h1>
+        <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
+        <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
+      </div>
+    </section>
+  }
+</main>

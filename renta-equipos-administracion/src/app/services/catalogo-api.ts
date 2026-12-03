@@ -1,0 +1,39 @@
+import { HttpClient } from "@angular/common/http";
+import { inject, Service } from "@angular/core";
+import { Articulo } from "../model/articulo";
+import { map } from "rxjs";
+import { API_URL } from "../config";
+import { Sobre } from "../model/sobre";
+import { NuevoArticulo } from "../model/nuevo-articulo";
+import { crearParams, FiltrosCatalogo } from "../model/filtro-catalogo";
+
+@Service()
+export class CatalogoApi {
+    
+    private readonly http = inject(HttpClient);
+
+    listar(filtros: FiltrosCatalogo) {
+        const params = crearParams(filtros);
+        return this.http
+            .get<Sobre<Articulo[]>>(`${API_URL}/inventario/articulos`, { params })
+            .pipe(map((r) => r.data));
+    }
+
+    crear(datos: NuevoArticulo, imagenes: File[]) {
+        const formData = new FormData();
+        formData.append('nombre', datos.nombre);
+        formData.append('descripcion', datos.descripcion);
+        formData.append('categoria', datos.categoria);
+        formData.append('precioPorDia', datos.precioPorDia);
+        formData.append('existencias', datos.existencias);
+        imagenes.forEach((img) => formData.append('fotografias', img, img.name));
+
+        return this.http
+        .post<Sobre<Articulo>>(`${API_URL}/inventario/articulos`, formData)
+        .pipe(map((r) => r.data));
+    }
+
+    obtener(id: number) {
+        return this.http.get<Sobre<Articulo>>(`${API_URL}/inventario/articulos/${id}`).pipe(map((r) => r.data));
+    }
+}
