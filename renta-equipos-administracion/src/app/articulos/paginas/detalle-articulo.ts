@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import type { Articulo } from '../../model/articulo';
 import type { MotivoAjusteExistencia } from '../../model/ajuste-existencia';
+import type { MotivoMantenimiento } from '../../model/mantenimiento';
 import { API_URL } from '../../config';
 import { Catalogo } from '../../services/catalogo';
 import { CatalogoApi } from '../../services/catalogo-api';
@@ -16,6 +17,26 @@ interface ResultadoDetalle {
   cargando: boolean;
   error: string | null;
   noEncontrado: boolean;
+}
+
+const validarRangoMantenimiento: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const fechaInicio = control.get('fechaInicio')?.value;
+  const fechaTermino = control.get('fechaTermino')?.value;
+  if (typeof fechaInicio !== 'string' || !fechaInicio || typeof fechaTermino !== 'string' || !fechaTermino) {
+    return null;
+  }
+  if (fechaInicio < obtenerFechaMinimaMantenimiento()) {
+    return { fechaInicioNoFutura: true };
+  }
+  return fechaTermino > fechaInicio ? null : { rangoFechas: true };
+};
+
+function obtenerFechaMinimaMantenimiento(): string {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() + 1);
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
 }
 
 @Component({
@@ -63,7 +84,7 @@ export class DetalleArticulo {
             return of<ResultadoDetalle>({
               articulo: null,
               cargando: false,
-              error: mensajeDeApi(error),
+              error: noEncontrado ? 'No encontramos el artículo solicitado en el catálogo.' : mensajeDeApi(error),
               noEncontrado,
             });
           }),
@@ -93,16 +114,28 @@ export class DetalleArticulo {
   protected readonly indiceImagen = signal(0);
   protected readonly mostrarModalAjuste = signal(false);
   protected readonly mostrarModalMantenimiento = signal(false);
-  protected readonly cantidadMantenimiento = signal(1);
   protected readonly guardandoAjuste = signal(false);
+  protected readonly guardandoMantenimiento = signal(false);
   protected readonly errorAjuste = signal<string | null>(null);
-  protected readonly mensajeAjuste = signal<string | null>(null);
+  protected readonly errorMantenimiento = signal<string | null>(null);
+  protected readonly mensajeAccion = signal<string | null>(null);
+  protected readonly fechaMinimaMantenimiento = obtenerFechaMinimaMantenimiento();
 
   protected readonly formularioAjuste = this.formBuilder.nonNullable.group({
     esIncremento: [true],
     cantidad: [1, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]],
     motivo: ['adquisicion' as MotivoAjusteExistencia],
   });
+
+  protected readonly formularioMantenimiento = this.formBuilder.nonNullable.group(
+    {
+      cantidad: [1, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]],
+      fechaInicio: ['', Validators.required],
+      fechaTermino: ['', Validators.required],
+      motivo: ['reparacion' as MotivoMantenimiento],
+    },
+    { validators: validarRangoMantenimiento },
+  );
 
   constructor() {
     this.formularioAjuste.controls.esIncremento.valueChanges
@@ -135,12 +168,20 @@ export class DetalleArticulo {
       motivo: 'adquisicion',
     });
     this.errorAjuste.set(null);
-    this.mensajeAjuste.set(null);
+    this.mensajeAccion.set(null);
     this.mostrarModalAjuste.set(true);
     this.mostrarModalMantenimiento.set(false);
   }
 
   protected abrirModalMantenimiento(): void {
+    this.formularioMantenimiento.reset({
+      cantidad: 1,
+      fechaInicio: '',
+      fechaTermino: '',
+      motivo: 'reparacion',
+    });
+    this.errorMantenimiento.set(null);
+    this.mensajeAccion.set(null);
     this.mostrarModalMantenimiento.set(true);
     this.mostrarModalAjuste.set(false);
   }
@@ -158,7 +199,10 @@ export class DetalleArticulo {
   }
 
   protected cerrarModalMantenimiento(): void {
+    if (this.guardandoMantenimiento()) return;
+
     this.mostrarModalMantenimiento.set(false);
+    this.errorMantenimiento.set(null);
   }
 
   protected guardarAjuste(articulo: Articulo): void {
@@ -187,7 +231,7 @@ export class DetalleArticulo {
       next: () => {
         this.guardandoAjuste.set(false);
         this.mostrarModalAjuste.set(false);
-        this.mensajeAjuste.set('El ajuste se registró correctamente y se actualizaron las existencias.');
+        this.mensajeAccion.set('El ajuste se registró correctamente y se actualizaron las existencias.');
         this.formularioAjuste.reset({
           esIncremento: true,
           cantidad: 1,
@@ -203,7 +247,38 @@ export class DetalleArticulo {
     });
   }
 
-  protected cambiarCantidadMantenimiento(cambio: -1 | 1): void {
-    this.cantidadMantenimiento.update((cantidadActual) => Math.max(1, cantidadActual + cambio));
+  protected guardarMantenimiento(articulo: Articulo): void {
+    if (this.formularioMantenimiento.invalid) {
+      this.formularioMantenimiento.markAllAsTouched();
+      return;
+    }
+
+    const datos = this.formularioMantenimiento.getRawValue();
+    if (
+      !confirm(
+        `¿Confirmas bloquear ${datos.cantidad} pieza(s) de ${articulo.nombre} del ${datos.fechaInicio} al ${datos.fechaTermino} por ${datos.motivo === 'reparacion' ? 'reparación' : 'limpieza'}?`,
+      )
+    ) {
+      return;
+    }
+
+    this.guardandoMantenimiento.set(true);
+    this.errorMantenimiento.set(null);
+    this.catalogoApi.registrarMantenimiento({
+      articuloId: articulo.id,
+      ...datos,
+    }).subscribe({
+      next: () => {
+        this.guardandoMantenimiento.set(false);
+        this.mostrarModalMantenimiento.set(false);
+        this.mensajeAccion.set('El mantenimiento se registró correctamente.');
+        this.catalogo.recargar();
+        this.reintentar();
+      },
+      error: (error: unknown) => {
+        this.errorMantenimiento.set(mensajeDeApi(error));
+        this.guardandoMantenimiento.set(false);
+      },
+    });
   }
 }

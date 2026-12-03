@@ -7,6 +7,7 @@ import { Sobre } from "../model/sobre";
 import { NuevoArticulo } from "../model/nuevo-articulo";
 import { crearParams, FiltrosCatalogo } from "../model/filtro-catalogo";
 import { AjusteExistencia, NuevoAjusteExistencia } from "../model/ajuste-existencia";
+import { Mantenimiento, NuevoMantenimiento } from "../model/mantenimiento";
 
 @Service()
 export class CatalogoApi {
@@ -41,6 +42,12 @@ export class CatalogoApi {
     ajustarExistencia(datos: NuevoAjusteExistencia) {
         return this.http
             .post<Sobre<AjusteExistencia>>(`${API_URL}/inventario/ajustes-existencia`, datos)
+            .pipe(map((r) => r.data));
+    }
+
+    registrarMantenimiento(datos: NuevoMantenimiento) {
+        return this.http
+            .post<Sobre<Mantenimiento>>(`${API_URL}/inventario/mantenimientos`, datos)
             .pipe(map((r) => r.data));
     }
 }

@@ -16,8 +16,8 @@
       <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
     </header>
 
-    @if (mensajeAjuste()) {
-      <p class="article-action-success" role="status">{{ mensajeAjuste() }}</p>
+    @if (mensajeAccion()) {
+      <p class="article-action-success" role="status">{{ mensajeAccion() }}</p>
     }
 
     <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
@@ -217,6 +217,7 @@
           type="button"
           aria-label="Cerrar registro de mantenimiento"
           (click)="cerrarModalMantenimiento()"
+          [disabled]="guardandoMantenimiento()"
         ></button>
         <section class="article-dialog" role="dialog" aria-modal="true" aria-labelledby="maintenance-dialog-title">
           <button
@@ -224,50 +225,92 @@
             type="button"
             aria-label="Cerrar"
             (click)="cerrarModalMantenimiento()"
+            [disabled]="guardandoMantenimiento()"
           >×</button>
           <p class="eyebrow">INVENTARIO</p>
           <h2 id="maintenance-dialog-title">Registrar mantenimiento</h2>
           <p class="article-dialog-subtitle">Programa el mantenimiento de {{ articuloActual.nombre }}.</p>
-          <div class="article-maintenance-period">
-            <label class="article-field">
-              <span>Unidades</span>
-              <span class="article-quantity-stepper">
-                <button
-                  type="button"
-                  aria-label="Disminuir unidades"
-                  (click)="cambiarCantidadMantenimiento(-1)"
-                >−</button>
-                <input type="number" [value]="cantidadMantenimiento()" readonly />
-                <button
-                  type="button"
-                  aria-label="Aumentar unidades"
-                  (click)="cambiarCantidadMantenimiento(1)"
-                >+</button>
-              </span>
-            </label>
-            <label class="article-field">
-              <span>Fecha de inicio</span>
-              <input type="date" />
-            </label>
-            <label class="article-field">
-              <span>Fecha estimada de fin</span>
-              <input type="date" />
-            </label>
-            <label class="article-field">
-              <span>Motivo</span>
-              <input type="text" placeholder="Describe el mantenimiento" />
-            </label>
-          </div>
-          <div class="article-dialog-actions">
-            <button class="article-dialog-button" type="button" (click)="cerrarModalMantenimiento()">Cancelar</button>
-            <button
-              class="article-dialog-button article-dialog-confirm"
-              type="button"
-              (click)="cerrarModalMantenimiento()"
-            >
-              Guardar mantenimiento
-            </button>
-          </div>
+          <form [formGroup]="formularioMantenimiento" (ngSubmit)="guardarMantenimiento(articuloActual)" novalidate>
+            <div class="article-maintenance-period">
+              <label class="article-field">
+                <span>Unidades</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioMantenimiento.controls.cantidad.hasError('required')) {
+                      Indica cuántas piezas entrarán a mantenimiento.
+                    } @else if (formularioMantenimiento.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Fecha de inicio</span>
+                <input
+                  type="date"
+                  formControlName="fechaInicio"
+                  [min]="fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaInicio.touched && formularioMantenimiento.controls.fechaInicio.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('fechaInicioNoFutura') && formularioMantenimiento.controls.fechaInicio.touched) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Fecha estimada de fin</span>
+                <input
+                  type="date"
+                  formControlName="fechaTermino"
+                  [min]="formularioMantenimiento.controls.fechaInicio.value || fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaTermino.touched && formularioMantenimiento.controls.fechaTermino.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('rangoFechas') && formularioMantenimiento.controls.fechaTermino.touched) {
+                  <small class="catalog-filter-error" role="alert">La fecha de término debe ser posterior al inicio.</small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoMantenimiento()">
+                  <option value="reparacion">Reparación</option>
+                  <option value="limpieza">Limpieza</option>
+                </select>
+              </label>
+            </div>
+            @if (errorMantenimiento()) {
+              <p class="catalog-filter-error" role="alert">{{ errorMantenimiento() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalMantenimiento()"
+                [disabled]="guardandoMantenimiento()"
+              >Cancelar</button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoMantenimiento()"
+              >
+                {{ guardandoMantenimiento() ? 'Guardando…' : 'Guardar mantenimiento' }}
+              </button>
+            </div>
+          </form>
         </section>
       </div>
     }
@@ -276,8 +319,8 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
       Volver al catálogo
     </a>
-    <section class="panel article-editor-panel">
-      <div class="article-form-fields article-field-full">
+    <section class="panel article-editor-panel article-not-found-panel">
+      <div class="article-not-found-content">
         <h1>Artículo no encontrado</h1>
         <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
         <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>

@@ -1398,6 +1398,19 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   background: #fff;
 }
 
+.article-not-found-panel {
+  min-height: 280px;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+}
+
+.article-not-found-content {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
 .article-create-screen .article-editor-panel {
   width: min(1320px, 100%);
   flex: 1 1 auto;
