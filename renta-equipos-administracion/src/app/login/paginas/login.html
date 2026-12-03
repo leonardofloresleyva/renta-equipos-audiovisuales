@@ -8,13 +8,13 @@
       </p>
     </header>
 
-    @if (vencio()) {
+    @if (vencio) {
       <div class="login-message login-aviso" role="status">
         Tu sesión ha expirado. Vuelve a ingresar para continuar.
       </div>
     }
 
-    @if (error(); as p) {
+    @if (problema(); as p) {
       <div class="login-message login-error" role="alert">{{ p }}</div>
     }
 

@@ -100,34 +100,92 @@ app-root {
   content: "";
 }
 
-.profile-button {
+.profile-session {
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: 16px;
+}
+
+.profile-identity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 10px;
-  padding: 0;
-  border: 0;
-  color: #354156;
-  background: transparent;
-  font: inherit;
 }
 
 .profile-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid #e0e5ec;
+  border: 1px solid #dce4ef;
   border-radius: 50%;
-  color: #354156;
+  color: #315f9d;
   background: #eef2f8;
-  font-size: 11px;
-  font-weight: 700;
+}
+
+.profile-icon {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
 }
 
 .profile-name {
-  font-size: 12px;
+  max-width: 190px;
+  overflow: hidden;
+  color: #354156;
+  font-size: 13px;
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-guest {
+  margin-left: auto;
+}
+
+.logout-button {
+  min-height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d6e1f0;
+  border-radius: 8px;
+  color: #2457a5;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.logout-button svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.logout-button:hover {
+  border-color: #b7cbe4;
+  background: #f3f7fc;
+}
+
+.logout-button:focus-visible {
+  outline: 3px solid rgb(36 87 165 / 25%);
+  outline-offset: 2px;
 }
 
 .chevron,
@@ -887,8 +945,23 @@ app-root {
     font-size: 11px;
   }
 
-  .profile-name,
-  .chevron {
+  .profile-session {
+    gap: 8px;
+  }
+
+  .profile-name {
+    display: block;
+    max-width: clamp(76px, 23vw, 150px);
+    font-size: 11px;
+  }
+
+  .logout-button {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
+
+  .logout-label {
     display: none;
   }
 
@@ -1101,12 +1174,7 @@ app-root {
   background: #2457a5;
 }
 
-.profile-button {
-  color: #354156;
-}
-
 .profile-avatar {
-  border-color: #dce4ef;
   color: #315f9d;
   background: #eef2f8;
 }
