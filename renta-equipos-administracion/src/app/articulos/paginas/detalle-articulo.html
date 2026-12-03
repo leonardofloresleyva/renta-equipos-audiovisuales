@@ -16,6 +16,10 @@
       <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
     </header>
 
+    @if (mensajeAccion()) {
+      <p class="article-action-success" role="status">{{ mensajeAccion() }}</p>
+    }
+
     <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
       <div class="article-image-editor">
         <div class="article-gallery-preview" [attr.data-image-index]="indiceImagen()">
@@ -84,7 +88,7 @@
         </label>
         <div class="article-stock-management">
           <div class="article-stock-count">
-            <span>Existencias disponibles</span>
+            <span>Existencias totales</span>
             <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
           </div>
           <div class="article-stock-actions">
@@ -100,6 +104,37 @@
             </button>
           </div>
         </div>
+        <section
+          class="article-maintenance-records"
+          aria-labelledby="article-maintenance-records-title"
+          [attr.aria-busy]="cargandoMantenimientos()"
+        >
+          <h2 id="article-maintenance-records-title">Mantenimientos registrados</h2>
+          @if (cargandoMantenimientos()) {
+            <p class="article-maintenance-empty" role="status">Cargando mantenimientos…</p>
+          } @else if (errorMantenimientos()) {
+            <p class="catalog-filter-error" role="alert">
+              {{ errorMantenimientos() }}
+              <button class="article-secondary-button" type="button" (click)="recargarMantenimientos()">Reintentar</button>
+            </p>
+          } @else {
+            <ul class="article-maintenance-record-list">
+              @for (mantenimiento of mantenimientos(); track mantenimiento.id) {
+                <li class="article-maintenance-record">
+                  <strong>{{ mantenimiento.cantidad }} {{ mantenimiento.cantidad === 1 ? 'pieza' : 'piezas' }}</strong>
+                  <span>{{ mantenimiento.motivo === 'reparacion' ? 'Reparación' : 'Limpieza' }}</span>
+                  <span>
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaInicio) }}
+                    –
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaTermino) }}
+                  </span>
+                </li>
+              } @empty {
+                <li class="article-maintenance-empty">Aún no hay bloqueos de mantenimiento para este artículo.</li>
+              }
+            </ul>
+          }
+        </section>
       </div>
     </section>
 
@@ -110,6 +145,7 @@
           type="button"
           aria-label="Cerrar ajuste de existencias"
           (click)="cerrarModalAjuste()"
+          [disabled]="guardandoAjuste()"
         ></button>
         <section
           class="article-dialog article-stock-dialog"
@@ -117,45 +153,90 @@
           aria-modal="true"
           aria-labelledby="stock-dialog-title"
         >
-          <button class="article-dialog-close" type="button" aria-label="Cerrar" (click)="cerrarModalAjuste()">×</button>
+          <button
+            class="article-dialog-close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="cerrarModalAjuste()"
+            [disabled]="guardandoAjuste()"
+          >×</button>
           <p class="eyebrow">INVENTARIO</p>
           <h2 id="stock-dialog-title">Ajustar existencias</h2>
           <p class="article-dialog-subtitle">Registra una entrada o salida para {{ articuloActual.nombre }}.</p>
           <div class="article-current-stock">
-            <span>Existencias actuales</span>
+            <span>Existencias totales actuales</span>
             <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
           </div>
-          <fieldset class="article-dialog-fieldset">
-            <legend>Tipo de ajuste</legend>
-            <div class="article-direction-options">
-              <label><input type="radio" name="tipo-ajuste" checked /> Agregar</label>
-              <label><input type="radio" name="tipo-ajuste" /> Retirar</label>
+          <form [formGroup]="formularioAjuste" (ngSubmit)="guardarAjuste(articuloActual)" novalidate>
+            <fieldset class="article-dialog-fieldset">
+              <legend>Tipo de ajuste</legend>
+              <div class="article-direction-options">
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="true" [disabled]="guardandoAjuste()" />
+                  Agregar
+                </label>
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="false" [disabled]="guardandoAjuste()" />
+                  Retirar
+                </label>
+              </div>
+            </fieldset>
+            <div class="article-dialog-fields">
+              <label class="article-field">
+                <span>Cantidad</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid"
+                  [disabled]="guardandoAjuste()"
+                />
+                @if (formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioAjuste.controls.cantidad.hasError('required')) {
+                      Indica la cantidad de piezas.
+                    } @else if (formularioAjuste.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoAjuste()">
+                  @if (formularioAjuste.controls.esIncremento.value) {
+                    <option value="adquisicion">Adquisición de piezas nuevas</option>
+                  } @else {
+                    <option value="perdida">Pérdida</option>
+                    <option value="deterioro">Baja por deterioro</option>
+                  }
+                </select>
+              </label>
             </div>
-          </fieldset>
-          <div class="article-dialog-fields">
-            <label class="article-field">
-              <span>Cantidad</span>
-              <span class="article-quantity-stepper">
-                <button type="button" aria-label="Disminuir cantidad" (click)="cambiarCantidadAjuste(-1)">−</button>
-                <input type="number" [value]="cantidadAjuste()" readonly />
-                <button type="button" aria-label="Aumentar cantidad" (click)="cambiarCantidadAjuste(1)">+</button>
-              </span>
-            </label>
-            <label class="article-field">
-              <span>Motivo</span>
-              <select>
-                <option>Reposición de inventario</option>
-                <option>Corrección de inventario</option>
-                <option>Otro</option>
-              </select>
-            </label>
-          </div>
-          <div class="article-dialog-actions">
-            <button class="article-dialog-button" type="button" (click)="cerrarModalAjuste()">Cancelar</button>
-            <button class="article-dialog-button article-dialog-confirm" type="button" (click)="cerrarModalAjuste()">
-              Guardar ajuste
-            </button>
-          </div>
+            @if (errorAjuste()) {
+              <p class="catalog-filter-error" role="alert">{{ errorAjuste() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalAjuste()"
+                [disabled]="guardandoAjuste()"
+              >
+                Cancelar
+              </button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoAjuste()"
+              >
+                {{ guardandoAjuste() ? 'Guardando…' : 'Guardar ajuste' }}
+              </button>
+            </div>
+          </form>
         </section>
       </div>
     }
@@ -167,6 +248,7 @@
           type="button"
           aria-label="Cerrar registro de mantenimiento"
           (click)="cerrarModalMantenimiento()"
+          [disabled]="guardandoMantenimiento()"
         ></button>
         <section class="article-dialog" role="dialog" aria-modal="true" aria-labelledby="maintenance-dialog-title">
           <button
@@ -174,53 +256,107 @@
             type="button"
             aria-label="Cerrar"
             (click)="cerrarModalMantenimiento()"
+            [disabled]="guardandoMantenimiento()"
           >×</button>
           <p class="eyebrow">INVENTARIO</p>
           <h2 id="maintenance-dialog-title">Registrar mantenimiento</h2>
           <p class="article-dialog-subtitle">Programa el mantenimiento de {{ articuloActual.nombre }}.</p>
-          <div class="article-maintenance-period">
-            <label class="article-field">
-              <span>Unidades</span>
-              <span class="article-quantity-stepper">
-                <button
-                  type="button"
-                  aria-label="Disminuir unidades"
-                  (click)="cambiarCantidadMantenimiento(-1)"
-                >−</button>
-                <input type="number" [value]="cantidadMantenimiento()" readonly />
-                <button
-                  type="button"
-                  aria-label="Aumentar unidades"
-                  (click)="cambiarCantidadMantenimiento(1)"
-                >+</button>
-              </span>
-            </label>
-            <label class="article-field">
-              <span>Fecha de inicio</span>
-              <input type="date" />
-            </label>
-            <label class="article-field">
-              <span>Fecha estimada de fin</span>
-              <input type="date" />
-            </label>
-            <label class="article-field">
-              <span>Motivo</span>
-              <input type="text" placeholder="Describe el mantenimiento" />
-            </label>
-          </div>
-          <div class="article-dialog-actions">
-            <button class="article-dialog-button" type="button" (click)="cerrarModalMantenimiento()">Cancelar</button>
-            <button
-              class="article-dialog-button article-dialog-confirm"
-              type="button"
-              (click)="cerrarModalMantenimiento()"
-            >
-              Guardar mantenimiento
-            </button>
-          </div>
+          <form [formGroup]="formularioMantenimiento" (ngSubmit)="guardarMantenimiento(articuloActual)" novalidate>
+            <div class="article-maintenance-period">
+              <label class="article-field">
+                <span>Unidades</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioMantenimiento.controls.cantidad.hasError('required')) {
+                      Indica cuántas piezas entrarán a mantenimiento.
+                    } @else if (formularioMantenimiento.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Fecha de inicio</span>
+                <input
+                  type="date"
+                  formControlName="fechaInicio"
+                  [min]="fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaInicio.touched && formularioMantenimiento.controls.fechaInicio.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('fechaInicioNoFutura') && formularioMantenimiento.controls.fechaInicio.touched) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Fecha estimada de fin</span>
+                <input
+                  type="date"
+                  formControlName="fechaTermino"
+                  [min]="formularioMantenimiento.controls.fechaInicio.value || fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaTermino.touched && formularioMantenimiento.controls.fechaTermino.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('rangoFechas') && formularioMantenimiento.controls.fechaTermino.touched) {
+                  <small class="catalog-filter-error" role="alert">La fecha de término debe ser posterior al inicio.</small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoMantenimiento()">
+                  <option value="reparacion">Reparación</option>
+                  <option value="limpieza">Limpieza</option>
+                </select>
+              </label>
+            </div>
+            @if (errorMantenimiento()) {
+              <p class="catalog-filter-error" role="alert">{{ errorMantenimiento() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalMantenimiento()"
+                [disabled]="guardandoMantenimiento()"
+              >Cancelar</button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoMantenimiento()"
+              >
+                {{ guardandoMantenimiento() ? 'Guardando…' : 'Guardar mantenimiento' }}
+              </button>
+            </div>
+          </form>
         </section>
       </div>
     }
+  } @else if (noEncontrado()) {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="panel article-editor-panel article-not-found-panel">
+      <div class="article-not-found-content">
+        <h1>Artículo no encontrado</h1>
+        <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
+        <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
+      </div>
+    </section>
   } @else {
     <a class="article-back-link" routerLink="/articulos">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
@@ -228,9 +364,9 @@
     </a>
     <section class="panel article-editor-panel">
       <div class="article-form-fields article-field-full">
-        <h1>Artículo no encontrado</h1>
-        <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
-        <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
+        <h1>No pudimos cargar el artículo</h1>
+        <p role="alert">{{ error() || 'Ocurrió un error al consultar el artículo.' }}</p>
+        <button class="article-primary-button" type="button" (click)="reintentar()">Reintentar</button>
       </div>
     </section>
   }

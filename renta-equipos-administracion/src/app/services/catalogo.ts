@@ -48,4 +48,7 @@ export class Catalogo {
     this.busquedas.next(normalizados);
   }
 
+  recargar(): void {
+    this.busquedas.next(this.busquedas.value);
+  }
 }
