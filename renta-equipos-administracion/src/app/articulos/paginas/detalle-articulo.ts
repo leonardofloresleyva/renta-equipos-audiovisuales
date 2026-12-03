@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import type { Articulo } from '../../model/articulo';
 import type { MotivoAjusteExistencia } from '../../model/ajuste-existencia';
-import type { MotivoMantenimiento } from '../../model/mantenimiento';
+import type { Mantenimiento, MotivoMantenimiento } from '../../model/mantenimiento';
 import { API_URL } from '../../config';
 import { Catalogo } from '../../services/catalogo';
 import { CatalogoApi } from '../../services/catalogo-api';
@@ -17,6 +17,15 @@ interface ResultadoDetalle {
   cargando: boolean;
   error: string | null;
   noEncontrado: boolean;
+  mantenimientos: Mantenimiento[];
+  cargandoMantenimientos: boolean;
+  errorMantenimientos: string | null;
+}
+
+interface ResultadoMantenimientos {
+  mantenimientos: Mantenimiento[];
+  cargandoMantenimientos: boolean;
+  errorMantenimientos: string | null;
 }
 
 const validarRangoMantenimiento: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -67,16 +76,22 @@ export class DetalleArticulo {
             cargando: false,
             error: 'El identificador del artículo no es válido.',
             noEncontrado: true,
+            mantenimientos: [],
+            cargandoMantenimientos: false,
+            errorMantenimientos: null,
           });
         }
 
-        return this.catalogoApi.obtener(id).pipe(
+        const detalle = this.catalogoApi.obtener(id).pipe(
           map(
             (articulo): ResultadoDetalle => ({
               articulo,
               cargando: false,
               error: null,
               noEncontrado: false,
+              mantenimientos: [],
+              cargandoMantenimientos: false,
+              errorMantenimientos: null,
             }),
           ),
           catchError((error: unknown) => {
@@ -86,6 +101,9 @@ export class DetalleArticulo {
               cargando: false,
               error: noEncontrado ? 'No encontramos el artículo solicitado en el catálogo.' : mensajeDeApi(error),
               noEncontrado,
+              mantenimientos: [],
+              cargandoMantenimientos: false,
+              errorMantenimientos: null,
             });
           }),
           startWith<ResultadoDetalle>({
@@ -93,7 +111,39 @@ export class DetalleArticulo {
             cargando: true,
             error: null,
             noEncontrado: false,
+            mantenimientos: [],
+            cargandoMantenimientos: false,
+            errorMantenimientos: null,
           }),
+        );
+
+        const mantenimientos = this.catalogoApi.listarMantenimientos(id).pipe(
+          map(
+            (registros): ResultadoMantenimientos => ({
+              mantenimientos: [...registros].sort((a, b) => b.id - a.id),
+              cargandoMantenimientos: false,
+              errorMantenimientos: null,
+            }),
+          ),
+          catchError((error: unknown) =>
+            of<ResultadoMantenimientos>({
+              mantenimientos: [],
+              cargandoMantenimientos: false,
+              errorMantenimientos: mensajeDeApi(error),
+            }),
+          ),
+          startWith<ResultadoMantenimientos>({
+            mantenimientos: [],
+            cargandoMantenimientos: true,
+            errorMantenimientos: null,
+          }),
+        );
+
+        return combineLatest([detalle, mantenimientos]).pipe(
+          map(([resultadoDetalle, resultadoMantenimientos]) => ({
+            ...resultadoDetalle,
+            ...resultadoMantenimientos,
+          })),
         );
       }),
     ),
@@ -103,6 +153,9 @@ export class DetalleArticulo {
         cargando: true,
         error: null,
         noEncontrado: false,
+        mantenimientos: [],
+        cargandoMantenimientos: true,
+        errorMantenimientos: null,
       } as ResultadoDetalle,
     },
   );
@@ -111,6 +164,9 @@ export class DetalleArticulo {
   protected readonly cargando = computed(() => this.resultado().cargando);
   protected readonly error = computed(() => this.resultado().error);
   protected readonly noEncontrado = computed(() => this.resultado().noEncontrado);
+  protected readonly mantenimientos = computed(() => this.resultado().mantenimientos);
+  protected readonly cargandoMantenimientos = computed(() => this.resultado().cargandoMantenimientos);
+  protected readonly errorMantenimientos = computed(() => this.resultado().errorMantenimientos);
   protected readonly indiceImagen = signal(0);
   protected readonly mostrarModalAjuste = signal(false);
   protected readonly mostrarModalMantenimiento = signal(false);
@@ -159,6 +215,15 @@ export class DetalleArticulo {
 
   protected reintentar(): void {
     this.reintentos.next(this.reintentos.value + 1);
+  }
+
+  protected recargarMantenimientos(): void {
+    this.reintentar();
+  }
+
+  protected formatearFechaMantenimiento(fecha: string): string {
+    const [anio, mes, dia] = fecha.slice(0, 10).split('-');
+    return `${dia}/${mes}/${anio}`;
   }
 
   protected abrirModalAjuste(): void {
@@ -274,6 +339,7 @@ export class DetalleArticulo {
         this.mensajeAccion.set('El mantenimiento se registró correctamente.');
         this.catalogo.recargar();
         this.reintentar();
+        this.recargarMantenimientos();
       },
       error: (error: unknown) => {
         this.errorMantenimiento.set(mensajeDeApi(error));

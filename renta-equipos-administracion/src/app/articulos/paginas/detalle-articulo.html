@@ -104,6 +104,37 @@
             </button>
           </div>
         </div>
+        <section
+          class="article-maintenance-records"
+          aria-labelledby="article-maintenance-records-title"
+          [attr.aria-busy]="cargandoMantenimientos()"
+        >
+          <h2 id="article-maintenance-records-title">Mantenimientos registrados</h2>
+          @if (cargandoMantenimientos()) {
+            <p class="article-maintenance-empty" role="status">Cargando mantenimientos…</p>
+          } @else if (errorMantenimientos()) {
+            <p class="catalog-filter-error" role="alert">
+              {{ errorMantenimientos() }}
+              <button class="article-secondary-button" type="button" (click)="recargarMantenimientos()">Reintentar</button>
+            </p>
+          } @else {
+            <ul class="article-maintenance-record-list">
+              @for (mantenimiento of mantenimientos(); track mantenimiento.id) {
+                <li class="article-maintenance-record">
+                  <strong>{{ mantenimiento.cantidad }} {{ mantenimiento.cantidad === 1 ? 'pieza' : 'piezas' }}</strong>
+                  <span>{{ mantenimiento.motivo === 'reparacion' ? 'Reparación' : 'Limpieza' }}</span>
+                  <span>
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaInicio) }}
+                    –
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaTermino) }}
+                  </span>
+                </li>
+              } @empty {
+                <li class="article-maintenance-empty">Aún no hay bloqueos de mantenimiento para este artículo.</li>
+              }
+            </ul>
+          }
+        </section>
       </div>
     </section>
 

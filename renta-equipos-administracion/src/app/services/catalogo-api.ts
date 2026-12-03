@@ -1,4 +1,4 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { Articulo } from "../model/articulo";
 import { map } from "rxjs";
@@ -48,6 +48,13 @@ export class CatalogoApi {
     registrarMantenimiento(datos: NuevoMantenimiento) {
         return this.http
             .post<Sobre<Mantenimiento>>(`${API_URL}/inventario/mantenimientos`, datos)
+            .pipe(map((r) => r.data));
+    }
+
+    listarMantenimientos(articuloId: number) {
+        const params = new HttpParams().set('articuloId', articuloId);
+        return this.http
+            .get<Sobre<Mantenimiento[]>>(`${API_URL}/inventario/mantenimientos`, { params })
             .pipe(map((r) => r.data));
     }
 }
