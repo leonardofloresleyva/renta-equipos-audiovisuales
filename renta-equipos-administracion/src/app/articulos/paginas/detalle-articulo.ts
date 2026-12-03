@@ -1,7 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import type { Articulo } from '../../model/articulo';
 import { API_URL } from '../../config';
 import { CatalogoApi } from '../../services/catalogo-api';
@@ -11,6 +12,7 @@ interface ResultadoDetalle {
   articulo: Articulo | null;
   cargando: boolean;
   error: string | null;
+  noEncontrado: boolean;
 }
 
 @Component({
@@ -22,39 +24,67 @@ interface ResultadoDetalle {
 export class DetalleArticulo {
   private readonly ruta = inject(ActivatedRoute);
   private readonly catalogoApi = inject(CatalogoApi);
+  private readonly reintentos = new BehaviorSubject(0);
 
   private readonly resultado = toSignal(
-    this.ruta.paramMap.pipe(
-      map((parametros) => Number(parametros.get('identificador'))),
-      distinctUntilChanged(),
-      switchMap((id) => {
+    combineLatest([
+      this.ruta.paramMap.pipe(
+        map((parametros) => Number(parametros.get('identificador'))),
+        distinctUntilChanged(),
+      ),
+      this.reintentos,
+    ]).pipe(
+      switchMap(([id]) => {
         if (!Number.isInteger(id) || id < 1) {
           return of<ResultadoDetalle>({
             articulo: null,
             cargando: false,
             error: 'El identificador del artículo no es válido.',
+            noEncontrado: true,
           });
         }
 
         return this.catalogoApi.obtener(id).pipe(
-          map((articulo): ResultadoDetalle => ({ articulo, cargando: false, error: null })),
-          catchError((error: unknown) =>
-            of<ResultadoDetalle>({
+          map(
+            (articulo): ResultadoDetalle => ({
+              articulo,
+              cargando: false,
+              error: null,
+              noEncontrado: false,
+            }),
+          ),
+          catchError((error: unknown) => {
+            const noEncontrado = error instanceof HttpErrorResponse && error.status === 404;
+            return of<ResultadoDetalle>({
               articulo: null,
               cargando: false,
               error: mensajeDeApi(error),
-            }),
-          ),
-          startWith<ResultadoDetalle>({ articulo: null, cargando: true, error: null }),
+              noEncontrado,
+            });
+          }),
+          startWith<ResultadoDetalle>({
+            articulo: null,
+            cargando: true,
+            error: null,
+            noEncontrado: false,
+          }),
         );
       }),
     ),
-    { initialValue: { articulo: null, cargando: true, error: null } as ResultadoDetalle },
+    {
+      initialValue: {
+        articulo: null,
+        cargando: true,
+        error: null,
+        noEncontrado: false,
+      } as ResultadoDetalle,
+    },
   );
 
   protected readonly articulo = computed(() => this.resultado().articulo);
   protected readonly cargando = computed(() => this.resultado().cargando);
   protected readonly error = computed(() => this.resultado().error);
+  protected readonly noEncontrado = computed(() => this.resultado().noEncontrado);
   protected readonly indiceImagen = signal(0);
   protected readonly mostrarModalAjuste = signal(false);
   protected readonly mostrarModalMantenimiento = signal(false);
@@ -70,6 +100,10 @@ export class DetalleArticulo {
 
   protected urlFotografia(url: string): string {
     return new URL(url, API_URL).href;
+  }
+
+  protected reintentar(): void {
+    this.reintentos.next(this.reintentos.value + 1);
   }
 
   protected abrirModalAjuste(): void {

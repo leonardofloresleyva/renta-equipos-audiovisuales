@@ -221,7 +221,7 @@
         </section>
       </div>
     }
-  } @else {
+  } @else if (noEncontrado()) {
     <a class="article-back-link" routerLink="/articulos">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
       Volver al catálogo
@@ -231,6 +231,18 @@
         <h1>Artículo no encontrado</h1>
         <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
         <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
+      </div>
+    </section>
+  } @else {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="panel article-editor-panel">
+      <div class="article-form-fields article-field-full">
+        <h1>No pudimos cargar el artículo</h1>
+        <p role="alert">{{ error() || 'Ocurrió un error al consultar el artículo.' }}</p>
+        <button class="article-primary-button" type="button" (click)="reintentar()">Reintentar</button>
       </div>
     </section>
   }

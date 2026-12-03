@@ -90,4 +90,8 @@ export class Articulos {
       precioMaximo: null,
     });
   }
+
+  protected reintentar(): void {
+    this.catalogo.recargar();
+  }
 }
