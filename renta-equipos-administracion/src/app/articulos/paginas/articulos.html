@@ -1,0 +1,76 @@
+<main class="page-content catalog-screen" id="articulos">
+  <section class="page-heading catalog-heading" aria-labelledby="catalog-title">
+    <div>
+      <p class="eyebrow">INVENTARIO</p>
+      <h1 id="catalog-title">Catálogo de artículos</h1>
+      <p class="page-description">Administra el equipo disponible para renta.</p>
+    </div>
+    <a class="catalog-add-button" routerLink="/articulos/crear">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+      Crear artículo
+    </a>
+  </section>
+
+  <div class="catalog-browser">
+    <aside class="panel catalog-filters" aria-label="Filtros de artículos">
+      <div class="catalog-filter-heading">
+        <h2>Filtros</h2>
+        <span>Limpiar</span>
+      </div>
+      <fieldset class="catalog-price-filter">
+        <legend>Precio por día</legend>
+        <label>
+          <span>Precio mínimo</span>
+          <input type="text" placeholder="$ 0" maxlength="20"/>
+        </label>
+        <label>
+          <span>Precio máximo</span>
+          <input type="text" placeholder="$ 5,000" maxlength="20"/>
+        </label>
+      </fieldset>
+      <fieldset class="catalog-category-filter">
+        <legend>Categoría</legend>
+        <label><input type="checkbox" checked /> <span>Cámaras</span><small>12</small></label>
+        <label><input type="checkbox" /> <span>Lentes</span><small>8</small></label>
+        <label><input type="checkbox" /> <span>Audio</span><small>10</small></label>
+        <label><input type="checkbox" /> <span>Video</span><small>9</small></label>
+        <label><input type="checkbox" /> <span>Iluminación</span><small>7</small></label>
+        <label><input type="checkbox" /> <span>Accesorios</span><small>5</small></label>
+      </fieldset>
+      <div class="catalog-stock-note">
+        <span class="stock-note-dot" aria-hidden="true"></span>
+        Existencias disponibles
+      </div>
+    </aside>
+
+    <section class="panel catalog-results" aria-label="Artículos del catálogo">
+      <div class="catalog-toolbar">
+        <label class="catalog-search">
+          <span class="sr-only">Buscar por nombre</span>
+          <input type="search" placeholder="Buscar por nombre" />
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" />
+            <path d="m13 13 4 4" />
+          </svg>
+        </label>
+        <div class="catalog-pagination" aria-label="Paginación de artículos">
+          <button type="button" disabled aria-label="Página anterior">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+          </button>
+          <span><strong>1</strong> de 33</span>
+          <button type="button" disabled aria-label="Página siguiente">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="catalog-cards-scroll">
+        <div class="catalog-card-grid">
+          @for (articulo of articulos; track articulo.identificador) {
+            <app-tarjeta-articulo [articulo]="articulo" />
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

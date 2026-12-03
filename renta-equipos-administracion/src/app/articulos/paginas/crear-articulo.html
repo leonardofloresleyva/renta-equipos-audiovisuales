@@ -1,0 +1,93 @@
+<main class="page-content article-create-screen route-visible" id="nuevo-articulo">
+  <a class="article-back-link" routerLink="/articulos">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+    Volver al catálogo
+  </a>
+
+  <header class="page-heading article-page-heading">
+    <div>
+      <p class="eyebrow">INVENTARIO</p>
+      <h1>Crear artículo</h1>
+      <p class="page-description">Registra el equipo audiovisual que estará disponible para renta.</p>
+    </div>
+    <span class="article-sample-badge">Nuevo artículo</span>
+  </header>
+
+  <section class="panel article-editor-panel" aria-label="Formulario para crear un artículo">
+    <div class="article-image-editor">
+      <div class="article-gallery-preview" data-image-index="0">
+        <svg viewBox="0 0 160 110" aria-hidden="true">
+          <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+          <circle cx="80" cy="68" r="20" />
+          <circle cx="80" cy="68" r="11" />
+          <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+        </svg>
+        <span class="article-gallery-category">Vista previa</span>
+        <span>Imagen principal</span>
+      </div>
+      <div class="article-thumbnail-row" aria-label="Imágenes del artículo">
+        @for (indice of [0, 1, 2, 3]; track indice) {
+          <button class="article-thumbnail" type="button" [attr.aria-label]="'Imagen ' + (indice + 1)">
+            <svg viewBox="0 0 80 55" aria-hidden="true">
+              <rect x="12" y="12" width="56" height="32" rx="5" />
+              <circle cx="40" cy="28" r="10" />
+              <path d="M20 18h8m-8 5h5" />
+            </svg>
+          </button>
+        }
+        <button class="article-thumbnail article-thumbnail-add" type="button" aria-label="Agregar imagen">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+        </button>
+      </div>
+      <p class="article-image-hint">Agrega fotografías claras del artículo para facilitar su identificación.</p>
+    </div>
+
+    <form class="article-form-fields" aria-label="Datos del artículo">
+      <label class="article-field article-field-full">
+        <span>Nombre del artículo</span>
+        <input type="text" name="nombre" placeholder="Ej. Cámara Sony Alpha A7 IV" required />
+      </label>
+
+      <label class="article-field">
+        <span>Categoría</span>
+        <select name="categoria" required>
+          <option value="" selected disabled>Selecciona una categoría</option>
+          <option>Cámaras</option>
+          <option>Lentes</option>
+          <option>Audio</option>
+          <option>Video</option>
+          <option>Iluminación</option>
+          <option>Accesorios</option>
+        </select>
+      </label>
+      <label class="article-field">
+        <span>Marca</span>
+        <input type="text" name="marca" placeholder="Ej. Sony" />
+      </label>
+      <label class="article-field">
+        <span>Precio de renta por día</span>
+        <span class="article-input-with-prefix">
+          $
+          <input type="number" name="precio" min="0" step="0.01" placeholder="0.00" required />
+          <span class="article-input-suffix">MXN / día</span>
+        </span>
+      </label>
+      <label class="article-field">
+        <span>Existencias iniciales</span>
+        <input type="number" name="existencias" min="0" step="1" placeholder="0" required />
+      </label>
+      <label class="article-field article-field-full">
+        <span>Descripción</span>
+        <textarea name="descripcion" rows="3" placeholder="Describe las características principales y el estado del artículo."></textarea>
+      </label>
+
+      <div class="article-form-actions article-field-full">
+        <p>Los campos marcados son necesarios para identificar y rentar el equipo.</p>
+        <div>
+          <a class="article-secondary-button" routerLink="/articulos">Cancelar</a>
+          <button class="article-primary-button" type="button">Crear artículo</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</main>
