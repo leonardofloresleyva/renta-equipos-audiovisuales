@@ -2,7 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { alFallar, conToken } from './sesion/interceptores';
+import { alFallar, conToken } from './auth/interceptores';
 
 export const appConfig: ApplicationConfig = {
   providers: [

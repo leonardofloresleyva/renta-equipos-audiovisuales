@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Sesion } from '../../sesion/sesion';
+import { Sesion } from '../../auth/sesion';
 import { HttpErrorResponse } from '@angular/common/http';
 import { mensajeDeApi } from '../../services/errores';
 
