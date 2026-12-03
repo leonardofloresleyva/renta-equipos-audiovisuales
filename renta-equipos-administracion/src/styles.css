@@ -3099,6 +3099,1264 @@ main.page-content.article-detail-screen.route-visible {
   display: flex;
 }
 
+app-root {
+  display: block;
+  min-height: 100dvh;
+}
+
+.dashboard {
+  min-height: 100dvh;
+  color: #172033;
+}
+
+.topbar {
+  height: 68px;
+  padding: 0 5.2%;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  background: #fff;
+  border-bottom: 1px solid #e0e5ec;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #111827;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #fbbf24;
+  background: #111827;
+}
+
+.brand-mark svg {
+  width: 22px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.76px;
+}
+
+.brand-name span {
+  color: #bb7100;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-tagline {
+  margin-top: 4px;
+  color: #8992a2;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.main-nav {
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  gap: 34px;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #788397;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.nav-link.active {
+  color: #2457a5;
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #2457a5;
+  content: "";
+}
+
+.profile-button {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: #354156;
+  background: transparent;
+  font: inherit;
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e0e5ec;
+  border-radius: 50%;
+  color: #354156;
+  background: #eef2f8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-name {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.chevron,
+.period-select-wrap > svg {
+  width: 15px;
+  fill: none;
+  stroke: #788397;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.page-content {
+  width: min(1440px, 100%);
+  min-height: calc(100dvh - 68px);
+  margin: 0 auto;
+  padding: 25px 5.2% 28px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.page-heading {
+  min-height: 73px;
+  margin-bottom: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #8b978f;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.25px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #18392e;
+  font-size: 29px;
+  font-weight: 680;
+  letter-spacing: -1.2px;
+  line-height: 1.1;
+}
+
+.page-description {
+  margin: 5px 0 0;
+  color: #849089;
+  font-size: 12px;
+}
+
+.updated-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #76847b;
+  font-size: 11px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5da77a;
+  box-shadow: 0 0 0 3px #e6f2e8;
+}
+
+.overview-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 18px;
+}
+
+.inventory-column,
+.business-column {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.small-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  flex: 0 0 136px;
+}
+
+.metric-card,
+.panel {
+  border: 1px solid #e9eee8;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(23 53 37 / 3%);
+}
+
+.metric-card {
+  min-width: 0;
+  padding: 15px 17px;
+}
+
+.metric-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metric-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.metric-icon svg {
+  width: 18px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delivery-icon {
+  color: #458b69;
+  background: #e9f4eb;
+}
+
+.claims-icon {
+  color: #b48045;
+  background: #fbf2e6;
+}
+
+.metric-caption,
+.revenue-period,
+.rank-caption {
+  color: #97a199;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.metric-label {
+  margin: 11px 0 2px;
+  color: #65736a;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.metric-value {
+  color: #1b4535;
+  font-size: 28px;
+  font-weight: 720;
+  letter-spacing: -1px;
+  line-height: 1.05;
+}
+
+.metric-note {
+  margin: 5px 0 0;
+  color: #98a29b;
+  font-size: 9px;
+}
+
+.maintenance-panel {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 18px 19px 13px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #203d31;
+  font-size: 16px;
+  font-weight: 680;
+  letter-spacing: -0.3px;
+}
+
+.count-badge {
+  padding: 6px 9px;
+  border: 1px solid #e6ede6;
+  border-radius: 7px;
+  color: #537561;
+  background: #f5f8f3;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.maintenance-description {
+  margin: 7px 0 10px;
+  color: #788397;
+  font-size: 10px;
+}
+
+.equipment-list {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.equipment-card {
+  min-height: 68px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #edf0ea;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.equipment-art,
+.rental-art {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.equipment-art svg,
+.rental-art svg {
+  width: 45px;
+  height: 45px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.camera-art {
+  color: #567b65;
+  background: #edf2e8;
+}
+
+.lens-art {
+  color: #866a4f;
+  background: #f3eee6;
+}
+
+.audio-art {
+  color: #64817b;
+  background: #eaf1ed;
+}
+
+.equipment-info,
+.rental-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.equipment-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.equipment-title-row h3,
+.rental-info h3 {
+  overflow: hidden;
+  margin: 0;
+  color: #344b3d;
+  font-size: 10px;
+  font-weight: 680;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.equipment-info > p,
+.rental-info > p {
+  margin: 4px 0 0;
+  color: #87928a;
+  font-size: 9px;
+}
+
+.status-tag {
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: #a8773c;
+  background: #faf2e6;
+  font-size: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.equipment-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #939d95;
+  font-size: 8px;
+}
+
+.equipment-meta > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #728078;
+}
+
+.meta-dot,
+.revenue-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.meta-dot.orange {
+  background: #d29a58;
+}
+
+.meta-separator {
+  margin: 0 3px;
+}
+
+.panel-footer {
+  margin-top: 8px;
+  padding-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #f0f2ee;
+  color: #929d95;
+  font-size: 8px;
+}
+
+.footer-decoration {
+  color: #a0aaa2;
+}
+
+.performance-panel {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 17px 19px 13px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.performance-heading h2 {
+  font-size: 18px;
+}
+
+.trend-badge {
+  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e6eee6;
+  border-radius: 7px;
+  color: #4a765d;
+  background: #f5f8f3;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.trend-badge svg,
+.positive-change svg {
+  width: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.period-controls {
+  margin-top: 14px;
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+
+.period-select-wrap {
+  position: relative;
+  min-width: 128px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.period-select-wrap > span {
+  color: #98a29b;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.9px;
+}
+
+.period-select-wrap select {
+  width: 100%;
+  height: 31px;
+  padding: 0 27px 0 9px;
+  appearance: none;
+  border: 1px solid #e8ede7;
+  border-radius: 6px;
+  color: #64736a;
+  background: #f7f9f6;
+  font: inherit;
+  font-size: 9px;
+  opacity: 1;
+  -webkit-text-fill-color: #64736a;
+}
+
+.period-select-wrap > svg {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  pointer-events: none;
+}
+
+.date-range {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.date-input {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+
+.date-input input {
+  width: 100%;
+  height: 31px;
+  padding: 0 28px 0 8px;
+  box-sizing: border-box;
+  border: 1px solid #e8ede7;
+  border-radius: 6px;
+  color: #9aa39c;
+  background: #f7f9f6;
+  font: inherit;
+  font-size: 9px;
+  opacity: 1;
+  -webkit-text-fill-color: #9aa39c;
+}
+
+.date-input svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 15px;
+  fill: none;
+  stroke: #a8b1aa;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.date-dash {
+  color: #aab3ab;
+  font-size: 10px;
+}
+
+.revenue-card {
+  position: relative;
+  min-height: 120px;
+  margin-top: 13px;
+  padding: 15px 17px 12px;
+  overflow: hidden;
+  border: 1px solid #245e46;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(112deg, #1d5b43 0%, #174a39 58%, #123d33 100%);
+  box-shadow: 0 7px 16px rgb(24 76 54 / 15%);
+}
+
+.revenue-card::after {
+  position: absolute;
+  top: -60px;
+  right: -24px;
+  width: 185px;
+  height: 185px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 20px rgb(255 255 255 / 3%), 0 0 0 40px rgb(255 255 255 / 2%);
+  content: "";
+}
+
+.revenue-card-top,
+.revenue-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.revenue-card-top {
+  justify-content: space-between;
+}
+
+.revenue-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #dcebe0;
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.revenue-dot {
+  background: #e6b271;
+  box-shadow: 0 0 0 3px rgb(230 178 113 / 16%);
+}
+
+.revenue-period {
+  color: #bbd4c3;
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+.revenue-amount {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  color: #fff;
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 720;
+  letter-spacing: -1.6px;
+  line-height: 1.12;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+}
+
+.revenue-amount > span:first-child {
+  margin-right: 3px;
+  color: #d5e5d9;
+  font-size: 21px;
+  font-weight: 500;
+  vertical-align: 4px;
+}
+
+.revenue-amount .revenue-cents {
+  color: #c3d9ca;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+
+.revenue-bottom {
+  gap: 6px;
+  color: #bfd2c5;
+  font-size: 8px;
+}
+
+.positive-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #d9eab9;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sparkline {
+  width: 85px;
+  height: 25px;
+  margin: -4px 3px 0 auto;
+  overflow: visible;
+}
+
+.sparkline path {
+  fill: none;
+  stroke: #b5d39a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.rentals-panel {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 13px 17px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rentals-heading .eyebrow {
+  margin-bottom: 3px;
+}
+
+.rentals-heading h2 {
+  font-size: 13px;
+}
+
+.rank-caption {
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #f5f7f3;
+}
+
+.rental-list {
+  min-height: 0;
+  flex: 1;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rental-item {
+  min-height: 50px;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rental-item + .rental-item {
+  border-top: 1px solid #eff2ed;
+}
+
+.rank-number {
+  width: 19px;
+  color: #a2aaa3;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.rental-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+}
+
+.rental-art svg {
+  width: 34px;
+  height: 34px;
+}
+
+.rental-info h3 {
+  font-size: 9px;
+}
+
+.rental-info > p {
+  margin-top: 3px;
+  font-size: 8px;
+}
+
+.rental-stats {
+  margin-top: 4px;
+  display: flex;
+  gap: 5px;
+  color: #929d94;
+  font-size: 7px;
+}
+
+.rental-revenue {
+  margin-left: auto;
+  color: #47745a;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 1200px) and (min-height: 760px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    gap: 25px;
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .main-nav {
+    gap: 20px;
+  }
+
+  .page-content {
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .overview-grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 12px;
+  }
+
+  .metric-card {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .maintenance-panel,
+  .performance-panel {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .date-range {
+    gap: 4px;
+  }
+
+  .date-input input {
+    padding-left: 6px;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    height: auto;
+    min-height: 62px;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    padding: 10px 5%;
+  }
+
+  .brand {
+    flex: 1;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    height: 39px;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-size: 11px;
+  }
+
+  .profile-name,
+  .chevron {
+    display: none;
+  }
+
+  .page-content {
+    min-height: auto;
+    padding: 19px 5% 25px;
+  }
+
+  .page-heading {
+    min-height: 66px;
+    margin-bottom: 14px;
+  }
+
+  .page-heading h1 {
+    font-size: 26px;
+  }
+
+  .updated-label {
+    font-size: 9px;
+  }
+
+  .overview-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .inventory-column,
+  .business-column {
+    gap: 12px;
+  }
+
+  .small-kpis {
+    flex-basis: 145px;
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 12px;
+  }
+
+  .metric-label {
+    min-height: 24px;
+    font-size: 10px;
+  }
+
+  .maintenance-panel {
+    min-height: 355px;
+  }
+
+  .equipment-card {
+    min-height: 75px;
+    padding-right: 7px;
+    padding-left: 7px;
+    gap: 8px;
+  }
+
+  .equipment-art {
+    width: 47px;
+    height: 47px;
+  }
+
+  .equipment-art svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .equipment-title-row h3 {
+    font-size: 9px;
+  }
+
+  .status-tag {
+    font-size: 7px;
+  }
+
+  .performance-panel {
+    min-height: 390px;
+  }
+
+  .rentals-panel {
+    min-height: 355px;
+  }
+}
+
+@media (max-width: 390px) {
+  .main-nav {
+    gap: 8px;
+  }
+
+  .nav-link {
+    font-size: 10px;
+  }
+
+  .period-controls {
+    gap: 7px;
+  }
+
+  .period-select-wrap {
+    min-width: 112px;
+  }
+
+  .date-range {
+    gap: 3px;
+  }
+
+  .date-input input {
+    padding-right: 22px;
+    font-size: 7px;
+  }
+
+  .date-input svg {
+    right: 5px;
+    width: 13px;
+  }
+
+  .equipment-meta {
+    gap: 6px;
+    font-size: 7px;
+  }
+}
+
+@media (max-height: 820px) and (min-width: 681px) {
+  .topbar {
+    height: 58px;
+  }
+
+  .page-content {
+    min-height: calc(100dvh - 58px);
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .page-heading {
+    min-height: 61px;
+    margin-bottom: 11px;
+  }
+
+  .overview-grid {
+    gap: 12px;
+  }
+
+  .inventory-column,
+  .business-column {
+    gap: 11px;
+  }
+
+  .small-kpis {
+    flex-basis: 137px;
+  }
+
+  .metric-card {
+    padding-top: 11px;
+    padding-bottom: 10px;
+  }
+
+  .maintenance-panel,
+  .performance-panel {
+    padding-top: 13px;
+    padding-bottom: 10px;
+  }
+
+  .equipment-card {
+    min-height: 58px;
+  }
+
+  .equipment-art {
+    width: 40px;
+    height: 40px;
+  }
+
+  .equipment-art svg {
+    width: 35px;
+    height: 35px;
+  }
+
+  .revenue-card {
+    min-height: 105px;
+    margin-top: 10px;
+    padding-top: 12px;
+  }
+
+  .rentals-panel {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .rental-item {
+    min-height: 52px;
+  }
+}
+
+.dashboard {
+  color: #172033;
+}
+
+.topbar {
+  border-bottom-color: #e0e5ec;
+}
+
+.nav-link {
+  color: #5b6679;
+}
+
+.nav-link.active,
+.page-heading h1 {
+  color: #1f4d82;
+}
+
+.nav-link.active::after {
+  background: #2457a5;
+}
+
+.profile-button {
+  color: #354156;
+}
+
+.profile-avatar {
+  border-color: #dce4ef;
+  color: #315f9d;
+  background: #eef2f8;
+}
+
+.chevron,
+.period-select-wrap > svg {
+  stroke: #788397;
+}
+
+.page-heading h1 {
+  color: #111827;
+}
+
+.eyebrow,
+.page-description,
+.updated-label,
+.metric-caption,
+.metric-note,
+.equipment-info > p,
+.rental-info > p,
+.equipment-meta,
+.panel-footer,
+.footer-decoration,
+.rank-number,
+.rental-stats {
+  color: #5b6679;
+}
+
+.live-dot {
+  background: #3974bd;
+  box-shadow: 0 0 0 3px #e8eff9;
+}
+
+.metric-card,
+.panel {
+  border-color: #e0e5ec;
+  box-shadow: 0 3px 12px rgb(20 32 54 / 4%);
+}
+
+.delivery-icon {
+  color: #356bb0;
+  background: #eaf0f8;
+}
+
+.metric-value {
+  color: #1f4d82;
+}
+
+.panel-heading h2,
+.equipment-title-row h3,
+.rental-info h3 {
+  color: #263248;
+}
+
+.count-badge,
+.trend-badge,
+.rank-caption {
+  border-color: #dce4ef;
+  color: #315f9d;
+  background: #f3f6fa;
+}
+
+.maintenance-description,
+.equipment-meta {
+  color: #5b6679;
+}
+
+.equipment-card {
+  border-color: #e7ebf1;
+}
+
+.camera-art {
+  color: #476c9c;
+  background: #eef2f8;
+}
+
+.lens-art {
+  color: #647a99;
+  background: #f0f3f8;
+}
+
+.audio-art {
+  color: #567b91;
+  background: #edf3f7;
+}
+
+.panel-footer,
+.rental-item + .rental-item {
+  border-color: #edf0f4;
+}
+
+.trend-badge svg {
+  color: #315f9d;
+}
+
+.period-select-wrap select,
+.date-input input {
+  border-color: #d8dee8;
+  background: #f7f8fb;
+}
+
+.period-select-wrap select {
+  color: #536073;
+  -webkit-text-fill-color: #536073;
+}
+
+.date-input input {
+  color: #5f6c80;
+  -webkit-text-fill-color: #5f6c80;
+}
+
+.date-input svg {
+  stroke: #667387;
+}
+
+.revenue-card {
+  border-color: #1e4f91;
+  background: linear-gradient(112deg, #245da5 0%, #1b4e8d 58%, #153b70 100%);
+  box-shadow: 0 7px 16px rgb(24 65 116 / 18%);
+}
+
+.revenue-label {
+  color: #e2ebf8;
+}
+
+.revenue-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 0 3px rgb(251 191 36 / 16%);
+}
+
+.revenue-period,
+.revenue-amount > span:first-child,
+.revenue-amount .revenue-cents,
+.revenue-bottom {
+  color: #c4d5ef;
+}
+
+.positive-change {
+  color: #c9e6bb;
+}
+
+.sparkline path {
+  stroke: #a9d594;
+}
+
+.rental-revenue {
+  color: #315f9d;
+}
+
 @media (min-width: 901px) {
   .dashboard > app-resumen-page,
   .dashboard > app-reservas-page,

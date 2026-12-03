@@ -5,4 +5,4 @@ import { Component } from '@angular/core';
   standalone: true,
   templateUrl: './login-page.html',
 })
-export class LoginPage {}
+export class Login {}
