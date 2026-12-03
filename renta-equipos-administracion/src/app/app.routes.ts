@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { ArticulosPage } from './articulos/paginas/articulos-page';
-import { Login } from './login/paginas/login-page';
+import { Login } from './login/paginas/login';
 import { OperacionesPage } from './operaciones/paginas/operaciones-page';
 import { ReservasPage } from './reservas/paginas/reservas-page';
 import { ResumenPage } from './resumen/paginas/resumen-page';

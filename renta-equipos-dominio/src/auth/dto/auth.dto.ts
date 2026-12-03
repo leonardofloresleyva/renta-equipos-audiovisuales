@@ -33,7 +33,7 @@ export class LoginDto {
     @IsEmail({}, { message: 'el correo no tiene un formato valido' })
     correo: string;
 
-    @MinLength(1, { message: 'la contrasena es obligatoria' })
+    @MinLength(8, { message: 'la contrasena es obligatoria' })
     password: string;
 }
 

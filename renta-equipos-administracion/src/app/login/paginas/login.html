@@ -1,0 +1,51 @@
+<main class="page-content login-screen" id="login">
+  <section class="login-card" aria-labelledby="login-title">
+    <header class="login-heading">
+      <p class="login-eyebrow">RENTA DE EQUIPO PARA EVENTOS</p>
+      <h1 id="login-title">Acceso al panel administrativo</h1>
+      <p class="login-description">
+        Inicia sesión para gestionar el catálogo, la disponibilidad y las reservas de tu negocio.
+      </p>
+    </header>
+
+    @if (vencio()) {
+      <div class="login-message login-aviso" role="status">
+        Tu sesión ha expirado. Vuelve a ingresar para continuar.
+      </div>
+    }
+
+    @if (error(); as p) {
+      <div class="login-message login-error" role="alert">{{ p }}</div>
+    }
+
+    <form [formGroup]="form" class="login-form" (ngSubmit)="enviar()">
+      <div class="login-field">
+        <label for="email">Correo electrónico</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="nombre@ejemplo.com"
+          autocomplete="username"
+          formControlName="correo"
+        >
+      </div>
+
+      <div class="login-field">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Ingresa tu contraseña"
+          autocomplete="current-password"
+          formControlName="password"
+        >
+      </div>
+
+      <button class="login-submit" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+  </section>
+</main>
