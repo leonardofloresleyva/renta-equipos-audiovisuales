@@ -1902,6 +1902,16 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-weight: 500;
 }
 
+.article-action-success {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #b8dfc7;
+  border-radius: 8px;
+  color: #24643d;
+  background: #f0faf3;
+  font-size: 13px;
+}
+
 .article-dialog-fieldset {
   min-width: 0;
   margin: 0;

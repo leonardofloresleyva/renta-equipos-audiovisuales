@@ -6,6 +6,7 @@ import { API_URL } from "../config";
 import { Sobre } from "../model/sobre";
 import { NuevoArticulo } from "../model/nuevo-articulo";
 import { crearParams, FiltrosCatalogo } from "../model/filtro-catalogo";
+import { AjusteExistencia, NuevoAjusteExistencia } from "../model/ajuste-existencia";
 
 @Service()
 export class CatalogoApi {
@@ -35,5 +36,11 @@ export class CatalogoApi {
 
     obtener(id: number) {
         return this.http.get<Sobre<Articulo>>(`${API_URL}/inventario/articulos/${id}`).pipe(map((r) => r.data));
+    }
+
+    ajustarExistencia(datos: NuevoAjusteExistencia) {
+        return this.http
+            .post<Sobre<AjusteExistencia>>(`${API_URL}/inventario/ajustes-existencia`, datos)
+            .pipe(map((r) => r.data));
     }
 }

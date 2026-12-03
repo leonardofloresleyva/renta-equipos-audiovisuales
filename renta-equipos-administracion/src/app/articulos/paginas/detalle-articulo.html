@@ -16,6 +16,10 @@
       <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
     </header>
 
+    @if (mensajeAjuste()) {
+      <p class="article-action-success" role="status">{{ mensajeAjuste() }}</p>
+    }
+
     <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
       <div class="article-image-editor">
         <div class="article-gallery-preview" [attr.data-image-index]="indiceImagen()">
@@ -84,7 +88,7 @@
         </label>
         <div class="article-stock-management">
           <div class="article-stock-count">
-            <span>Existencias disponibles</span>
+            <span>Existencias totales</span>
             <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
           </div>
           <div class="article-stock-actions">
@@ -110,6 +114,7 @@
           type="button"
           aria-label="Cerrar ajuste de existencias"
           (click)="cerrarModalAjuste()"
+          [disabled]="guardandoAjuste()"
         ></button>
         <section
           class="article-dialog article-stock-dialog"
@@ -117,45 +122,90 @@
           aria-modal="true"
           aria-labelledby="stock-dialog-title"
         >
-          <button class="article-dialog-close" type="button" aria-label="Cerrar" (click)="cerrarModalAjuste()">×</button>
+          <button
+            class="article-dialog-close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="cerrarModalAjuste()"
+            [disabled]="guardandoAjuste()"
+          >×</button>
           <p class="eyebrow">INVENTARIO</p>
           <h2 id="stock-dialog-title">Ajustar existencias</h2>
           <p class="article-dialog-subtitle">Registra una entrada o salida para {{ articuloActual.nombre }}.</p>
           <div class="article-current-stock">
-            <span>Existencias actuales</span>
+            <span>Existencias totales actuales</span>
             <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
           </div>
-          <fieldset class="article-dialog-fieldset">
-            <legend>Tipo de ajuste</legend>
-            <div class="article-direction-options">
-              <label><input type="radio" name="tipo-ajuste" checked /> Agregar</label>
-              <label><input type="radio" name="tipo-ajuste" /> Retirar</label>
+          <form [formGroup]="formularioAjuste" (ngSubmit)="guardarAjuste(articuloActual)" novalidate>
+            <fieldset class="article-dialog-fieldset">
+              <legend>Tipo de ajuste</legend>
+              <div class="article-direction-options">
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="true" [disabled]="guardandoAjuste()" />
+                  Agregar
+                </label>
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="false" [disabled]="guardandoAjuste()" />
+                  Retirar
+                </label>
+              </div>
+            </fieldset>
+            <div class="article-dialog-fields">
+              <label class="article-field">
+                <span>Cantidad</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid"
+                  [disabled]="guardandoAjuste()"
+                />
+                @if (formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioAjuste.controls.cantidad.hasError('required')) {
+                      Indica la cantidad de piezas.
+                    } @else if (formularioAjuste.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoAjuste()">
+                  @if (formularioAjuste.controls.esIncremento.value) {
+                    <option value="adquisicion">Adquisición de piezas nuevas</option>
+                  } @else {
+                    <option value="perdida">Pérdida</option>
+                    <option value="deterioro">Baja por deterioro</option>
+                  }
+                </select>
+              </label>
             </div>
-          </fieldset>
-          <div class="article-dialog-fields">
-            <label class="article-field">
-              <span>Cantidad</span>
-              <span class="article-quantity-stepper">
-                <button type="button" aria-label="Disminuir cantidad" (click)="cambiarCantidadAjuste(-1)">−</button>
-                <input type="number" [value]="cantidadAjuste()" readonly />
-                <button type="button" aria-label="Aumentar cantidad" (click)="cambiarCantidadAjuste(1)">+</button>
-              </span>
-            </label>
-            <label class="article-field">
-              <span>Motivo</span>
-              <select>
-                <option>Reposición de inventario</option>
-                <option>Corrección de inventario</option>
-                <option>Otro</option>
-              </select>
-            </label>
-          </div>
-          <div class="article-dialog-actions">
-            <button class="article-dialog-button" type="button" (click)="cerrarModalAjuste()">Cancelar</button>
-            <button class="article-dialog-button article-dialog-confirm" type="button" (click)="cerrarModalAjuste()">
-              Guardar ajuste
-            </button>
-          </div>
+            @if (errorAjuste()) {
+              <p class="catalog-filter-error" role="alert">{{ errorAjuste() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalAjuste()"
+                [disabled]="guardandoAjuste()"
+              >
+                Cancelar
+              </button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoAjuste()"
+              >
+                {{ guardandoAjuste() ? 'Guardando…' : 'Guardar ajuste' }}
+              </button>
+            </div>
+          </form>
         </section>
       </div>
     }
