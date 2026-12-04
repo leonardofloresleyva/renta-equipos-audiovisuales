@@ -1526,6 +1526,12 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   gap: 8px;
 }
 
+.article-thumbnail-item {
+  position: relative;
+  width: 58px;
+  height: 52px;
+}
+
 .article-thumbnail {
   width: 58px;
   height: 52px;
@@ -1536,6 +1542,36 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border: 1px solid #dfe5ed;
   border-radius: 7px;
   background: linear-gradient(145deg, #f4f6f9, #e7edf5);
+  cursor: pointer;
+}
+
+.article-thumbnail-item .article-thumbnail {
+  width: 100%;
+  height: 100%;
+}
+
+.article-thumbnail.is-active {
+  border: 2px solid #3c70b8;
+  box-shadow: 0 0 0 2px rgb(60 112 184 / 12%);
+}
+
+.article-thumbnail-remove {
+  position: absolute;
+  z-index: 1;
+  top: -6px;
+  right: -6px;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: #b42318;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -1619,6 +1655,29 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .article-field-full {
   grid-column: 1 / -1;
+}
+
+.article-field-error {
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.article-form-errors {
+  padding: 10px 12px;
+  border: 1px solid #f1b8b5;
+  border-radius: 7px;
+  color: #8f1d16;
+  background: #fff4f2;
+  font-size: 12px;
+}
+
+.article-form-errors p {
+  margin: 0;
+}
+
+.article-form-errors p + p {
+  margin-top: 4px;
 }
 
 .article-field input,
@@ -1732,6 +1791,28 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .article-primary-button:hover {
   background: #1b4e8d;
+}
+
+.article-primary-button:disabled,
+.article-thumbnail-add:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.article-save-spinner {
+  width: 14px;
+  height: 14px;
+  margin-right: 7px;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: article-save-spin 700ms linear infinite;
+}
+
+@keyframes article-save-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .article-detail-panel {
