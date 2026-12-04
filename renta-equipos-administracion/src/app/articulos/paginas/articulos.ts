@@ -6,6 +6,7 @@ import { debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
 import type { FiltrosCatalogo } from '../../model/filtro-catalogo';
 import { Catalogo } from '../../services/catalogo';
 import { TarjetaArticulo } from '../componentes/tarjeta-articulo';
+import { CATEGORIAS } from '../../utils/categorias';
 
 const validarRangoPrecio: ValidatorFn = (grupo) => {
   const precioMinimo = grupo.get('precioMinimo')?.value;
@@ -37,17 +38,7 @@ export class Articulos {
   protected readonly articulos = this.catalogo.articulos;
   protected readonly cargando = this.catalogo.cargando;
   protected readonly error = this.catalogo.error;
-  protected readonly categorias = [
-    'Cámaras',
-    'Lentes',
-    'Audio',
-    'Video',
-    'Iluminación',
-    'Accesorios',
-    'Proyectores',
-    'Pantallas',
-    'Escenarios',
-  ];
+  protected readonly categorias = CATEGORIAS;
 
   protected readonly filtros = new FormGroup(
     {

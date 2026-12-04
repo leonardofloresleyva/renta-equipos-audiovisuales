@@ -1,0 +1,38 @@
+<div class="reservation-status-filter">
+  <span class="filter-label">ESTADO</span>
+  <div class="status-options" aria-label="Estados de reserva">
+    @for (estado of estados; track estado.valor) {
+      <button
+        type="button"
+        class="status-option"
+        [class.selected]="filtros.controls.estado.value === estado.valor"
+        (click)="seleccionarEstado(estado.valor)"
+      >
+        {{ estado.etiqueta }}
+        @if (estado.valor === 'todas') {
+          <span>{{ reservas.reservas().length }}</span>
+        }
+      </button>
+    }
+  </div>
+</div>
+
+<div class="reservation-date-filter" [formGroup]="filtros">
+  <span class="filter-label">PERÍODO</span>
+  <div class="reservation-date-fields">
+    <label class="reservation-date-input">
+      <span class="sr-only">Fecha inicial</span>
+      <input type="date" formControlName="fechaEntrega" />
+    </label>
+    <span class="date-dash" aria-hidden="true">–</span>
+    <label class="reservation-date-input">
+      <span class="sr-only">Fecha final</span>
+      <input type="date" formControlName="fechaRecoleccion" />
+    </label>
+  </div>
+  @if (filtros.hasError('rangoFechas')) {
+    <small class="catalog-filter-error" role="alert">
+      La fecha final debe ser igual o posterior a la fecha inicial.
+    </small>
+  }
+</div>

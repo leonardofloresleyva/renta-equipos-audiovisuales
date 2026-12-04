@@ -1,292 +1,205 @@
 <main class="page-content reservations-screen" id="reservas">
-    <section class="page-heading reservations-heading" aria-labelledby="reservations-title">
-      <div>
-        <p class="eyebrow">GESTIÓN DEL NEGOCIO</p>
-        <h1 id="reservations-title">Reservas</h1>
-        <p class="page-description">Consulta y da seguimiento a las rentas de tus clientes.</p>
-      </div>
-      <div class="updated-label">
-        <span class="live-dot" aria-hidden="true"></span>
-        Datos de muestra
-      </div>
-    </section>
-
-    <section class="reservation-filters" aria-label="Filtros de reservas">
-      <div class="reservation-search">
-        <label for="customer-search">CLIENTE</label>
-        <div class="reservation-search-field">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.5" />
-            <path d="m13 13 4 4" />
-          </svg>
-          <input id="customer-search" type="search" placeholder="Buscar por nombre o correo" disabled />
-        </div>
-      </div>
-      <div class="reservation-status-filter">
-        <span class="filter-label">ESTADO</span>
-        <div class="status-options" aria-label="Estados de reserva">
-          <span class="status-option selected">Todas <span>24</span></span>
-          <span class="status-option">Apartada</span>
-          <span class="status-option">Entregada</span>
-          <span class="status-option">Devuelta</span>
-          <span class="status-option">Cancelada</span>
-        </div>
-      </div>
-      <div class="reservation-date-filter">
-        <span class="filter-label">PERÍODO</span>
-        <div class="reservation-date-fields">
-          <label class="reservation-date-input">
-            <span class="sr-only">Fecha inicial</span>
-            <input type="text" value="01 / 12 / 2025" disabled />
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="3" y="5" width="14" height="12" rx="2" />
-              <path d="M6 3v4m8-4v4M3 9h14" />
-            </svg>
-          </label>
-          <span class="date-dash" aria-hidden="true">—</span>
-          <label class="reservation-date-input">
-            <span class="sr-only">Fecha final</span>
-            <input type="text" value="31 / 12 / 2025" disabled />
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="3" y="5" width="14" height="12" rx="2" />
-              <path d="M6 3v4m8-4v4M3 9h14" />
-            </svg>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <div class="reservations-workspace">
-      <section class="panel reservation-table-panel" aria-labelledby="reservation-table-title">
-        <div class="reservation-list-heading">
-          <div>
-            <p class="eyebrow">ACTIVIDAD RECIENTE</p>
-            <h2 id="reservation-table-title">Todas las reservas</h2>
-          </div>
-          <span class="reservation-count">24 registros</span>
-        </div>
-        <div class="reservation-table-scroll">
-          <table class="reservation-table">
-            <thead>
-              <tr>
-                <th scope="col">Folio</th>
-                <th scope="col">Cliente</th>
-                <th scope="col">Inicio</th>
-                <th scope="col">Fin</th>
-                <th scope="col">Total</th>
-                <th scope="col">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="is-selected" aria-selected="true">
-                <td><span class="reservation-id">#RV-1048</span></td>
-                <td><span class="table-client">Laura Méndez</span><span class="table-email">laura.mendez&#64;correo.mx</span></td>
-                <td>04 dic 2025</td>
-                <td>06 dic 2025</td>
-                <td class="table-total">$8,450</td>
-                <td><span class="reservation-status status-reserved">Apartada</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1047</span></td>
-                <td><span class="table-client">Marco Ruiz</span><span class="table-email">marco.ruiz&#64;correo.mx</span></td>
-                <td>03 dic 2025</td>
-                <td>04 dic 2025</td>
-                <td class="table-total">$12,800</td>
-                <td><span class="reservation-status status-delivered">Entregada</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1046</span></td>
-                <td><span class="table-client">Sofía Vargas</span><span class="table-email">sofia.vargas&#64;correo.mx</span></td>
-                <td>02 dic 2025</td>
-                <td>05 dic 2025</td>
-                <td class="table-total">$6,250</td>
-                <td><span class="reservation-status status-returned">Devuelta</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1045</span></td>
-                <td><span class="table-client">Diego Hernández</span><span class="table-email">diego.hdz&#64;correo.mx</span></td>
-                <td>01 dic 2025</td>
-                <td>02 dic 2025</td>
-                <td class="table-total">$4,900</td>
-                <td><span class="reservation-status status-cancelled">Cancelada</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1044</span></td>
-                <td><span class="table-client">Ana Torres</span><span class="table-email">ana.torres&#64;correo.mx</span></td>
-                <td>30 nov 2025</td>
-                <td>02 dic 2025</td>
-                <td class="table-total">$9,300</td>
-                <td><span class="reservation-status status-delivered">Entregada</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1043</span></td>
-                <td><span class="table-client">Pablo García</span><span class="table-email">pablo.garcia&#64;correo.mx</span></td>
-                <td>29 nov 2025</td>
-                <td>01 dic 2025</td>
-                <td class="table-total">$7,150</td>
-                <td><span class="reservation-status status-returned">Devuelta</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1042</span></td>
-                <td><span class="table-client">Valeria Cruz</span><span class="table-email">valeria.cruz&#64;correo.mx</span></td>
-                <td>28 nov 2025</td>
-                <td>30 nov 2025</td>
-                <td class="table-total">$11,600</td>
-                <td><span class="reservation-status status-reserved">Apartada</span></td>
-              </tr>
-              <tr>
-                <td><span class="reservation-id">#RV-1041</span></td>
-                <td><span class="table-client">Andrés López</span><span class="table-email">andres.lopez&#64;correo.mx</span></td>
-                <td>27 nov 2025</td>
-                <td>28 nov 2025</td>
-                <td class="table-total">$5,750</td>
-                <td><span class="reservation-status status-delivered">Entregada</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="reservation-table-footer">
-          <span>Mostrando 8 de 24 reservas</span>
-          <span>Desliza para ver más</span>
-        </div>
-      </section>
-
-      <aside class="panel reservation-detail-panel" aria-labelledby="reservation-detail-title">
-        <div class="reservation-detail-heading">
-          <div>
-            <p class="eyebrow">RESERVA SELECCIONADA</p>
-            <div class="detail-title-line">
-              <h2 id="reservation-detail-title">Detalle</h2>
-              <span class="reservation-id">#RV-1048</span>
-            </div>
-          </div>
-          <div class="reservation-detail-actions">
-            <span class="reservation-status status-reserved">Apartada</span>
-            <a class="cancel-reservation-link" routerLink="/reservas" fragment="confirmar-cancelacion">Cancelar reserva</a>
-          </div>
-        </div>
-
-        <div class="reservation-facts">
-          <div class="reservation-fact">
-            <span>PERÍODO DE RENTA</span>
-            <strong>04 dic — 06 dic, 2025</strong>
-          </div>
-          <div class="reservation-fact">
-            <span>FECHA DE CREACIÓN</span>
-            <strong>02 dic 2025 · 10:42</strong>
-          </div>
-          <div class="reservation-fact">
-            <span>DIRECCIÓN DE ENTREGA</span>
-            <strong>Salón Jardín · Coyoacán</strong>
-          </div>
-          <div class="reservation-fact">
-            <span>ARTÍCULOS / PIEZAS</span>
-            <strong>3 artículos · 6 piezas</strong>
-          </div>
-        </div>
-
-        <section class="reservation-articles" aria-labelledby="reservation-articles-title">
-          <div class="reservation-articles-heading">
-            <div>
-              <h3 id="reservation-articles-title">Artículos de la reserva</h3>
-              <p>Equipo incluido en esta renta</p>
-            </div>
-            <span>3 artículos</span>
-          </div>
-          <div class="reservation-articles-list">
-            <article class="reservation-article">
-              <div class="article-thumbnail camera-art" aria-hidden="true">
-                <svg viewBox="0 0 64 64" fill="none">
-                  <rect x="10" y="19" width="44" height="32" rx="7" />
-                  <path d="m18 19 4-7h17l5 7" />
-                  <circle cx="33" cy="35" r="10" />
-                  <circle cx="33" cy="35" r="5" />
-                </svg>
-              </div>
-              <div class="reservation-article-info">
-                <h4>Sony Alpha A7 IV</h4>
-                <p>Cámara mirrorless full-frame</p>
-                <span>2 piezas · 2 días</span>
-              </div>
-              <strong class="reservation-article-price">$4,800</strong>
-            </article>
-            <article class="reservation-article">
-              <div class="article-thumbnail lens-art" aria-hidden="true">
-                <svg viewBox="0 0 64 64" fill="none">
-                  <path d="M18 15h28l5 8v20l-5 7H18l-5-7V23l5-8Z" />
-                  <circle cx="32" cy="33" r="13" />
-                  <circle cx="32" cy="33" r="7" />
-                  <path d="M21 15v7m22-7v7M13 25h5m28 0h5" />
-                </svg>
-              </div>
-              <div class="reservation-article-info">
-                <h4>Lente Sony 24-70 mm</h4>
-                <p>Objetivo zoom estándar</p>
-                <span>1 pieza · 2 días</span>
-              </div>
-              <strong class="reservation-article-price">$2,400</strong>
-            </article>
-            <article class="reservation-article">
-              <div class="article-thumbnail audio-art" aria-hidden="true">
-                <svg viewBox="0 0 64 64" fill="none">
-                  <rect x="20" y="12" width="24" height="40" rx="11" />
-                  <path d="M25 25h14M25 31h14M25 37h14M25 43h14" />
-                  <circle cx="32" cy="18" r="2" />
-                </svg>
-              </div>
-              <div class="reservation-article-info">
-                <h4>Micrófono inalámbrico</h4>
-                <p>Audio · Sistema de mano</p>
-                <span>3 piezas · 2 días</span>
-              </div>
-              <strong class="reservation-article-price">$300</strong>
-            </article>
-          </div>
-        </section>
-
-        <div class="reservation-total">
-          <div class="reservation-cost-breakdown">
-            <span>Monto de artículos <strong>$7,500</strong></span>
-            <span>Garantía <strong>$950</strong></span>
-          </div>
-          <div class="reservation-total-amount">
-            <span>Total de la reserva</span>
-            <strong>$8,450<span> MXN</span></strong>
-          </div>
-        </div>
-      </aside>
+  <section class="page-heading reservations-heading" aria-labelledby="reservations-title">
+    <div>
+      <p class="eyebrow">GESTIÓN DEL NEGOCIO</p>
+      <h1 id="reservations-title">Reservas</h1>
+      <p class="page-description">Consulta y da seguimiento a las rentas de tus clientes.</p>
     </div>
-  </main>
-
-@if (fragment() === 'confirmar-cancelacion') {
-<section class="reservation-cancel-overlay is-open" id="confirmar-cancelacion" role="dialog" aria-modal="true" aria-labelledby="cancel-confirm-title">
-    <a class="reservation-cancel-backdrop" routerLink="/reservas" fragment="reservas" aria-label="Cerrar confirmación"></a>
-    <div class="cancel-confirm-dialog">
-      <span class="cancel-confirm-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M12 3 21 19H3L12 3Z" />
-          <path d="M12 9v4m0 3h.01" />
-        </svg>
-      </span>
-      <p class="eyebrow">CONFIRMAR ACCIÓN</p>
-      <h2 id="cancel-confirm-title">¿Estás seguro de que deseas cancelar la reserva?</h2>
-      <div class="cancel-confirm-context">
-        <p class="cancel-confirm-copy">
-          Si existe una solicitud activa, se resolverá como aprobada.
-        </p>
-        <aside class="cancel-request-card" aria-label="Solicitud de cancelación de muestra">
-          <div class="cancel-request-heading">
-            <strong>Solicitud activa</strong>
-            <span>02 dic 2025 · 09:58</span>
-          </div>
-          <p>Laura Méndez</p>
-          <blockquote>“Tuve un cambio de planes y ya no necesitaré el equipo. ¿Podrían ayudarme a cancelar la reserva?”</blockquote>
-        </aside>
-      </div>
-      <div class="cancel-confirm-actions">
-        <a class="cancel-confirm-button cancel-confirm-dismiss" routerLink="/reservas" fragment="reservas">Cancelar</a>
-        <a class="cancel-confirm-button cancel-confirm-approve" routerLink="/reservas" fragment="reservas">Aprobar</a>
-      </div>
+    <div class="updated-label">
+      <span class="live-dot" aria-hidden="true"></span>
+      Datos en vivo
     </div>
   </section>
-  }
+
+  <section class="reservation-filters" aria-label="Filtros de reservas">
+    <div class="reservation-search">
+      <label for="customer-search">CLIENTE</label>
+      <div class="reservation-search-field">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4 4" />
+        </svg>
+        <input
+          id="customer-search"
+          type="search"
+          [formControl]="busqueda"
+          placeholder="Buscar por nombre del cliente"
+        />
+      </div>
+    </div>
+
+    <app-filtro-reservas />
+  </section>
+
+  <div class="reservations-workspace">
+    <section class="panel reservation-table-panel" aria-labelledby="reservation-table-title">
+      <div class="reservation-list-heading">
+        <div>
+          <p class="eyebrow">ACTIVIDAD</p>
+          <h2 id="reservation-table-title">Todas las reservas</h2>
+        </div>
+        <span class="reservation-count">{{ reservas.reservas().length }} registros</span>
+      </div>
+
+      <div class="reservation-table-scroll" aria-live="polite">
+        @if (reservas.cargando()) {
+          <p class="catalog-empty-state" role="status">Cargando reservas…</p>
+        } @else if (reservas.error()) {
+          <div class="catalog-empty-state" role="alert">
+            <p>{{ reservas.error() }}</p>
+            <button class="article-primary-button" type="button" (click)="reservas.recargar()">
+              Reintentar
+            </button>
+          </div>
+        } @else if (reservas.reservas().length === 0) {
+          <div class="catalog-empty-state">
+            <p>No hay reservas con estos filtros.</p>
+            <button class="article-primary-button" type="button" (click)="limpiarFiltros()">
+              Limpiar filtros
+            </button>
+          </div>
+        } @else {
+          <app-tabla-reservas
+            [reservas]="reservas.reservas()"
+            [clientes]="reservas.clientes()"
+            [seleccionadaId]="reservas.seleccionadaId()"
+            (seleccionar)="reservas.seleccionar($event)"
+          />
+        }
+      </div>
+
+      <div class="reservation-table-footer">
+        <span>Mostrando {{ reservas.reservas().length }} reservas</span>
+        <span>Desliza para ver más</span>
+      </div>
+    </section>
+
+    <app-detalle-reserva
+      class="panel reservation-detail-panel"
+      [reserva]="reservas.seleccionada()"
+      [cliente]="reservas.clienteSeleccionado()"
+      [articulos]="reservas.detalleArticulos()"
+      [garantia]="reservas.detalleGarantia()"
+      [catalogo]="reservas.articulosPorId()"
+      [cargando]="reservas.detalleCargando()"
+      [errorDetalle]="reservas.detalleError()"
+      [puedeCancelar]="reservas.puedeCancelarSeleccionada()"
+      [cancelando]="reservas.cancelando()"
+      (reintentar)="reservas.reintentarDetalle()"
+      (cancelar)="abrirCancelacion()"
+    />
+  </div>
+</main>
+
+@if (mostrarCancelacion()) {
+  <section
+    class="reservation-cancel-overlay is-open"
+    id="confirmar-cancelacion"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cancel-confirm-title"
+  >
+    <button
+      type="button"
+      class="reservation-cancel-backdrop"
+      aria-label="Cerrar confirmación"
+      (click)="cerrarCancelacion()"
+    ></button>
+
+    <div class="cancel-confirm-dialog">
+      @if (reservas.mensajeCancelacion(); as mensaje) {
+        <span class="cancel-confirm-icon cancel-confirm-icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <p class="eyebrow">RESERVA CANCELADA</p>
+        <h2 id="cancel-confirm-title">{{ mensaje }}</h2>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      } @else if (reservas.seleccionada(); as reserva) {
+        <span class="cancel-confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 21 19H3L12 3Z" />
+            <path d="M12 9v4m0 3h.01" />
+          </svg>
+        </span>
+        <p class="eyebrow">CONFIRMAR ACCIÓN</p>
+        <h2 id="cancel-confirm-title">¿Cancelar la reserva #{{ reserva.folio }}?</h2>
+
+        <div class="cancel-confirm-context">
+          <p class="cancel-confirm-copy">
+            @if (reservas.solicitudSeleccionada()) {
+              Se aprobará la solicitud de cancelación del cliente.
+            } @else {
+              La fecha de entrega ya pasó; se cancelará por inasistencia del cliente.
+            }
+          </p>
+
+          @if (reservas.solicitudSeleccionada(); as solicitud) {
+            <aside class="cancel-request-card" aria-label="Solicitud de cancelación pendiente">
+              <div class="cancel-request-heading">
+                <strong>Solicitud pendiente</strong>
+                <span>{{ formatearFechaHora(solicitud.fechaSolicitud) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + solicitud.clienteId) }}
+              </p>
+            </aside>
+          } @else {
+            <aside class="cancel-request-card" aria-label="Detalle de la inasistencia">
+              <div class="cancel-request-heading">
+                <strong>Inasistencia</strong>
+                <span>{{ formatearFecha(reserva.fechaEntrega) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + reserva.clienteId) }}
+              </p>
+            </aside>
+          }
+        </div>
+
+        @if (reservas.errorCancelacion(); as error) {
+          <p class="cancel-confirm-error" role="alert">{{ error }}</p>
+        }
+
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="cerrarCancelacion()"
+          >
+            Volver
+          </button>
+          <button
+            class="cancel-confirm-button cancel-confirm-approve"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="reservas.cancelarSeleccionada()"
+          >
+            {{ reservas.cancelando() ? 'Cancelando…' : 'Confirmar cancelación' }}
+          </button>
+        </div>
+      } @else {
+        <p class="catalog-empty-state">No hay una reserva seleccionada.</p>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+}
