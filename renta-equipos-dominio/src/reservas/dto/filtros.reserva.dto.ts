@@ -17,6 +17,14 @@ export class FiltrosReserva {
     fechaRecoleccion?: Date;
 
     @IsOptional()
+    @IsDate({message: "Fecha inicial del período inválida"})
+    fechaInicio?: Date;
+
+    @IsOptional()
+    @IsDate({message: "Fecha final del período inválida"})
+    fechaFin?: Date;
+
+    @IsOptional()
     @IsIn(ESTADOS)
     estado?: 'apartada'| 'entregada'| 'devuelta' | 'cancelada';
 }
