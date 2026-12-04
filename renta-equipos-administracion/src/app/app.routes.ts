@@ -9,6 +9,7 @@ import { yaAutenticado } from './auth/autenticado';
 import { Articulos } from './articulos/paginas/articulos';
 import { CrearArticulo } from './articulos/paginas/crear-articulo';
 import { DetalleArticulo } from './articulos/paginas/detalle-articulo';
+import { sinCambiosPendientes } from './guards/sin-cambios-pendientes';
 
 export const routes: Routes = [
   { path: 'login', component: Login, title: 'Iniciar Sesión', canActivate: [yaAutenticado] },
@@ -17,7 +18,7 @@ export const routes: Routes = [
     component: Panel,
     canActivate: [soloAdmin],
     children: [
-      { path: 'articulos/crear', component: CrearArticulo, title: 'Crear artículo' },
+      { path: 'articulos/crear', component: CrearArticulo, title: 'Crear artículo', canDeactivate: [sinCambiosPendientes] },
       { path: 'articulos/:identificador', component: DetalleArticulo, title: 'Detalle del artículo' },
       { path: 'articulos', component: Articulos, title: 'Artículos' },
       { path: 'resumen', component: ResumenPage, title: 'Resumen' },

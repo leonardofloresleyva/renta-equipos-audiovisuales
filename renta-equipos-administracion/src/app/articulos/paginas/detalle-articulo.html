@@ -13,7 +13,6 @@
         <h1>{{ articuloActual.nombre }}</h1>
         <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
       </div>
-      <span class="article-sample-badge">ID {{ articuloActual.id }}</span>
     </header>
 
     @if (mensajeAccion()) {
@@ -71,7 +70,18 @@
           </label>
           <label class="article-field">
             <span>Categoría</span>
-            <input type="text" [value]="articuloActual.categoria" readonly />
+            <select [value]="articuloActual.categoria" name="categoria" required>
+              <option value="" selected disabled>Selecciona una categoría</option>
+              <option>Cámaras</option>
+              <option>Lentes</option>
+              <option>Audio</option>
+              <option>Video</option>
+              <option>Iluminación</option>
+              <option>Accesorios</option>
+              <option>Proyectores</option>
+              <option>Pantallas</option>
+              <option>Escenarios</option>
+            </select>
           </label>
         </div>
         <label class="article-field article-field-full">
@@ -286,6 +296,13 @@
                 }
               </label>
               <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoMantenimiento()">
+                  <option value="reparacion">Reparación</option>
+                  <option value="limpieza">Limpieza</option>
+                </select>
+              </label>
+              <label class="article-field">
                 <span>Fecha de inicio</span>
                 <input
                   type="date"
@@ -314,13 +331,6 @@
                 @if (formularioMantenimiento.hasError('rangoFechas') && formularioMantenimiento.controls.fechaTermino.touched) {
                   <small class="catalog-filter-error" role="alert">La fecha de término debe ser posterior al inicio.</small>
                 }
-              </label>
-              <label class="article-field">
-                <span>Motivo</span>
-                <select formControlName="motivo" [disabled]="guardandoMantenimiento()">
-                  <option value="reparacion">Reparación</option>
-                  <option value="limpieza">Limpieza</option>
-                </select>
               </label>
             </div>
             @if (errorMantenimiento()) {
