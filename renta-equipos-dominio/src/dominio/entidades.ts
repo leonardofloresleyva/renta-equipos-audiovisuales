@@ -35,6 +35,8 @@ export interface FiltrosReserva {
   nombreCliente?: string;
   fechaEntrega?: Date;
   fechaRecoleccion?: Date;
+  fechaInicio?: Date;
+  fechaFin?: Date;
   estado?: EstadoReserva;
 }
 

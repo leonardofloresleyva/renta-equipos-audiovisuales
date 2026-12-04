@@ -2,25 +2,41 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { ReservaRepository } from "../repositorios/reserva.repository";
 import { FiltrosReserva, NuevaReserva, NuevoArticuloReserva, Reserva } from "src/dominio/entidades";
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "src/generado/prisma/client";
 
 @Injectable()
 export class ReservaPrismaRepository implements ReservaRepository {
     constructor(private readonly prisma: PrismaService) { }
 
     async listar(filtros?: FiltrosReserva): Promise<Reserva[]> {
-        if (!filtros) return this.prisma.reserva.findMany({ include: { direccionEntrega: true } }) as Promise<Reserva[]>;
+        const where: Prisma.ReservaWhereInput = {};
+
+        if (filtros) {
+            if (filtros.nombreCliente) {
+                where.cliente = { nombre: { contains: filtros.nombreCliente } };
+            }
+            if (filtros.estado) {
+                where.estado = filtros.estado;
+            }
+            // El rango de fechas se interpreta como traslape: una reserva
+            // entra en el período si su entrega ocurre antes del fin y su
+            // recolección ocurre después del inicio.
+            if (filtros.fechaEntrega) {
+                where.fechaEntrega = filtros.fechaEntrega;
+            } else if (filtros.fechaFin) {
+                where.fechaEntrega = { lte: filtros.fechaFin };
+            }
+            if (filtros.fechaRecoleccion) {
+                where.fechaRecoleccion = filtros.fechaRecoleccion;
+            } else if (filtros.fechaInicio) {
+                where.fechaRecoleccion = { gte: filtros.fechaInicio };
+            }
+        }
+
         return this.prisma.reserva.findMany({
-            where: {
-                cliente: {
-                    nombre: {
-                        contains: filtros.nombreCliente
-                    }
-                },
-                fechaEntrega: filtros.fechaEntrega,
-                fechaRecoleccion: filtros.fechaRecoleccion,
-                estado: filtros.estado
-            },
-            include: { direccionEntrega: true }
+            where,
+            include: { direccionEntrega: true },
+            orderBy: { creadoEn: "desc" },
         }) as Promise<Reserva[]>;
     }
 
