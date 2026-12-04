@@ -18,18 +18,15 @@ export class ReservaPrismaRepository implements ReservaRepository {
             if (filtros.estado) {
                 where.estado = filtros.estado;
             }
-            // El rango de fechas se interpreta como traslape: una reserva
-            // entra en el período si su entrega ocurre antes del fin y su
-            // recolección ocurre después del inicio.
+            // El período se interpreta como traslape: una reserva entra en
+            // el rango si su entrega ocurre antes del fin del período
+            // (fechaRecoleccion del filtro) y su recolección ocurre después
+            // del inicio del período (fechaEntrega del filtro).
             if (filtros.fechaEntrega) {
-                where.fechaEntrega = filtros.fechaEntrega;
-            } else if (filtros.fechaFin) {
-                where.fechaEntrega = { lte: filtros.fechaFin };
+                where.fechaRecoleccion = { gte: filtros.fechaEntrega };
             }
             if (filtros.fechaRecoleccion) {
-                where.fechaRecoleccion = filtros.fechaRecoleccion;
-            } else if (filtros.fechaInicio) {
-                where.fechaRecoleccion = { gte: filtros.fechaInicio };
+                where.fechaEntrega = { lte: filtros.fechaRecoleccion };
             }
         }
 

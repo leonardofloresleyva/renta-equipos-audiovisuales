@@ -1,26 +1,25 @@
-import { Component, inject } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { Reservas } from '../../services/reservas';
 import { DetalleReserva } from '../componentes/detalle-reserva/detalle-reserva';
 import { FiltroReservas } from '../componentes/filtro-reservas/filtro-reservas';
 import { TablaReservas } from '../componentes/tabla-reservas/tabla-reservas';
+import { formatearFecha, formatearFechaHora } from '../formato-reserva';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, FiltroReservas, TablaReservas, DetalleReserva],
+  imports: [ReactiveFormsModule, FiltroReservas, TablaReservas, DetalleReserva],
   selector: 'app-reservas-page',
   standalone: true,
   templateUrl: './reservas-page.html',
 })
 export class ReservasPage {
   protected readonly reservas = inject(Reservas);
-  private readonly route = inject(ActivatedRoute);
 
-  protected readonly fragment = toSignal(this.route.fragment, {
-    initialValue: this.route.snapshot.fragment,
-  });
+  protected readonly mostrarCancelacion = signal(false);
+  protected readonly formatearFecha = formatearFecha;
+  protected readonly formatearFechaHora = formatearFechaHora;
 
   protected readonly busqueda = new FormControl(
     this.reservas.filtrosActuales().nombreCliente ?? '',
@@ -41,5 +40,19 @@ export class ReservasPage {
   protected limpiarFiltros(): void {
     this.busqueda.setValue('', { emitEvent: false });
     this.reservas.limpiarFiltros();
+  }
+
+  protected abrirCancelacion(): void {
+    this.reservas.limpiarErrorCancelacion();
+    this.reservas.limpiarMensajeCancelacion();
+    this.mostrarCancelacion.set(true);
+  }
+
+  protected cerrarCancelacion(): void {
+    if (this.reservas.cancelando()) return;
+
+    this.mostrarCancelacion.set(false);
+    this.reservas.limpiarErrorCancelacion();
+    this.reservas.limpiarMensajeCancelacion();
   }
 }

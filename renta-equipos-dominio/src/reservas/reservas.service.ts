@@ -9,7 +9,7 @@ import { UsuariosService } from 'src/usuarios/usuarios.service';
 import { InventarioService } from 'src/inventario/inventario.service';
 import { ArticuloReserva, DepositoGarantia, FiltrosReserva, FiltrosSolicitud, NuevaReserva, NuevaSolicitud, NuevoArticuloReserva, nuevoFolio, porcentajeGarantia, Reserva, SolicitudCancelacion } from 'src/dominio/entidades';
 import { CrearReservaDto } from './dto/crear.reserva.dto';
-import { ArticuloNoEncontradoError, CancelacionReservaInvalidaError, CantidadExcesivaError, ClienteNoEncontradoError, DisponibilidadInsuficienteError, EstadoReservaInvalidoError, FechasInvalidasError, ReservaNoEncontradaError, SolicitudCancelacionExistenteError } from 'src/dominio/errores';
+import { ArticuloNoEncontradoError, CantidadExcesivaError, ClienteNoEncontradoError, DisponibilidadInsuficienteError, EstadoReservaInvalidoError, FechasInvalidasError, ReservaNoEncontradaError, SolicitudCancelacionExistenteError } from 'src/dominio/errores';
 import { DisponibilidadService } from 'src/disponibilidad/disponibilidad.service';
 import { CrearSolicitudDto } from './dto/crear.solicitud.dto';
 
@@ -131,12 +131,10 @@ export class ReservasService {
         const reserva = await this.reservasRepo.buscarPorId(id);
         if (!reserva) throw new ReservaNoEncontradaError(id);
         
-        // Verificar estado de la reserva
+        // Verificar estado de la reserva. El administrador puede cancelar
+        // manualmente una reserva apartada aunque su fecha de entrega ya haya
+        // pasado (inasistencia del cliente).
         if (reserva.estado !== 'apartada') throw new EstadoReservaInvalidoError();
-
-        // REGLA DE NEGOCIO 06
-        // Verificar que los artículos de la reserva no hayan sido entregados
-        if (new Date() >= reserva.fechaEntrega) throw new CancelacionReservaInvalidaError();
 
         return await this.reservasRepo.cancelar(id) ?? reserva; // Temporal por ser repo en memoria
     }

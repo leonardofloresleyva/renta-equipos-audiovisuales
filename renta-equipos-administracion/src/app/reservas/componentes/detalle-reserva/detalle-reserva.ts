@@ -1,5 +1,4 @@
 import { Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { API_URL } from '../../../config';
 import { Articulo } from '../../../model/articulo';
 import { Cliente } from '../../../model/cliente';
@@ -19,7 +18,6 @@ import {
 
 @Component({
   selector: 'app-detalle-reserva',
-  imports: [RouterLink],
   templateUrl: './detalle-reserva.html',
   host: {
     role: 'region',
@@ -34,8 +32,11 @@ export class DetalleReserva {
   readonly catalogo = input<Map<number, Articulo>>(new Map());
   readonly cargando = input(false);
   readonly errorDetalle = input<string | null>(null);
+  readonly puedeCancelar = input(false);
+  readonly cancelando = input(false);
 
   readonly reintentar = output<void>();
+  readonly cancelar = output<void>();
 
   protected readonly formatearFecha = formatearFecha;
   protected readonly formatearFechaHora = formatearFechaHora;

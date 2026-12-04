@@ -53,6 +53,21 @@ export function formatearMoneda(valor: number): string {
   }).format(valor);
 }
 
+export function fechaEntregaVencida(fechaEntrega: string): boolean {
+  const entrega = new Date(fechaEntrega);
+  if (Number.isNaN(entrega.getTime())) return false;
+
+  const hoy = new Date();
+  const entregaDia = Date.UTC(
+    entrega.getUTCFullYear(),
+    entrega.getUTCMonth(),
+    entrega.getUTCDate(),
+  );
+  const hoyDia = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+
+  return hoyDia > entregaDia;
+}
+
 export function diasDeReserva(
   reserva: Pick<Reserva, 'fechaEntrega' | 'fechaRecoleccion'>,
 ): number {

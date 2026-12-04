@@ -8,8 +8,8 @@ import { validarRangoFechas } from '../../validadores/rango-fechas';
 
 interface ValoresFiltro {
   estado: EstadoReserva | 'todas';
-  fechaInicio: string;
-  fechaFin: string;
+  fechaEntrega: string;
+  fechaRecoleccion: string;
 }
 
 @Component({
@@ -32,8 +32,8 @@ export class FiltroReservas {
   protected readonly filtros = this.formBuilder.nonNullable.group(
     {
       estado: 'todas' as EstadoReserva | 'todas',
-      fechaInicio: '',
-      fechaFin: '',
+      fechaEntrega: '',
+      fechaRecoleccion: '',
     },
     { validators: validarRangoFechas },
   );
@@ -44,8 +44,8 @@ export class FiltroReservas {
       this.filtros.patchValue(
         {
           estado: (actuales.estado ?? 'todas') as EstadoReserva | 'todas',
-          fechaInicio: actuales.fechaInicio ?? '',
-          fechaFin: actuales.fechaFin ?? '',
+          fechaEntrega: actuales.fechaEntrega ?? '',
+          fechaRecoleccion: actuales.fechaRecoleccion ?? '',
         },
         { emitEvent: false },
       );
@@ -56,15 +56,15 @@ export class FiltroReservas {
         map(
           (valores): ValoresFiltro => ({
             estado: valores.estado ?? 'todas',
-            fechaInicio: valores.fechaInicio ?? '',
-            fechaFin: valores.fechaFin ?? '',
+            fechaEntrega: valores.fechaEntrega ?? '',
+            fechaRecoleccion: valores.fechaRecoleccion ?? '',
           }),
         ),
         distinctUntilChanged(
           (a, b) =>
             a.estado === b.estado &&
-            a.fechaInicio === b.fechaInicio &&
-            a.fechaFin === b.fechaFin,
+            a.fechaEntrega === b.fechaEntrega &&
+            a.fechaRecoleccion === b.fechaRecoleccion,
         ),
         takeUntilDestroyed(),
       )
@@ -73,8 +73,8 @@ export class FiltroReservas {
 
         this.reservas.filtrar({
           estado: valores.estado === 'todas' ? null : valores.estado,
-          fechaInicio: valores.fechaInicio || null,
-          fechaFin: valores.fechaFin || null,
+          fechaEntrega: valores.fechaEntrega || null,
+          fechaRecoleccion: valores.fechaRecoleccion || null,
         });
       });
   }

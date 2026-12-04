@@ -11,9 +11,19 @@
       <span [class]="'reservation-status ' + claseEstado(r.estado)">
         {{ etiquetaEstado(r.estado) }}
       </span>
-      <a class="cancel-reservation-link" routerLink="/reservas" fragment="confirmar-cancelacion">
-        Cancelar reserva
-      </a>
+      @if (r.estado === 'apartada') {
+        <button
+          type="button"
+          class="cancel-reservation-link"
+          [disabled]="!puedeCancelar() || cancelando()"
+          [title]="puedeCancelar()
+            ? 'Cancelar esta reserva'
+            : 'La reserva no tiene una solicitud de cancelación pendiente y su fecha de entrega aún no ha pasado.'"
+          (click)="cancelar.emit()"
+        >
+          Cancelar reserva
+        </button>
+      }
     </div>
   </div>
 

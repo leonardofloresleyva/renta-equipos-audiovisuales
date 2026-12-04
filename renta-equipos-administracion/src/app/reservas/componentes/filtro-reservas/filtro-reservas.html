@@ -22,12 +22,12 @@
   <div class="reservation-date-fields">
     <label class="reservation-date-input">
       <span class="sr-only">Fecha inicial</span>
-      <input type="date" formControlName="fechaInicio" />
+      <input type="date" formControlName="fechaEntrega" />
     </label>
     <span class="date-dash" aria-hidden="true">–</span>
     <label class="reservation-date-input">
       <span class="sr-only">Fecha final</span>
-      <input type="date" formControlName="fechaFin" />
+      <input type="date" formControlName="fechaRecoleccion" />
     </label>
   </div>
   @if (filtros.hasError('rangoFechas')) {

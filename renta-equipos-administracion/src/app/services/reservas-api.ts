@@ -8,6 +8,7 @@ import {
   DepositoGarantia,
   FiltrosReservaAdmin,
   Reserva,
+  SolicitudCancelacion,
 } from '../model/reserva';
 import { Sobre } from '../model/sobre';
 
@@ -24,11 +25,11 @@ export class ReservasApi {
     if (filtros.estado) {
       params = params.set('estado', filtros.estado);
     }
-    if (filtros.fechaInicio) {
-      params = params.set('fechaInicio', filtros.fechaInicio);
+    if (filtros.fechaEntrega) {
+      params = params.set('fechaEntrega', filtros.fechaEntrega);
     }
-    if (filtros.fechaFin) {
-      params = params.set('fechaFin', filtros.fechaFin);
+    if (filtros.fechaRecoleccion) {
+      params = params.set('fechaRecoleccion', filtros.fechaRecoleccion);
     }
 
     return this.http
@@ -58,6 +59,22 @@ export class ReservasApi {
   listarClientes() {
     return this.http
       .get<Sobre<Cliente[]>>(`${API_URL}/usuarios/clientes`)
+      .pipe(map((r) => r.data));
+  }
+
+  listarSolicitudesPendientes() {
+    const params = new HttpParams().set('estado', 'pendiente');
+    return this.http
+      .get<Sobre<SolicitudCancelacion[]>>(
+        `${API_URL}/reservas/solicitudes/cancelacion`,
+        { params },
+      )
+      .pipe(map((r) => r.data));
+  }
+
+  cancelar(reservaId: number) {
+    return this.http
+      .delete<Sobre<Reserva>>(`${API_URL}/reservas/${reservaId}`)
       .pipe(map((r) => r.data));
   }
 }
