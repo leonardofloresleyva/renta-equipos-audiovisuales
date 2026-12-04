@@ -41,6 +41,6 @@ export interface SolicitudCancelacion {
 export interface FiltrosReservaAdmin {
   nombreCliente?: string;
   estado?: EstadoReserva | null;
-  fechaInicio?: string | null;
-  fechaFin?: string | null;
+  fechaEntrega?: string | null;
+  fechaRecoleccion?: string | null;
 }

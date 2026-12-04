@@ -25,11 +25,11 @@ export class ReservasApi {
     if (filtros.estado) {
       params = params.set('estado', filtros.estado);
     }
-    if (filtros.fechaInicio) {
-      params = params.set('fechaInicio', filtros.fechaInicio);
+    if (filtros.fechaEntrega) {
+      params = params.set('fechaEntrega', filtros.fechaEntrega);
     }
-    if (filtros.fechaFin) {
-      params = params.set('fechaFin', filtros.fechaFin);
+    if (filtros.fechaRecoleccion) {
+      params = params.set('fechaRecoleccion', filtros.fechaRecoleccion);
     }
 
     return this.http

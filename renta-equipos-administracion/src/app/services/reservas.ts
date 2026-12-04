@@ -241,12 +241,14 @@ export class Reservas {
           ? parcial.nombreCliente?.trim() || undefined
           : actuales.nombreCliente,
       estado: 'estado' in parcial ? (parcial.estado ?? null) : actuales.estado,
-      fechaInicio:
-        'fechaInicio' in parcial
-          ? (parcial.fechaInicio ?? null)
-          : actuales.fechaInicio,
-      fechaFin:
-        'fechaFin' in parcial ? (parcial.fechaFin ?? null) : actuales.fechaFin,
+      fechaEntrega:
+        'fechaEntrega' in parcial
+          ? (parcial.fechaEntrega ?? null)
+          : actuales.fechaEntrega,
+      fechaRecoleccion:
+        'fechaRecoleccion' in parcial
+          ? (parcial.fechaRecoleccion ?? null)
+          : actuales.fechaRecoleccion,
     };
     this._filtrosActuales.set(siguiente);
     this.busquedas.next(siguiente);

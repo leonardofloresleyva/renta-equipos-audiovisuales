@@ -26,8 +26,6 @@ export class ReservasController {
             nombreCliente: dto.nombreCliente,
             fechaEntrega: dto.fechaEntrega,
             fechaRecoleccion: dto.fechaRecoleccion,
-            fechaInicio: dto.fechaInicio,
-            fechaFin: dto.fechaFin,
             estado: dto.estado
         });
         return reservas.map(aReservaDto);
