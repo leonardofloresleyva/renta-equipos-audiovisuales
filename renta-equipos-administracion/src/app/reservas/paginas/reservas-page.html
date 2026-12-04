@@ -83,12 +83,15 @@
       [catalogo]="reservas.articulosPorId()"
       [cargando]="reservas.detalleCargando()"
       [errorDetalle]="reservas.detalleError()"
+      [puedeCancelar]="reservas.puedeCancelarSeleccionada()"
+      [cancelando]="reservas.cancelando()"
       (reintentar)="reservas.reintentarDetalle()"
+      (cancelar)="abrirCancelacion()"
     />
   </div>
 </main>
 
-@if (fragment() === 'confirmar-cancelacion') {
+@if (mostrarCancelacion()) {
   <section
     class="reservation-cancel-overlay is-open"
     id="confirmar-cancelacion"
@@ -96,44 +99,107 @@
     aria-modal="true"
     aria-labelledby="cancel-confirm-title"
   >
-    <a
+    <button
+      type="button"
       class="reservation-cancel-backdrop"
-      routerLink="/reservas"
-      fragment="reservas"
       aria-label="Cerrar confirmación"
-    ></a>
+      (click)="cerrarCancelacion()"
+    ></button>
+
     <div class="cancel-confirm-dialog">
-      <span class="cancel-confirm-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M12 3 21 19H3L12 3Z" />
-          <path d="M12 9v4m0 3h.01" />
-        </svg>
-      </span>
-      <p class="eyebrow">CONFIRMAR ACCIÓN</p>
-      <h2 id="cancel-confirm-title">¿Estás seguro de que deseas cancelar la reserva?</h2>
-      <div class="cancel-confirm-context">
-        <p class="cancel-confirm-copy">
-          Si existe una solicitud activa, se resolverá como aprobada.
-        </p>
-        <aside class="cancel-request-card" aria-label="Solicitud de cancelación de muestra">
-          <div class="cancel-request-heading">
-            <strong>Solicitud activa</strong>
-            <span>02 dic 2025 · 09:58</span>
-          </div>
-          <p>Laura Méndez</p>
-          <blockquote>
-            "Tuve un cambio de planes y ya no necesitaré el equipo. ¿Podrían ayudarme a cancelar la reserva?"
-          </blockquote>
-        </aside>
-      </div>
-      <div class="cancel-confirm-actions">
-        <a class="cancel-confirm-button cancel-confirm-dismiss" routerLink="/reservas" fragment="reservas">
-          Cancelar
-        </a>
-        <a class="cancel-confirm-button cancel-confirm-approve" routerLink="/reservas" fragment="reservas">
-          Aprobar
-        </a>
-      </div>
+      @if (reservas.mensajeCancelacion(); as mensaje) {
+        <span class="cancel-confirm-icon cancel-confirm-icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <p class="eyebrow">RESERVA CANCELADA</p>
+        <h2 id="cancel-confirm-title">{{ mensaje }}</h2>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      } @else if (reservas.seleccionada(); as reserva) {
+        <span class="cancel-confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 21 19H3L12 3Z" />
+            <path d="M12 9v4m0 3h.01" />
+          </svg>
+        </span>
+        <p class="eyebrow">CONFIRMAR ACCIÓN</p>
+        <h2 id="cancel-confirm-title">¿Cancelar la reserva #{{ reserva.folio }}?</h2>
+
+        <div class="cancel-confirm-context">
+          <p class="cancel-confirm-copy">
+            @if (reservas.solicitudSeleccionada()) {
+              Se aprobará la solicitud de cancelación del cliente.
+            } @else {
+              La fecha de entrega ya pasó; se cancelará por inasistencia del cliente.
+            }
+          </p>
+
+          @if (reservas.solicitudSeleccionada(); as solicitud) {
+            <aside class="cancel-request-card" aria-label="Solicitud de cancelación pendiente">
+              <div class="cancel-request-heading">
+                <strong>Solicitud pendiente</strong>
+                <span>{{ formatearFechaHora(solicitud.fechaSolicitud) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + solicitud.clienteId) }}
+              </p>
+            </aside>
+          } @else {
+            <aside class="cancel-request-card" aria-label="Detalle de la inasistencia">
+              <div class="cancel-request-heading">
+                <strong>Inasistencia</strong>
+                <span>{{ formatearFecha(reserva.fechaEntrega) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + reserva.clienteId) }}
+              </p>
+            </aside>
+          }
+        </div>
+
+        @if (reservas.errorCancelacion(); as error) {
+          <p class="cancel-confirm-error" role="alert">{{ error }}</p>
+        }
+
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="cerrarCancelacion()"
+          >
+            Volver
+          </button>
+          <button
+            class="cancel-confirm-button cancel-confirm-approve"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="reservas.cancelarSeleccionada()"
+          >
+            {{ reservas.cancelando() ? 'Cancelando…' : 'Confirmar cancelación' }}
+          </button>
+        </div>
+      } @else {
+        <p class="catalog-empty-state">No hay una reserva seleccionada.</p>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      }
     </div>
   </section>
 }

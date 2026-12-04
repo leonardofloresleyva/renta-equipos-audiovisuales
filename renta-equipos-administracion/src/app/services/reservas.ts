@@ -17,7 +17,9 @@ import {
   DepositoGarantia,
   FiltrosReservaAdmin,
   Reserva,
+  SolicitudCancelacion,
 } from '../model/reserva';
+import { fechaEntregaVencida } from '../reservas/formato-reserva';
 import { CatalogoApi } from './catalogo-api';
 import { mensajeDeApi } from './errores';
 import { ReservasApi } from './reservas-api';
@@ -62,6 +64,30 @@ export class Reservas {
     for (const articulo of this.catalogo()) mapa.set(articulo.id, articulo);
     return mapa;
   });
+
+  private readonly recargasSolicitudes = new BehaviorSubject(0);
+
+  readonly solicitudesPendientes = toSignal(
+    this.recargasSolicitudes.pipe(
+      switchMap(() =>
+        this.api.listarSolicitudesPendientes().pipe(
+          map((solicitudes) => {
+            const mapa = new Map<number, SolicitudCancelacion>();
+            for (const solicitud of solicitudes) {
+              mapa.set(solicitud.reservaId, solicitud);
+            }
+            return mapa;
+          }),
+          catchError(() => of(new Map<number, SolicitudCancelacion>())),
+        ),
+      ),
+    ),
+    { initialValue: new Map<number, SolicitudCancelacion>() },
+  );
+
+  readonly cancelando = signal(false);
+  readonly errorCancelacion = signal<string | null>(null);
+  readonly mensajeCancelacion = signal<string | null>(null);
 
   private readonly busquedas = new BehaviorSubject<FiltrosReservaAdmin>({});
   private readonly _filtrosActuales = signal<FiltrosReservaAdmin>({});
@@ -186,6 +212,23 @@ export class Reservas {
     return this.clientes().get(reserva.clienteId) ?? null;
   });
 
+  readonly solicitudSeleccionada = computed(() => {
+    const reserva = this.seleccionada();
+    if (!reserva) return null;
+    return this.solicitudesPendientes().get(reserva.id) ?? null;
+  });
+
+  readonly entregaVencida = computed(() => {
+    const reserva = this.seleccionada();
+    return reserva ? fechaEntregaVencida(reserva.fechaEntrega) : false;
+  });
+
+  readonly puedeCancelarSeleccionada = computed(() => {
+    const reserva = this.seleccionada();
+    if (!reserva || reserva.estado !== 'apartada') return false;
+    return this.solicitudSeleccionada() !== null || this.entregaVencida();
+  });
+
   buscar(texto: string): void {
     this.filtrar({ nombreCliente: texto });
   }
@@ -224,6 +267,45 @@ export class Reservas {
 
   reintentarDetalle(): void {
     this.recargasDetalle.next(this.recargasDetalle.value + 1);
+  }
+
+  cancelarSeleccionada(): void {
+    const reserva = this.seleccionada();
+    if (!reserva || !this.puedeCancelarSeleccionada() || this.cancelando()) {
+      return;
+    }
+
+    this.cancelando.set(true);
+    this.errorCancelacion.set(null);
+    this.mensajeCancelacion.set(null);
+
+    this.api.cancelar(reserva.id).subscribe({
+      next: () => {
+        this.cancelando.set(false);
+        this.mensajeCancelacion.set(
+          `La reserva #${reserva.folio} se canceló correctamente.`,
+        );
+        this.recargar();
+        this.reintentarDetalle();
+        this.recargarSolicitudes();
+      },
+      error: (error: unknown) => {
+        this.cancelando.set(false);
+        this.errorCancelacion.set(mensajeDeApi(error));
+      },
+    });
+  }
+
+  limpiarErrorCancelacion(): void {
+    this.errorCancelacion.set(null);
+  }
+
+  limpiarMensajeCancelacion(): void {
+    this.mensajeCancelacion.set(null);
+  }
+
+  private recargarSolicitudes(): void {
+    this.recargasSolicitudes.next(this.recargasSolicitudes.value + 1);
   }
 
   private ajustarSeleccion(reservas: Reserva[]): void {

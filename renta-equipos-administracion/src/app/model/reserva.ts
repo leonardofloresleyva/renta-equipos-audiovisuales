@@ -29,6 +29,15 @@ export interface DepositoGarantia {
   monto: number;
 }
 
+export type EstadoSolicitud = 'pendiente' | 'aprobada' | 'rechazada';
+
+export interface SolicitudCancelacion {
+  clienteId: number;
+  reservaId: number;
+  fechaSolicitud: string;
+  estadoSolicitud: EstadoSolicitud;
+}
+
 export interface FiltrosReservaAdmin {
   nombreCliente?: string;
   estado?: EstadoReserva | null;
