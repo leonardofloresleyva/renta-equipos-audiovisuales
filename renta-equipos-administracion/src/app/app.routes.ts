@@ -18,12 +18,43 @@ export const routes: Routes = [
     component: Panel,
     canActivate: [soloAdmin],
     children: [
-      { path: 'articulos/crear', component: CrearArticulo, title: 'Crear artículo', canDeactivate: [sinCambiosPendientes] },
-      { path: 'articulos/:identificador', component: DetalleArticulo, title: 'Detalle del artículo' },
-      { path: 'articulos', component: Articulos, title: 'Artículos' },
-      { path: 'resumen', component: ResumenPage, title: 'Resumen' },
-      { path: 'reservas', component: ReservasPage, title: 'Reservas' },
-      { path: 'operaciones', component: OperacionesPage, title: 'Operaciones' },
+      { 
+        path: 'articulos/crear', 
+        loadComponent: () => 
+          import('./articulos/paginas/crear-articulo').then((m) => m.CrearArticulo), 
+        title: 'Crear artículo', 
+        canDeactivate: [sinCambiosPendientes] 
+      },
+      { 
+        path: 'articulos/:identificador', 
+        loadComponent: () => 
+          import('./articulos/paginas/detalle-articulo').then((m) => m.DetalleArticulo), 
+        title: 'Detalle del artículo' 
+      },
+      { 
+        path: 'articulos', 
+        loadComponent: () => 
+          import('./articulos/paginas/articulos').then((m) => m.Articulos), 
+        title: 'Artículos' 
+      },
+      { 
+        path: 'resumen', 
+        loadComponent: () => 
+          import('./resumen/paginas/resumen-page').then((m) => m.ResumenPage), 
+        title: 'Resumen' 
+      },
+      { 
+        path: 'reservas', 
+        loadComponent: () => 
+          import('./reservas/paginas/reservas-page').then((m) => m.ReservasPage), 
+        title: 'Reservas' 
+      },
+      { 
+        path: 'operaciones', 
+        loadComponent: () => 
+          import('./operaciones/paginas/operaciones-page').then((m) => m.OperacionesPage), 
+        title: 'Operaciones' 
+      },
       { path: '', pathMatch: 'full', redirectTo: 'resumen' }
     ]
   },
