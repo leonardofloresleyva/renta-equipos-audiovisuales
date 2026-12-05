@@ -12,6 +12,7 @@ import {
   ArticuloNoEncontradoError,
   CancelacionReservaInvalidaError,
   CantidadExcesivaError,
+  CantidadResultadosInvalidaError,
   ClienteConRegistrosError,
   ClienteNoEncontradoError,
   ClienteYaExisteError,
@@ -67,6 +68,10 @@ export class DominioExceptionFilter implements ExceptionFilter {
       error instanceof AdministradorConRegistrosError ||
       error instanceof SolicitudCancelacionExistenteError
     ) { return HttpStatus.CONFLICT; }
+
+    if (error instanceof CantidadResultadosInvalidaError) {
+      return HttpStatus.BAD_REQUEST;
+    }
 
     if (
       error instanceof DatosInvalidosError ||

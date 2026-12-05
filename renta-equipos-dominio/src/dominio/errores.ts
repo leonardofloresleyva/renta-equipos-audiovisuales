@@ -104,6 +104,13 @@ export class CantidadExcesivaError extends ErrorDeDominio {
   }
 }
 
+export class CantidadResultadosInvalidaError extends ErrorDeDominio {
+  constructor() {
+    super('La cantidad debe ser un entero entre 1 y 100.');
+    this.name = 'CantidadResultadosInvalidaError';
+  }
+}
+
 export class EstadoAjusteNoValido extends ErrorDeDominio {
   constructor(esIncremento: boolean) {
     super(

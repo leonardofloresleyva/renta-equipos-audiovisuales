@@ -14,7 +14,11 @@
   </header>
 
   <section class="panel article-editor-panel" aria-label="Formulario para crear un artículo">
+    
+    <!-- Carrusel de imágenes -->
     <div class="article-image-editor">
+      
+      <!-- Preview de la imagen seleccionada -->
       <div class="article-gallery-preview" data-image-index="0">
         @if (imagenSeleccionada(); as url) {
           <img class="article-gallery-image" [src]="url" alt="Vista previa de imagen seleccionada" />
@@ -30,7 +34,9 @@
         <span>{{ imagenSeleccionada() ? 'Imagen seleccionada' : 'Imagen principal' }}</span>
       </div>
 
+      <!-- Fila de imagenes inferior. Se recarga después de seleccionar o descartar una imagen.  -->
       <div class="article-thumbnail-row" aria-label="Imágenes del artículo">
+
         @for (imagen of imagenesParaVista(); track imagen.url; let indice = $index) {
           <div class="article-thumbnail-item">
             <button
@@ -52,6 +58,7 @@
           </div>
         }
 
+        <!-- Input escondido que selecciona la imagen -->
         <input
           #imgSelector
           type="file"
@@ -60,6 +67,8 @@
           (change)="onFileSelected($event)"
           [disabled]="!hayCupoImg()"
         />
+
+        <!-- Botón que ejecuta el input de la selección de la imagen -->
         <button
           class="article-thumbnail article-thumbnail-add"
           type="button"
@@ -67,13 +76,18 @@
           [disabled]="!hayCupoImg()"
           aria-label="Agregar imagen"
         >
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
         </button>
+
       </div>
+
       <p class="article-image-hint">Agrega hasta 5 fotografías JPEG, PNG o WebP (máximo 5 MB cada una).</p>
+
     </div>
 
+    <!-- Formulario lateral del artículo -->
     <form class="article-form-fields" [formGroup]="form" (ngSubmit)="guardar()" aria-label="Datos del artículo">
+      <!-- Muestra los errores del servidor -->
       @if (erroresServidor().length > 0 || erroresImagenes().length > 0) {
         <div class="article-form-errors article-field-full" role="alert">
           @for (error of erroresServidor(); track $index) {
@@ -85,6 +99,7 @@
         </div>
       }
 
+      <!-- Nombre del artículo -->
       <label class="article-field">
         <span>Nombre del artículo</span>
         <input
@@ -102,6 +117,7 @@
         }
       </label>
 
+      <!-- Selección de categorías -->
       <label class="article-field">
         <span>Categoría</span>
         <select
@@ -123,6 +139,7 @@
         }
       </label>
 
+      <!-- Precio por día -->
       <label class="article-field">
         <span>Precio de renta por día</span>
         <span class="article-input-with-prefix">
@@ -146,6 +163,7 @@
         }
       </label>
 
+      <!-- Existencias iniciales -->
       <label class="article-field">
         <span>Existencias iniciales</span>
         <input
@@ -167,6 +185,7 @@
         }
       </label>
 
+      <!-- Descripción -->
       <label class="article-field article-field-full">
         <span>Descripción</span>
         <textarea
@@ -184,6 +203,7 @@
         }
       </label>
 
+      <!-- Botón para ejecutar el registro del nuevo artículo -->
       <div class="article-form-actions article-field-full">
         <p>Los campos marcados son necesarios para identificar y rentar el equipo.</p>
         <div>
@@ -197,7 +217,11 @@
             }
           </button>
         </div>
+
       </div>
+
     </form>
+
   </section>
+  
 </main>

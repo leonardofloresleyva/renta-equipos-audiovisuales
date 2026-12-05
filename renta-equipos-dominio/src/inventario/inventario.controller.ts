@@ -54,6 +54,12 @@ export class InventarioController {
     return articulos.map(aArticuloDto);
   }
 
+  @Get('articulos/mantenimiento')
+  @Roles(Rol.administrador)
+  async listarArticulosMantenimiento() {
+    return this.inventarioService.listarArticulosMantenimiento();
+  }
+
   @Get('articulos/:id')
   @Publico()
   @ApiOperation({ security: [] })

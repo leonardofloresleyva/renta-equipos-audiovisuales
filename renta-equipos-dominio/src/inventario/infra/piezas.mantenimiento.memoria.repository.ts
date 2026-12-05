@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { PiezasMantenimientoRepository } from "../repositorios/piezas.mantenimiento.repository";
-import { PIEZAS_MANTENIMIENTO } from "src/datos/renta.equipo.seed";
-import { FiltrosMantenimiento, PiezasMantenimiento } from "src/dominio/entidades";
+import { ARTICULOS, PIEZAS_MANTENIMIENTO } from "src/datos/renta.equipo.seed";
+import {
+    ArticuloFueraDeServicio,
+    FiltrosMantenimiento,
+    PiezasMantenimiento
+} from "src/dominio/entidades";
 
 @Injectable()
 export class PiezasMantenimientoMemoriaRepository implements PiezasMantenimientoRepository {
@@ -10,6 +14,41 @@ export class PiezasMantenimientoMemoriaRepository implements PiezasMantenimiento
 
     async listar(): Promise<PiezasMantenimiento[]> {
         return [...PIEZAS_MANTENIMIENTO.values()];
+    }
+
+    async listarArticulosMantenimiento(): Promise<ArticuloFueraDeServicio[]> {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const articulosPorId = new Map<number, ArticuloFueraDeServicio>();
+        for (const mantenimiento of PIEZAS_MANTENIMIENTO.values()) {
+            if (mantenimiento.fechaInicio > hoy || mantenimiento.fechaTermino < hoy) {
+                continue;
+            }
+
+            const articulo = ARTICULOS.get(mantenimiento.articuloId);
+            if (!articulo) {
+                throw new Error(
+                    `No se encontró el artículo ${mantenimiento.articuloId} asociado al mantenimiento ${mantenimiento.id}.`,
+                );
+            }
+
+            const articuloAgrupado = articulosPorId.get(articulo.id);
+            if (articuloAgrupado) {
+                articuloAgrupado.cantidad += mantenimiento.cantidad;
+                continue;
+            }
+
+            articulosPorId.set(articulo.id, {
+                id: articulo.id,
+                nombre: articulo.nombre,
+                categoria: articulo.categoria,
+                cantidad: mantenimiento.cantidad,
+                fotografiaUrl: articulo.fotografiasUrl[0] ?? null,
+            });
+        }
+
+        return [...articulosPorId.values()];
     }
 
     async buscarPorId(id: number): Promise<PiezasMantenimiento | null> {
