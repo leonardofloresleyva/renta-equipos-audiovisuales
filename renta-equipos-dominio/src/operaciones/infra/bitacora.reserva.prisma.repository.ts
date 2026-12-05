@@ -50,19 +50,12 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
 
   async entregar(
     datos: RegistroEntradaBitacora,
-    fechaOperacion: Date,
   ): Promise<BitacoraReserva | null> {
     return this.prisma.$transaction(async (transaction) => {
-      const actualizacion = await transaction.reserva.updateMany({
-        where: {
-          id: datos.reservaId,
-          estado: 'apartada',
-          fechaEntrega: { lte: fechaOperacion },
-          fechaRecoleccion: { gt: fechaOperacion },
-        },
+      await transaction.reserva.update({
+        where: { id: datos.reservaId },
         data: { estado: 'entregada' },
       });
-      if (actualizacion.count === 0) return null;
 
       const bitacora = await transaction.bitacoraReserva.create({
         data: {
@@ -77,23 +70,21 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
 
   async recolectar(
     id: number,
-    reservaId: number,
     inspeccionesPiezas: NuevoInspeccionPieza[],
   ): Promise<BitacoraReserva | null> {
     return this.prisma.$transaction(async (transaction) => {
-      const actualizacionReserva = await transaction.reserva.updateMany({
-        where: { id: reservaId, estado: 'entregada' },
+      const bitacora = await transaction.bitacoraReserva.findUniqueOrThrow({
+        where: { id },
+      });
+
+      await transaction.reserva.update({
+        where: { id: bitacora.reservaId },
         data: { estado: 'devuelta' },
       });
-      if (actualizacionReserva.count === 0) return null;
-
-      const actualizacionBitacora = await transaction.bitacoraReserva.updateMany({
-        where: { id, reservaId, fechaHoraRecolectada: null },
+      await transaction.bitacoraReserva.update({
+        where: { id },
         data: { fechaHoraRecolectada: new Date() },
       });
-      if (actualizacionBitacora.count === 0) {
-        throw new Error('La bitácora cambió durante el registro de la recolección.');
-      }
 
       if (inspeccionesPiezas.length > 0) {
         await transaction.inspeccionPieza.createMany({
@@ -108,10 +99,10 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
         });
       }
 
-      const bitacora = await transaction.bitacoraReserva.findUniqueOrThrow({
+      const bitacoraActualizada = await transaction.bitacoraReserva.findUniqueOrThrow({
         where: { id },
       });
-      return aDominio(bitacora);
+      return aDominio(bitacoraActualizada);
     });
   }
 }

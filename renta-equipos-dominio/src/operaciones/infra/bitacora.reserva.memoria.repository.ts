@@ -21,14 +21,9 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
         return (bitacora) ? bitacora : null;
     }
 
-    async entregar(datos: RegistroEntradaBitacora, fechaOperacion: Date): Promise<BitacoraReserva | null> {
+    async entregar(datos: RegistroEntradaBitacora): Promise<BitacoraReserva | null> {
         const reserva = RESERVAS.get(datos.reservaId);
-        if (
-            !reserva ||
-            reserva.estado !== 'apartada' ||
-            reserva.fechaEntrega > fechaOperacion ||
-            reserva.fechaRecoleccion <= fechaOperacion
-        ) return null;
+        if (!reserva) return null;
 
         const id = this.proximoBitacoraId;
         const nuevaBitacora: BitacoraReserva = {
@@ -46,12 +41,12 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
 
     async recolectar(
         id: number,
-        reservaId: number,
         inspeccionesPiezas: NuevoInspeccionPieza[],
     ): Promise<BitacoraReserva | null> {
         const bitacora = BITACORAS.get(id);
-        const reserva = RESERVAS.get(reservaId);
-        if (!bitacora || bitacora.reservaId !== reservaId || !reserva || reserva.estado !== 'entregada') return null;
+        if (!bitacora) return null;
+        const reserva = RESERVAS.get(bitacora.reservaId);
+        if (!reserva) return null;
 
         const nuevasInspecciones: InspeccionPieza[] = inspeccionesPiezas.map((p) => ({
             id: this.proximoInspeccionId++,

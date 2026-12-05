@@ -40,8 +40,7 @@ export class OperacionesService {
         if (!reserva) throw new ReservaNoEncontradaError(reservaId);
         if (reserva.estado !== 'apartada') throw new EstadoReservaInvalidoError();
 
-        const ahora = new Date();
-        const fechaActual = fechaLocal(ahora);
+        const fechaActual = fechaLocal(new Date());
         const fechaEntrega = fechaUtc(reserva.fechaEntrega);
         const fechaRecoleccion = fechaUtc(reserva.fechaRecoleccion);
         if (fechaActual < fechaEntrega || fechaActual >= fechaRecoleccion) {
@@ -59,10 +58,7 @@ export class OperacionesService {
             reservaId: reservaId,
             montoTotalGarantia: depositoGarantia.monto
         };
-        const bitacora = await this.bitacoraRepo.entregar(
-            nuevaBitacora,
-            new Date(`${fechaActual}T00:00:00.000Z`),
-        );
+        const bitacora = await this.bitacoraRepo.entregar(nuevaBitacora);
         if (!bitacora) throw new EstadoReservaInvalidoError();
         return bitacora;
     }
@@ -130,7 +126,6 @@ export class OperacionesService {
 
         const recolectada = await this.bitacoraRepo.recolectar(
             bitacoraId,
-            bitacora.reservaId,
             inspeccionesPiezas,
         );
         if (!recolectada) throw new EstadoReservaInvalidoError();
