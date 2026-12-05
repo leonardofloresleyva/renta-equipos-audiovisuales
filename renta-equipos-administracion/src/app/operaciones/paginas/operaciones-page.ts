@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,7 @@ interface OperationRow {
   reservation: ReservaOperacion;
   clientName: string;
   bitacoraId?: number;
+  fechaEntregada?: string;
 }
 
 interface OperationItem {
@@ -34,6 +36,18 @@ function fechaLocal(): string {
   const mes = String(hoy.getMonth() + 1).padStart(2, '0');
   const dia = String(hoy.getDate()).padStart(2, '0');
   return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+function soloFecha(value: string): string {
+  return value.slice(0, 10);
+}
+
+function diasEntre(inicio: string, fin: string): number {
+  const [inicioAnio, inicioMes, inicioDia] = soloFecha(inicio).split('-').map(Number);
+  const [finAnio, finMes, finDia] = soloFecha(fin).split('-').map(Number);
+  const inicioUtc = Date.UTC(inicioAnio, inicioMes - 1, inicioDia);
+  const finUtc = Date.UTC(finAnio, finMes - 1, finDia);
+  return Math.floor((finUtc - inicioUtc) / 86_400_000);
 }
 
 @Component({
@@ -60,6 +74,9 @@ export class OperacionesPage {
   protected readonly selectedItems = signal<OperationItem[]>([]);
   protected readonly loading = signal(true);
   protected readonly detailsLoading = signal(false);
+  protected readonly bitacoraLookup = signal<
+    'idle' | 'loading' | 'found' | 'not-found' | 'failed'
+  >('idle');
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly detailsError = signal<string | null>(null);
@@ -86,11 +103,14 @@ export class OperacionesPage {
     if (date) void this.loadOperations();
   }
 
-  protected selectOperation(operation: OperationRow): void {
+  protected selectOperation(
+    operation: OperationRow,
+    tipoOperacion: 'entrega' | 'recoleccion',
+  ): void {
     this.selectedOperation.set(operation);
     this.selectedItems.set([]);
     this.detailsError.set(null);
-    void this.loadReservationDetails(operation);
+    void this.loadReservationDetails(operation, tipoOperacion);
   }
 
   protected updateInspection(id: number, field: InspectionField, value: number): void {
@@ -111,9 +131,86 @@ export class OperacionesPage {
     );
   }
 
+  protected deliveryStatus(operation: OperationRow): string {
+    const today = fechaLocal();
+    const currentDate = this.formatDate(today);
+    const deliveryDate = soloFecha(operation.reservation.fechaEntrega);
+    const collectionDate = soloFecha(operation.reservation.fechaRecoleccion);
+
+    if (today < deliveryDate) {
+      return `Fecha actual: ${currentDate}. Aún no se puede entregar; está programada para el ${this.formatDate(deliveryDate)}.`;
+    }
+    if (today >= collectionDate) {
+      return `Fecha actual: ${currentDate}. Ya no se puede entregar: el período terminó el ${this.formatDate(collectionDate)}.`;
+    }
+    if (today === deliveryDate) return `Fecha actual: ${currentDate}. La entrega se realizará a tiempo.`;
+    return `Fecha actual: ${currentDate}. La entrega se realizará tarde; la recolección está programada para el ${this.formatDate(collectionDate)}.`;
+  }
+
+  protected canDeliver(operation: OperationRow): boolean {
+    const today = fechaLocal();
+    return (
+      today >= soloFecha(operation.reservation.fechaEntrega) &&
+      today < soloFecha(operation.reservation.fechaRecoleccion)
+    );
+  }
+
+  protected collectionStatus(operation: OperationRow): string {
+    if (this.bitacoraLookup() === 'loading') {
+      return 'Consultando la bitácora para confirmar que la reserva fue entregada.';
+    }
+    if (this.bitacoraLookup() === 'not-found') {
+      return 'No se encontró la bitácora asociada. La entrega aún no está registrada y no se puede recolectar.';
+    }
+    if (this.bitacoraLookup() === 'failed') {
+      return 'No se pudo consultar la bitácora. No es posible confirmar la recolección.';
+    }
+    if (!operation.bitacoraId) return 'No hay una bitácora disponible para esta reserva.';
+    if (!operation.fechaEntregada) {
+      return 'La bitácora no contiene la fecha en que se realizó la entrega.';
+    }
+
+    const today = fechaLocal();
+    const currentDate = this.formatDate(today);
+    const collectionDate = soloFecha(operation.reservation.fechaRecoleccion);
+
+    if (today === collectionDate) return `Fecha actual: ${currentDate}. La recolección se realizará a tiempo.`;
+    if (today > collectionDate) {
+      const lateDays = diasEntre(collectionDate, today);
+      return `Fecha actual: ${currentDate}. La recolección se realizará tarde: ${lateDays} ${lateDays === 1 ? 'día' : 'días'} de retraso.`;
+    }
+    const earlyDays = diasEntre(today, collectionDate);
+    return `Fecha actual: ${currentDate}. La recolección se realizará antes de tiempo: ${earlyDays} ${earlyDays === 1 ? 'día' : 'días'} de adelanto.`;
+  }
+
+  protected deliveryIsLate(operation: OperationRow): boolean {
+    return (
+      this.canDeliver(operation) &&
+      fechaLocal() > soloFecha(operation.reservation.fechaEntrega)
+    );
+  }
+
+  protected collectionIsLate(operation: OperationRow): boolean {
+    return (
+      this.canCollect(operation) &&
+      fechaLocal() > soloFecha(operation.reservation.fechaRecoleccion)
+    );
+  }
+
+  protected collectionIsEarly(operation: OperationRow): boolean {
+    return (
+      this.canCollect(operation) &&
+      fechaLocal() < soloFecha(operation.reservation.fechaRecoleccion)
+    );
+  }
+
+  protected canCollect(operation: OperationRow): boolean {
+    return !!operation.bitacoraId;
+  }
+
   protected async confirmDelivery(): Promise<void> {
     const operation = this.selectedOperation();
-    if (!operation || this.submitting()) return;
+    if (!operation || this.submitting() || !this.canDeliver(operation)) return;
 
     this.submitting.set(true);
     this.detailsError.set(null);
@@ -131,7 +228,12 @@ export class OperacionesPage {
 
   protected async confirmCollection(): Promise<void> {
     const operation = this.selectedOperation();
-    if (!operation?.bitacoraId || this.submitting() || !this.inspectionIsComplete()) return;
+    if (
+      !operation?.bitacoraId ||
+      this.submitting() ||
+      !this.canCollect(operation) ||
+      !this.inspectionIsComplete()
+    ) return;
 
     const inspecciones = this.selectedItems().map((item) => ({
       articuloReservadoId: item.id,
@@ -203,12 +305,12 @@ export class OperacionesPage {
           deliveries: this.operacionesApi.listarReservas(
             this.occupationDate(),
             'apartada',
-            'fechaEntrega',
+            'entrega',
           ),
           collections: this.operacionesApi.listarReservas(
             this.occupationDate(),
             'entregada',
-            'fechaRecoleccion',
+            'recoleccion',
           ),
           clients: this.operacionesApi.listarClientes(),
           logs: this.operacionesApi.listarBitacoras(),
@@ -223,13 +325,12 @@ export class OperacionesPage {
         logs.filter((log) => !log.fechaHoraRecolectada).map((log) => [log.reservaId, log]),
       );
       this.deliveryReservations.set(
-        deliveries.map((reservation) => this.toOperationRow(reservation, clientsById)),
+        deliveries
+          .filter((reservation) => !logsByReservationId.has(reservation.id))
+          .map((reservation) => this.toOperationRow(reservation, clientsById)),
       );
       this.collectionReservations.set(
-        collections.flatMap((reservation) => {
-          const log = logsByReservationId.get(reservation.id);
-          return log ? [this.toOperationRow(reservation, clientsById, log.id)] : [];
-        }),
+        collections.map((reservation) => this.toOperationRow(reservation, clientsById)),
       );
     } catch (error: unknown) {
       if (requestId === this.loadRequestId) this.error.set(mensajeDeApi(error));
@@ -242,19 +343,38 @@ export class OperacionesPage {
     reservation: ReservaOperacion,
     clientsById: Map<number, ClienteOperacion>,
     bitacoraId?: number,
+    fechaEntregada?: string,
   ): OperationRow {
     return {
       reservation,
       clientName:
         clientsById.get(reservation.clienteId)?.nombre ?? `Cliente #${reservation.clienteId}`,
       bitacoraId,
+      fechaEntregada,
     };
   }
 
-  private async loadReservationDetails(operation: OperationRow): Promise<void> {
+  private async loadReservationDetails(
+    operation: OperationRow,
+    tipoOperacion: 'entrega' | 'recoleccion',
+  ): Promise<void> {
     const requestId = ++this.detalleRequestId;
     this.detailsLoading.set(true);
+    this.bitacoraLookup.set(tipoOperacion === 'recoleccion' ? 'loading' : 'idle');
     try {
+      if (tipoOperacion === 'recoleccion') {
+        const bitacora = await firstValueFrom(
+          this.operacionesApi.buscarBitacoraPorReserva(operation.reservation.id),
+        );
+        if (requestId !== this.detalleRequestId) return;
+        this.bitacoraLookup.set('found');
+        this.selectedOperation.set({
+          ...operation,
+          bitacoraId: bitacora.id,
+          fechaEntregada: bitacora.fechaHoraEntregada,
+        });
+      }
+
       const reservedItems = await firstValueFrom(
         this.operacionesApi.listarArticulosReservados(operation.reservation.id),
       );
@@ -276,7 +396,14 @@ export class OperacionesPage {
 
       if (requestId === this.detalleRequestId) this.selectedItems.set(items);
     } catch (error: unknown) {
-      if (requestId === this.detalleRequestId) this.detailsError.set(mensajeDeApi(error));
+      if (requestId === this.detalleRequestId) {
+        if (tipoOperacion === 'recoleccion') {
+          this.bitacoraLookup.set(
+            error instanceof HttpErrorResponse && error.status === 404 ? 'not-found' : 'failed',
+          );
+        }
+        this.detailsError.set(mensajeDeApi(error));
+      }
     } finally {
       if (requestId === this.detalleRequestId) this.detailsLoading.set(false);
     }

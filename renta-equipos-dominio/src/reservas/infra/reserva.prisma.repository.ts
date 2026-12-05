@@ -28,6 +28,12 @@ export class ReservaPrismaRepository implements ReservaRepository {
             if (filtros.fechaRecoleccion) {
                 where.fechaEntrega = { lte: filtros.fechaRecoleccion };
             }
+            if (filtros.fechaOperacion && filtros.tipoOperacion === 'entrega') {
+                where.fechaEntrega = { lte: filtros.fechaOperacion };
+                where.fechaRecoleccion = { gt: filtros.fechaOperacion };
+            } else if (filtros.fechaOperacion && filtros.tipoOperacion === 'recoleccion') {
+                where.fechaEntrega = { lt: filtros.fechaOperacion };
+            }
         }
 
         return this.prisma.reserva.findMany({
@@ -104,32 +110,6 @@ export class ReservaPrismaRepository implements ReservaRepository {
             // Se regresa la reserva
             return reserva;
 
-        }) as Promise<Reserva>;
-    }
-
-    async entregar(id: number): Promise<Reserva | null> {
-        const reserva = await this.prisma.reserva.findUnique({ where: { id } });
-        if (!reserva) return null;
-        return this.prisma.reserva.update({
-            where: { id },
-            data: {
-                estado: "entregada"
-            }, include: {
-                direccionEntrega: true
-            }
-        }) as Promise<Reserva>;
-    }
-
-    async recolectar(id: number): Promise<Reserva | null> {
-        const reserva = await this.prisma.reserva.findUnique({ where: { id } });
-        if (!reserva) return null;
-        return this.prisma.reserva.update({
-            where: { id },
-            data: {
-                estado: "devuelta"
-            }, include: {
-                direccionEntrega: true
-            }
         }) as Promise<Reserva>;
     }
 
