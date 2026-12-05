@@ -4,10 +4,9 @@ import { Rol } from 'src/dominio/entidades';
 import { ResumenService } from './resumen.service';
 import { FiltrosPeriodoDto } from './dto/filtros.periodo.dto';
 import { FiltrosArticulosMasVendidosDto } from './dto/filtros.articulos.mas.vendidos.dto';
-import { Publico } from 'src/auth/decoradores/publico.decorator';
 
 @Controller('resumen')
-@Publico()
+@Roles(Rol.administrador)
 export class ResultadosController {
     constructor(private readonly servicio: ResumenService) {}
 

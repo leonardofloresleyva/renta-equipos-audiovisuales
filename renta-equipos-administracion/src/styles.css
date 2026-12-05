@@ -4731,3 +4731,258 @@ button.reservation-cancel-backdrop {
   font-weight: 600;
   text-align: center;
 }
+
+/* ===== Resumen conectado a la API ===== */
+
+.summary-screen .eyebrow {
+  font-size: 10px;
+}
+
+.summary-screen .page-description {
+  font-size: 14px;
+}
+
+.summary-screen .updated-label {
+  font-size: 12px;
+}
+
+.summary-screen .small-kpis {
+  flex-basis: 154px;
+}
+
+.summary-screen .metric-caption,
+.summary-screen .revenue-period {
+  font-size: 10px;
+}
+
+.summary-screen .metric-label {
+  font-size: 13px;
+}
+
+.summary-screen .metric-value {
+  font-size: 33px;
+}
+
+.summary-screen .metric-note,
+.summary-screen .maintenance-description {
+  font-size: 12px;
+}
+
+.summary-screen .panel-heading h2 {
+  font-size: 18px;
+}
+
+.summary-screen .count-badge {
+  font-size: 11px;
+}
+
+.summary-screen .equipment-list,
+.summary-screen .rental-list {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #c7d2e0 #f4f6f9;
+  scrollbar-width: thin;
+}
+
+.summary-screen .equipment-list {
+  padding-right: 4px;
+}
+
+.summary-screen .equipment-card {
+  min-height: 78px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+}
+
+.summary-screen .equipment-art,
+.summary-screen .rental-art {
+  overflow: hidden;
+}
+
+.summary-screen .equipment-art img,
+.summary-screen .rental-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.summary-screen .equipment-title-row h3,
+.summary-screen .rental-info h3 {
+  font-size: 13px;
+}
+
+.summary-screen .equipment-info > p,
+.summary-screen .rental-info > p {
+  font-size: 11px;
+}
+
+.summary-screen .status-tag {
+  font-size: 10px;
+}
+
+.summary-screen .equipment-meta,
+.summary-screen .panel-footer {
+  font-size: 10px;
+}
+
+.summary-screen .period-select-wrap > span {
+  font-size: 10px;
+}
+
+.summary-screen .period-select-wrap select,
+.summary-screen .date-input input {
+  height: 38px;
+  font-size: 12px;
+}
+
+.summary-screen .date-input input[type='date'] {
+  padding-right: 8px;
+}
+
+.summary-screen .date-input svg {
+  display: none;
+}
+
+.summary-screen .period-select-wrap select:focus-visible,
+.summary-screen .date-input input:focus-visible,
+.summary-screen .rank-caption select:focus-visible {
+  outline: 2px solid #3c70b8;
+  outline-offset: 2px;
+}
+
+.summary-screen .revenue-card {
+  min-height: 142px;
+}
+
+.summary-screen .revenue-label {
+  font-size: 12px;
+}
+
+.summary-screen .revenue-amount {
+  font-size: clamp(32px, 3vw, 42px);
+}
+
+.summary-screen .revenue-bottom {
+  font-size: 12px;
+}
+
+.summary-screen .rentals-heading h2 {
+  font-size: 18px;
+}
+
+.summary-screen .rank-caption {
+  padding: 0;
+  background: transparent;
+}
+
+.summary-screen .rank-caption select {
+  padding: 7px 9px;
+  border: 1px solid #e6ede6;
+  border-radius: 7px;
+  color: #537561;
+  background: #f5f8f3;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.summary-screen .rental-list {
+  gap: 0;
+  padding-right: 4px;
+}
+
+.summary-screen .rental-item {
+  min-height: 76px;
+  flex: 0 0 auto;
+  gap: 11px;
+}
+
+.summary-screen .rank-number,
+.summary-screen .rental-revenue {
+  font-size: 12px;
+}
+
+.summary-screen .rental-art {
+  width: 48px;
+  height: 48px;
+}
+
+.summary-screen .rental-stats {
+  font-size: 10px;
+}
+
+.summary-screen .data-state,
+.summary-screen .empty-state,
+.summary-screen .data-error {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #e4e9e4;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.summary-screen .data-state {
+  color: #536073;
+  background: #f7f9f6;
+}
+
+.summary-screen .empty-state {
+  color: #536b5c;
+  background: #f4f8f3;
+}
+
+.summary-screen .data-error {
+  color: #8d3434;
+  border-color: #efd5d5;
+  background: #fff7f7;
+}
+
+.summary-screen .data-error p {
+  margin: 0;
+}
+
+.summary-screen .retry-button {
+  margin-top: 9px;
+  padding: 7px 11px;
+  border: 1px solid #c8d8ca;
+  border-radius: 6px;
+  color: #315f48;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.summary-screen .retry-button:hover {
+  background: #f0f6ef;
+}
+
+@media (max-width: 680px) {
+  .summary-screen .small-kpis {
+    flex-basis: 166px;
+  }
+
+  .summary-screen .period-controls {
+    flex-wrap: wrap;
+  }
+
+  .summary-screen .period-select-wrap {
+    flex: 1 1 100%;
+  }
+
+  .summary-screen .date-range {
+    flex-basis: 100%;
+  }
+}
+
+.summary-screen .performance-panel {
+  flex: 0 0 auto;
+}
+
+.summary-screen .rentals-panel {
+  flex: 1 1 0;
+}
