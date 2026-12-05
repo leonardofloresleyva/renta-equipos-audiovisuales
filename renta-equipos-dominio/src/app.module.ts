@@ -9,7 +9,7 @@ import { DisponibilidadModule } from './disponibilidad/disponibilidad.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PeticionIdMiddleware } from './comun/middleware/peticion-id.middleware';
 import { AuthModule } from './auth/auth.module';
-import { ResultadosModule } from './resultados/resultados.module';
+import { ResumenModule } from './resumen/resumen.module';
 
 @Module({
   imports: [
@@ -19,7 +19,8 @@ import { ResultadosModule } from './resultados/resultados.module';
     ReservasModule, 
     DisponibilidadModule, 
     PrismaModule, 
-    AuthModule, ResultadosModule
+    AuthModule, 
+    ResumenModule
   ],
   controllers: [AppController],
   providers: [AppService],

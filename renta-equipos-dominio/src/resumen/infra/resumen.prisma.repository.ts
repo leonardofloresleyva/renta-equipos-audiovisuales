@@ -1,26 +1,45 @@
 import { Injectable } from "@nestjs/common";
-import { ResultadosRepository } from "../repo/resultados.repository";
+import { ResumenRepository } from "../repo/resumen.repository";
 import { PrismaService } from "src/prisma/prisma.service";
 import { ArticuloMasRentado } from "src/dominio/entidades";
-
-function limitesPeriodoUtc(fechaInicio: Date, fechaFin: Date) {
-    return {
-        inicioInclusivo: new Date(Date.UTC(
-            fechaInicio.getUTCFullYear(),
-            fechaInicio.getUTCMonth(),
-            fechaInicio.getUTCDate(),
-        )),
-        finExclusivo: new Date(Date.UTC(
-            fechaFin.getUTCFullYear(),
-            fechaFin.getUTCMonth(),
-            fechaFin.getUTCDate() + 1,
-        )),
-    };
-}
+import { limitesPeriodoUtc } from "utils/periodo-utc";
 
 @Injectable()
-export class ResultadosPrismaRepository implements ResultadosRepository {
+export class ResumenPrismaRepository implements ResumenRepository {
     constructor(private readonly prisma: PrismaService) { }
+
+    async entregasDelDia(): Promise<number> {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const resultado = await this.prisma.reserva.aggregate({
+            _count: true,
+            where: {
+                estado: "apartada",
+                fechaEntrega: {
+                    lte: hoy
+                },
+                fechaRecoleccion: {
+                    gt: hoy
+                }
+            }
+        });
+        return resultado._count;
+    }
+
+    async recoleccionesPendientes(): Promise<number> {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const resultado = await this.prisma.reserva.aggregate({
+            _count: true,
+            where: {
+                estado: "entregada",
+                fechaRecoleccion: {
+                    gte: hoy
+                }
+            }
+        });
+        return resultado._count;
+    }
 
     async obtenerIngresosPeriodo(fechaInicio: Date, fechaFin: Date): Promise<number> {
         const { inicioInclusivo, finExclusivo } = limitesPeriodoUtc(fechaInicio, fechaFin);

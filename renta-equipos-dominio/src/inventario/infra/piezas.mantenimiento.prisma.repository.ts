@@ -27,8 +27,7 @@ export class PiezasMantenimientoPrismaRepository
     const grupos = await this.prisma.piezasMantenimiento.groupBy({
       by: ['articuloId'],
       where: {
-        fechaInicio: { lte: hoy },
-        fechaTermino: { gte: hoy },
+        fechaTermino: { gte: hoy }
       },
       _sum: { cantidad: true },
       orderBy: { articuloId: 'asc' },

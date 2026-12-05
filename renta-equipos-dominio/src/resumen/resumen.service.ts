@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { RESULTADOS_REPOSITORY } from './resultados.tokens';
-import { type ResultadosRepository } from './repo/resultados.repository';
+import { RESUMEN_REPOSITORY } from './resumen.tokens';
+import { type ResumenRepository } from './repo/resumen.repository';
 import { ArticuloMasRentado } from 'src/dominio/entidades';
 import {
     CantidadResultadosInvalidaError,
@@ -8,10 +8,18 @@ import {
 } from 'src/dominio/errores';
 
 @Injectable()
-export class ResultadosService {
+export class ResumenService {
     constructor(
-        @Inject(RESULTADOS_REPOSITORY) private readonly repo: ResultadosRepository
+        @Inject(RESUMEN_REPOSITORY) private readonly repo: ResumenRepository
     ) {}
+
+    entregasDelDia(): Promise<number> {
+        return this.repo.entregasDelDia();
+    }
+
+    recoleccionesPendientes(): Promise<number> {
+        return this.repo.recoleccionesPendientes();
+    }
 
     obtenerIngresosPeriodo(fechaInicio: Date, fechaFin: Date): Promise<number> {
         if (fechaInicio > fechaFin) throw new FechasInvalidasError("Ingrese un rango válido.");

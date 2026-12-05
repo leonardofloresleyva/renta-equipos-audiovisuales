@@ -55,7 +55,7 @@ export class InventarioController {
   }
 
   @Get('articulos/mantenimiento')
-  @Roles(Rol.administrador)
+  @Publico()
   async listarArticulosMantenimiento() {
     return this.inventarioService.listarArticulosMantenimiento();
   }
