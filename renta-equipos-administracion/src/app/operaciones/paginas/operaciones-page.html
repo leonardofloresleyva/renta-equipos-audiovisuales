@@ -77,6 +77,8 @@
             <tr>
               <th scope="col">Folio</th>
               <th scope="col">Creación</th>
+              <th scope="col">Entrega</th>
+              <th scope="col">Recolección</th>
               <th scope="col">Cliente</th>
               <th scope="col">Renta</th>
             </tr>
@@ -84,11 +86,11 @@
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="4">Cargando entregas…</td>
+                <td colspan="6">Cargando entregas…</td>
               </tr>
             } @else if (deliveryReservations().length === 0) {
               <tr>
-                <td colspan="4">No hay entregas para esta fecha.</td>
+                <td colspan="6">No hay entregas para esta fecha.</td>
               </tr>
             } @else {
               @for (operation of deliveryReservations(); track operation.reservation.id) {
@@ -99,12 +101,14 @@
                       [attr.aria-label]="'Confirmar entrega de ' + operation.reservation.folio"
                       routerLink="/operaciones"
                       fragment="confirmar-entrega"
-                      (click)="selectOperation(operation)"
+                      (click)="selectOperation(operation, 'entrega')"
                     >
                       #{{ operation.reservation.folio }}
                     </a>
                   </td>
                   <td>{{ formatDateTime(operation.reservation.creadoEn) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaEntrega) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaRecoleccion) }}</td>
                   <td>{{ operation.clientName }}</td>
                   <td class="operation-total">
                     {{ formatCurrency(operation.reservation.montoTotal) }}
@@ -136,6 +140,8 @@
             <tr>
               <th scope="col">Folio</th>
               <th scope="col">Creación</th>
+              <th scope="col">Entrega</th>
+              <th scope="col">Recolección</th>
               <th scope="col">Cliente</th>
               <th scope="col">Renta</th>
             </tr>
@@ -143,11 +149,11 @@
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="4">Cargando recolecciones…</td>
+                <td colspan="6">Cargando recolecciones…</td>
               </tr>
             } @else if (collectionReservations().length === 0) {
               <tr>
-                <td colspan="4">No hay recolecciones pendientes para esta fecha.</td>
+                <td colspan="6">No hay recolecciones pendientes para esta fecha.</td>
               </tr>
             } @else {
               @for (operation of collectionReservations(); track operation.reservation.id) {
@@ -158,12 +164,14 @@
                       [attr.aria-label]="'Registrar recolección de ' + operation.reservation.folio"
                       routerLink="/operaciones"
                       fragment="confirmar-recoleccion"
-                      (click)="selectOperation(operation)"
+                      (click)="selectOperation(operation, 'recoleccion')"
                     >
                       #{{ operation.reservation.folio }}
                     </a>
                   </td>
                   <td>{{ formatDateTime(operation.reservation.creadoEn) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaEntrega) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaRecoleccion) }}</td>
                   <td>{{ operation.clientName }}</td>
                   <td class="operation-total">
                     {{ formatCurrency(operation.reservation.montoTotal) }}
@@ -203,6 +211,14 @@
       <p class="eyebrow">SALIDA DE EQUIPO</p>
       <h2 id="delivery-confirm-title">Confirmar entrega · #{{ operation.reservation.folio }}</h2>
       <div class="delivery-confirm-details">
+        <p
+          class="operation-date-status"
+          [class.is-blocked]="!canDeliver(operation)"
+          [class.is-late]="deliveryIsLate(operation)"
+          role="status"
+        >
+          {{ deliveryStatus(operation) }}
+        </p>
         <div class="delivery-detail-grid">
           <div>
             <span>Período de renta</span
@@ -269,7 +285,7 @@
         <button
           class="operation-action-button operation-action-confirm"
           type="button"
-          [disabled]="submitting() || detailsLoading() || selectedItems().length === 0"
+          [disabled]="submitting() || detailsLoading() || selectedItems().length === 0 || !canDeliver(operation)"
           (click)="confirmDelivery()"
         >
           {{ submitting() ? 'Registrando…' : 'Confirmar entrega' }}
@@ -307,6 +323,19 @@
       </h2>
       <div class="collection-dialog-grid">
         <aside class="collection-reservation-summary">
+          <p
+            class="operation-date-status"
+            [class.is-blocked]="!canCollect(operation)"
+            [class.is-late]="collectionIsLate(operation)"
+            [class.is-early]="collectionIsEarly(operation)"
+            role="status"
+          >
+            {{ collectionStatus(operation) }}
+          </p>
+          <div>
+            <span>Entrega realizada</span
+            ><strong>{{ operation.fechaEntregada ? formatDateTime(operation.fechaEntregada) : '—' }}</strong>
+          </div>
           <div>
             <span>Período</span
             ><strong
@@ -408,7 +437,7 @@
         <button
           class="operation-action-button operation-action-confirm"
           type="button"
-          [disabled]="submitting() || detailsLoading() || !inspectionIsComplete()"
+          [disabled]="submitting() || detailsLoading() || !canCollect(operation) || !inspectionIsComplete()"
           (click)="confirmCollection()"
         >
           {{ submitting() ? 'Registrando…' : 'Confirmar recolección' }}

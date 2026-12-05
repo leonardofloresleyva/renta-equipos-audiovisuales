@@ -10,6 +10,7 @@ import {
 import {
     DepositoGarantiaRequeridoError,
     EstadoReservaInvalidoError,
+    FechasInvalidasError,
     ReservaNoEncontradaError
 } from 'src/dominio/errores';
 
@@ -39,6 +40,15 @@ export class OperacionesService {
         if (!reserva) throw new ReservaNoEncontradaError(reservaId);
         if (reserva.estado !== 'apartada') throw new EstadoReservaInvalidoError();
 
+        const fechaActual = fechaLocal(new Date());
+        const fechaEntrega = fechaUtc(reserva.fechaEntrega);
+        const fechaRecoleccion = fechaUtc(reserva.fechaRecoleccion);
+        if (fechaActual < fechaEntrega || fechaActual >= fechaRecoleccion) {
+            throw new FechasInvalidasError(
+                `La reserva solo puede entregarse desde el ${fechaEntrega} y antes del ${fechaRecoleccion}.`,
+            );
+        }
+
         const depositoGarantia = await this.reservasService.obtenerGarantiaPorReserva(reserva.id);
         if (!depositoGarantia || !depositoGarantia.confirmado) {
             throw new DepositoGarantiaRequeridoError();
@@ -48,8 +58,9 @@ export class OperacionesService {
             reservaId: reservaId,
             montoTotalGarantia: depositoGarantia.monto
         };
-        await this.reservasService.entregar(reservaId);
-        return this.bitacoraRepo.entregar(nuevaBitacora);
+        const bitacora = await this.bitacoraRepo.entregar(nuevaBitacora);
+        if (!bitacora) throw new EstadoReservaInvalidoError();
+        return bitacora;
     }
 
     async registrarRecoleccion(
@@ -63,6 +74,10 @@ export class OperacionesService {
                 'La bitácora ya tiene registrada la recolección.'
             );
         }
+
+        const reserva = await this.reservasService.buscarPorId(bitacora.reservaId);
+        if (!reserva) throw new ReservaNoEncontradaError(bitacora.reservaId);
+        if (reserva.estado !== 'entregada') throw new EstadoReservaInvalidoError();
 
         const articulosReservados = await this.reservasService.buscarArticulosPorReserva(
             bitacora.reservaId
@@ -88,15 +103,43 @@ export class OperacionesService {
                 inspeccion.piezasCompletas +
                 (inspeccion.piezasDaniadas ?? 0) +
                 (inspeccion.piezasFaltantes ?? 0);
-            if (piezasInspeccionadas > articuloReservado.cantidad) {
+            if (
+                !Number.isInteger(inspeccion.piezasCompletas) ||
+                inspeccion.piezasCompletas < 0 ||
+                !Number.isInteger(inspeccion.piezasDaniadas ?? 0) ||
+                (inspeccion.piezasDaniadas ?? 0) < 0 ||
+                !Number.isInteger(inspeccion.piezasFaltantes ?? 0) ||
+                (inspeccion.piezasFaltantes ?? 0) < 0 ||
+                piezasInspeccionadas !== articuloReservado.cantidad
+            ) {
                 throw new EstadoReservaInvalidoError(
-                    `La cantidad inspeccionada del artículo reservado ${articuloReservado.id} supera la cantidad de la reserva.`
+                    `La cantidad inspeccionada del artículo reservado ${articuloReservado.id} debe coincidir con la cantidad de la reserva.`
                 );
             }
         }
 
-        await this.reservasService.recolectar(bitacora.reservaId);
-        return this.bitacoraRepo.recolectar(bitacoraId, inspeccionesPiezas);
+        if (articulosInspeccionados.size !== articulosReservados.length) {
+            throw new EstadoReservaInvalidoError(
+                'Se deben inspeccionar todos los artículos reservados antes de registrar la recolección.',
+            );
+        }
+
+        const recolectada = await this.bitacoraRepo.recolectar(
+            bitacoraId,
+            inspeccionesPiezas,
+        );
+        if (!recolectada) throw new EstadoReservaInvalidoError();
+        return recolectada;
     }
 
+}
+
+function fechaUtc(fecha: Date): string {
+    return fecha.toISOString().slice(0, 10);
+}
+
+function fechaLocal(fecha: Date): string {
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
 }

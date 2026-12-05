@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { BitacoraReserva, NuevoInspeccionPieza } from 'src/dominio/entidades';
+import {
+  BitacoraReserva,
+  NuevoInspeccionPieza,
+  RegistroEntradaBitacora,
+} from 'src/dominio/entidades';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { BitacoraReservaRepository } from '../repositorios/bitacora.reserva.repository';
 import { Prisma } from 'src/generado/prisma/client';
@@ -45,19 +49,23 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
   }
 
   async entregar(
-    datos: Omit<
-      BitacoraReserva,
-      'id' | 'fechaHoraEntregada' | 'fechaHoraRecolectada'
-    >,
-  ): Promise<BitacoraReserva> {
-    const bitacora = await this.prisma.bitacoraReserva.create({
-      data: {
-        reservaId: datos.reservaId,
-        fechaHoraEntregada: new Date(),
-        montoTotalGarantia: datos.montoTotalGarantia,
-      },
+    datos: RegistroEntradaBitacora,
+  ): Promise<BitacoraReserva | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.reserva.update({
+        where: { id: datos.reservaId },
+        data: { estado: 'entregada' },
+      });
+
+      const bitacora = await transaction.bitacoraReserva.create({
+        data: {
+          reservaId: datos.reservaId,
+          fechaHoraEntregada: new Date(),
+          montoTotalGarantia: datos.montoTotalGarantia,
+        },
+      });
+      return aDominio(bitacora);
     });
-    return aDominio(bitacora);
   }
 
   async recolectar(
@@ -65,11 +73,18 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
     inspeccionesPiezas: NuevoInspeccionPieza[],
   ): Promise<BitacoraReserva | null> {
     return this.prisma.$transaction(async (transaction) => {
-      const actualizacion = await transaction.bitacoraReserva.updateMany({
-        where: { id, fechaHoraRecolectada: null },
+      const bitacora = await transaction.bitacoraReserva.findUniqueOrThrow({
+        where: { id },
+      });
+
+      await transaction.reserva.update({
+        where: { id: bitacora.reservaId },
+        data: { estado: 'devuelta' },
+      });
+      await transaction.bitacoraReserva.update({
+        where: { id },
         data: { fechaHoraRecolectada: new Date() },
       });
-      if (actualizacion.count === 0) return null;
 
       if (inspeccionesPiezas.length > 0) {
         await transaction.inspeccionPieza.createMany({
@@ -84,10 +99,10 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
         });
       }
 
-      const bitacora = await transaction.bitacoraReserva.findUniqueOrThrow({
+      const bitacoraActualizada = await transaction.bitacoraReserva.findUniqueOrThrow({
         where: { id },
       });
-      return aDominio(bitacora);
+      return aDominio(bitacoraActualizada);
     });
   }
 }

@@ -61,9 +61,12 @@ export class OperacionesApi {
   listarReservas(
     fecha: string,
     estado: ReservaOperacion['estado'],
-    tipoFecha: 'fechaEntrega' | 'fechaRecoleccion',
+    tipoOperacion: 'entrega' | 'recoleccion',
   ) {
-    const params = new HttpParams().set('estado', estado).set(tipoFecha, `${fecha}T00:00:00.000Z`);
+    const params = new HttpParams()
+      .set('estado', estado)
+      .set('fechaOperacion', `${fecha}T00:00:00.000Z`)
+      .set('tipoOperacion', tipoOperacion);
 
     return this.http
       .get<Sobre<ReservaOperacion[]>>(`${API_URL}/reservas`, { params })
@@ -79,6 +82,14 @@ export class OperacionesApi {
   listarBitacoras() {
     return this.http
       .get<Sobre<BitacoraOperacion[]>>(`${API_URL}/operaciones/bitacoras`)
+      .pipe(map((respuesta) => respuesta.data));
+  }
+
+  buscarBitacoraPorReserva(reservaId: number) {
+    return this.http
+      .get<Sobre<BitacoraOperacion>>(
+        `${API_URL}/operaciones/bitacoras/reserva/${reservaId}`,
+      )
       .pipe(map((respuesta) => respuesta.data));
   }
 

@@ -104,28 +104,6 @@ export class ReservasService {
         return this.depositosRepo.buscarPorReserva(reservaId);
     }
 
-    async entregar(id: number): Promise<Reserva> {
-        // Verificar la existencia de la reserva
-        const reserva = await this.reservasRepo.buscarPorId(id);
-        if (!reserva) throw new ReservaNoEncontradaError(id);
-
-        // Verificar estado de la reserva
-        if (reserva.estado !== 'apartada') throw new EstadoReservaInvalidoError();
-
-        return await this.reservasRepo.entregar(id) ?? reserva; // Temporal por ser repo en memoria
-    }
-
-    async recolectar(id: number): Promise<Reserva> {
-        // Verificar la existencia de la reserva
-        const reserva = await this.reservasRepo.buscarPorId(id);
-        if (!reserva) throw new ReservaNoEncontradaError(id);
-        
-        // Verificar estado de la reserva
-        if (reserva.estado !== 'entregada') throw new EstadoReservaInvalidoError();
-
-        return await this.reservasRepo.recolectar(id) ?? reserva; // Temporal por ser repo en memoria
-    }
-
     async cancelar(id: number): Promise<Reserva> {
         // Verificar la existencia de la reserva
         const reserva = await this.reservasRepo.buscarPorId(id);

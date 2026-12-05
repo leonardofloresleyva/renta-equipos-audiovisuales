@@ -24,6 +24,18 @@ export class ReservaMemoriaRepository implements ReservaRepository {
 
             if (filtros.fechaEntrega && r.fechaEntrega !== filtros.fechaEntrega) return false;
             if (filtros.fechaRecoleccion && r.fechaRecoleccion !== filtros.fechaRecoleccion) return false;
+            if (filtros.fechaOperacion && filtros.tipoOperacion === 'entrega') {
+                if (
+                    r.fechaEntrega > filtros.fechaOperacion ||
+                    r.fechaRecoleccion <= filtros.fechaOperacion
+                ) return false;
+            } else if (
+                filtros.fechaOperacion &&
+                filtros.tipoOperacion === 'recoleccion' &&
+                r.fechaEntrega >= filtros.fechaOperacion
+            ) {
+                return false;
+            }
             if (filtros.estado && r.estado !== filtros.estado) return false;
             return true;
         });
@@ -87,22 +99,6 @@ export class ReservaMemoriaRepository implements ReservaRepository {
         // Finalmente, se guarda la nueva reserva
         RESERVAS.set(id, nuevaReserva);
         return nuevaReserva;
-    }
-
-    async entregar(id: number): Promise<Reserva | null> {
-        const reserva = RESERVAS.get(Number(id));
-        if (!reserva) return null;
-        reserva.estado = 'entregada';
-        RESERVAS.set(reserva.id, reserva);
-        return reserva;
-    }
-
-    async recolectar(id: number): Promise<Reserva | null> {
-        const reserva = RESERVAS.get(Number(id));
-        if (!reserva) return null;
-        reserva.estado = 'devuelta';
-        RESERVAS.set(reserva.id, reserva);
-        return reserva;
     }
 
     async cancelar(id: number): Promise<Reserva | null> {

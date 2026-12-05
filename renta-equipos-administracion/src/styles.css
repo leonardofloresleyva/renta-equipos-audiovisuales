@@ -2061,6 +2061,34 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-size: 13px;
 }
 
+.operation-date-status {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #c8d8ee;
+  border-radius: 8px;
+  color: #284c78;
+  background: #f2f7fd;
+  font-size: 13px;
+}
+
+.operation-date-status.is-blocked {
+  border-color: #efc4c0;
+  color: #9c2820;
+  background: #fff5f4;
+}
+
+.operation-date-status.is-late {
+  border-color: #f0d2a3;
+  color: #80510b;
+  background: #fff9ed;
+}
+
+.operation-date-status.is-early {
+  border-color: #b8dfc7;
+  color: #24643d;
+  background: #f0faf3;
+}
+
 .article-dialog-fieldset {
   min-width: 0;
   margin: 0;

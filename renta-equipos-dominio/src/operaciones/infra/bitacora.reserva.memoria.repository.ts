@@ -1,6 +1,6 @@
-import { BITACORAS, INSPECIONES_PIEZA } from "src/datos/renta.equipo.seed";
+import { BITACORAS, INSPECIONES_PIEZA, RESERVAS } from "src/datos/renta.equipo.seed";
 import { BitacoraReservaRepository } from "../repositorios/bitacora.reserva.repository";
-import { BitacoraReserva, InspeccionPieza, NuevoInspeccionPieza } from "src/dominio/entidades";
+import { BitacoraReserva, InspeccionPieza, NuevoInspeccionPieza, RegistroEntradaBitacora } from "src/dominio/entidades";
 
 export class BitacoraReservaMemoriaRepository implements BitacoraReservaRepository {
 
@@ -21,7 +21,10 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
         return (bitacora) ? bitacora : null;
     }
 
-    async entregar(datos: Omit<BitacoraReserva, "id" | "fechaHoraEntregada" | 'fechaHoraRecolectada'>): Promise<BitacoraReserva> {
+    async entregar(datos: RegistroEntradaBitacora): Promise<BitacoraReserva | null> {
+        const reserva = RESERVAS.get(datos.reservaId);
+        if (!reserva) return null;
+
         const id = this.proximoBitacoraId;
         const nuevaBitacora: BitacoraReserva = {
             id: id,
@@ -29,29 +32,36 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
             fechaHoraEntregada: new Date(),
             montoTotalGarantia: datos.montoTotalGarantia
         };
+        reserva.estado = 'entregada';
+        RESERVAS.set(reserva.id, reserva);
         BITACORAS.set(id, nuevaBitacora);
         this.proximoBitacoraId++;
         return nuevaBitacora;
     }
 
-    async recolectar(id: number, inspeccionesPiezas: NuevoInspeccionPieza[]): Promise<BitacoraReserva | null> {
+    async recolectar(
+        id: number,
+        inspeccionesPiezas: NuevoInspeccionPieza[],
+    ): Promise<BitacoraReserva | null> {
         const bitacora = BITACORAS.get(id);
         if (!bitacora) return null;
+        const reserva = RESERVAS.get(bitacora.reservaId);
+        if (!reserva) return null;
 
+        const nuevasInspecciones: InspeccionPieza[] = inspeccionesPiezas.map((p) => ({
+            id: this.proximoInspeccionId++,
+            articuloReservadoId: p.articuloReservadoId,
+            bitacoraReservaId: bitacora.id,
+            piezasCompletas: p.piezasCompletas,
+            piezasDaniadas: p.piezasDaniadas,
+            piezasFaltantes: p.piezasFaltantes,
+            montoGarantia: p.montoGarantia,
+        }));
+        nuevasInspecciones.forEach((inspeccion) => INSPECIONES_PIEZA.set(inspeccion.id, inspeccion));
+        reserva.estado = 'devuelta';
+        RESERVAS.set(reserva.id, reserva);
         bitacora.fechaHoraRecolectada = new Date();
-        inspeccionesPiezas.forEach((p) => {
-            const id = this.proximoInspeccionId++;
-            const inspeccionArticulo: InspeccionPieza = {
-                id: id,
-                articuloReservadoId: p.articuloReservadoId,
-                bitacoraReservaId: bitacora.id,
-                piezasCompletas: p.piezasCompletas,
-                piezasDaniadas: p.piezasDaniadas,
-                piezasFaltantes: p.piezasFaltantes,
-                montoGarantia: p.montoGarantia
-            }
-            INSPECIONES_PIEZA.set(id, inspeccionArticulo);
-        });
+        BITACORAS.set(id, bitacora);
         return bitacora;
     }
 }
