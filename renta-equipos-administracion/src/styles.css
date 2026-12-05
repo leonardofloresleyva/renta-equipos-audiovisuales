@@ -103,7 +103,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 .reservation-search > label,
 .filter-label {
   color: #536073;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.9px;
 }
@@ -125,7 +125,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   color: #536073;
   background: #f7f8fb;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   opacity: 1;
   -webkit-text-fill-color: #536073;
 }
@@ -151,11 +151,12 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .status-options {
   min-width: 0;
-  height: 34px;
+  min-height: 34px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .status-option {
@@ -167,7 +168,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   border-radius: 6px;
   color: #536073;
   background: #fff;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -180,7 +181,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .status-option > span {
   color: #667387;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .reservation-date-fields {
@@ -249,7 +250,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   border-radius: 6px;
   color: #536073;
   background: #f7f8fb;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -271,7 +272,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   border-collapse: separate;
   border-spacing: 0;
   color: #536073;
-  font-size: 9px;
+  font-size: 12px;
   text-align: left;
   white-space: nowrap;
 }
@@ -288,7 +289,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   padding: 0 10px;
   border-bottom: 1px solid #e0e5ec;
   color: #536073;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.45px;
 }
@@ -310,7 +311,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .reservation-id {
   color: #315f9d;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 
@@ -321,14 +322,14 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .table-client {
   color: #263248;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .table-email {
   margin-top: 3px;
   color: #667387;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .table-total {
@@ -341,7 +342,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   display: inline-flex;
   align-items: center;
   border-radius: 5px;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -372,7 +373,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   display: flex;
   justify-content: space-between;
   color: #5f6c80;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .reservation-detail-panel {
@@ -388,7 +389,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .detail-title-line .reservation-id {
   color: #5f6c80;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -413,7 +414,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .reservation-fact > span {
   color: #5f6c80;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.65px;
 }
@@ -421,7 +422,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 .reservation-fact > strong {
   overflow: hidden;
   color: #354156;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -446,19 +447,19 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 .reservation-articles-heading h3 {
   margin: 0;
   color: #263248;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .reservation-articles-heading p {
   margin: 3px 0 0;
   color: #667387;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .reservation-articles-heading > span {
   color: #5f6c80;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .reservation-articles-list {
@@ -507,7 +508,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   overflow: hidden;
   margin: 0;
   color: #263248;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -517,19 +518,19 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   overflow: hidden;
   margin: 3px 0;
   color: #5f6c80;
-  font-size: 8px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .reservation-article-info > span {
   color: #667387;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .reservation-article-price {
   color: #354156;
-  font-size: 9px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -555,12 +556,12 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   align-items: center;
   gap: 8px;
   color: #5f6c80;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .reservation-cost-breakdown strong {
   color: #536073;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reservation-total-amount {
@@ -573,7 +574,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .reservation-total-amount > span {
   color: #354156;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -589,7 +590,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 .reservation-total-amount > strong span {
   color: #5f6c80;
   font-family: 'Nunito', 'Segoe UI', sans-serif;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -606,7 +607,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
   border-radius: 6px;
   color: #fff;
   background: #b94a4a;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -737,26 +738,26 @@ button.cancel-reservation-link {
 
 .cancel-request-heading strong {
   color: #2457a5;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cancel-request-heading span {
   color: #5f6c80;
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .cancel-request-card > p {
   margin: 8px 0 4px;
   color: #263248;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .cancel-request-card blockquote {
   margin: 0;
   color: #526074;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -772,7 +773,7 @@ button.cancel-reservation-link {
   padding: 10px 15px;
   border: 1px solid transparent;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -2228,12 +2229,12 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   background: #fff;
   box-shadow: 0 3px 12px rgb(20 32 54 / 4%);
   color: #536073;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .occupation-day-panel > strong {
   color: #354156;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .occupation-day-panel > label:not(.operation-date-field) {
@@ -2265,7 +2266,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   color: #536073;
   background: #f7f8fb;
   font: inherit;
-  font-size: 9px;
+  font-size: 13px;
   opacity: 1;
   -webkit-text-fill-color: #536073;
 }
@@ -2299,7 +2300,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .operations-table-heading .eyebrow {
   margin-bottom: 4px;
   color: #8190a3;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .operations-table-heading h2 {
@@ -2313,7 +2314,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border-radius: 12px;
   color: #65748b;
   background: #f1f4f8;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2334,7 +2335,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border-collapse: separate;
   border-spacing: 0;
   color: #536073;
-  font-size: 9px;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -2348,7 +2349,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border-bottom: 1px solid #e6eaf0;
   color: #788397;
   background: #f8faff;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2444,7 +2445,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   margin: 0;
   padding-right: 22px;
   color: #263248;
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1.35;
 }
 
@@ -2470,7 +2471,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .collection-reservation-summary > div > span,
 .collection-reservation-summary .article-field > span {
   color: #8992a2;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.25px;
   text-transform: uppercase;
@@ -2480,7 +2481,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .collection-reservation-summary > div > strong {
   overflow: hidden;
   color: #354156;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
 }
@@ -2506,13 +2507,13 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .delivery-confirm-total span,
 .collection-financial-summary span {
   color: #788397;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .delivery-confirm-total strong,
 .collection-financial-summary strong {
   color: #354156;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .delivery-confirm-total .delivery-final-total {
@@ -2535,7 +2536,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .delivery-time-fieldset legend {
   margin-bottom: 7px;
   color: #47546a;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -2550,7 +2551,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   align-items: center;
   gap: 5px;
   color: #536073;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .delivery-time-options input {
@@ -2568,13 +2569,13 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .delivery-date-fields .article-field {
   gap: 4px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .delivery-date-fields .article-field input {
   min-height: 34px;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .operation-dialog-actions {
@@ -2594,7 +2595,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border-radius: 7px;
   color: #47546a;
   background: #fff;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -2631,13 +2632,13 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .collection-reservation-summary .article-field {
   gap: 4px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .collection-reservation-summary .article-field input {
   min-height: 34px;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .collection-counts {
@@ -2647,7 +2648,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   border-radius: 7px;
   color: #66748a;
   background: #f3f7fc;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .collection-counts b {
@@ -2690,7 +2691,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .collection-capture-heading p {
   margin: 4px 0 0;
   color: #788397;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .collection-capture-list {
@@ -2752,7 +2753,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .collection-item-heading strong {
   overflow: hidden;
   color: #354156;
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2760,14 +2761,14 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 .collection-item-heading > div > span {
   overflow: hidden;
   color: #8992a2;
-  font-size: 8px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .collection-item-heading > b {
   color: #536073;
-  font-size: 8px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -2784,7 +2785,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   flex-direction: column;
   gap: 4px;
   color: #788397;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -2797,7 +2798,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   color: #354156;
   background: #fff;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 @media (max-height: 820px) and (min-width: 681px) {
@@ -2972,7 +2973,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
   .cancel-reservation-link {
     padding: 6px 7px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .cancel-confirm-dialog {
@@ -4677,21 +4678,21 @@ button.status-option {
 
 .reservation-client > span {
   color: #5f6c80;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.65px;
 }
 
 .reservation-client > strong {
   color: #354156;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .reservation-client > p {
   margin: 0;
   color: #5f6c80;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reservation-article .article-thumbnail {
@@ -4727,7 +4728,7 @@ button.reservation-cancel-backdrop {
 .cancel-confirm-error {
   margin: 14px 0 0;
   color: #a33a3a;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-align: center;
 }
