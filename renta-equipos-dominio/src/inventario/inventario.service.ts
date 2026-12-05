@@ -10,7 +10,8 @@ import {
     FiltrosArticulo,
     FiltrosAjusteExistencia,
     FiltrosMantenimiento,
-    PiezasMantenimiento
+    PiezasMantenimiento,
+    ArticuloFueraDeServicio
 } from 'src/dominio/entidades';
 import { CrearArticuloDto } from './dto/crear.articulo.dto';
 import { AjustarExistenciaDto } from './dto/ajustar.existencia.dto';
@@ -40,6 +41,10 @@ export class InventarioService {
 
     listarArticulos(): Promise<Articulo[]> {
         return this.articuloRepo.listar();
+    }
+
+    listarArticulosMantenimiento(): Promise<ArticuloFueraDeServicio[]> {
+        return this.piezasRepo.listarArticulosMantenimiento();
     }
 
     buscarArticuloPorId(idArticulo: number): Promise<Articulo | null> {

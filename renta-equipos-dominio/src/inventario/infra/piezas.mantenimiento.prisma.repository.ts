@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generado/prisma/client';
 import type {
+  ArticuloFueraDeServicio,
   FiltrosMantenimiento,
   PiezasMantenimiento,
 } from 'src/dominio/entidades';
@@ -16,6 +17,55 @@ export class PiezasMantenimientoPrismaRepository
   listar(): Promise<PiezasMantenimiento[]> {
     return this.prisma.piezasMantenimiento.findMany({
       orderBy: { id: 'asc' },
+    });
+  }
+
+  async listarArticulosMantenimiento(): Promise<ArticuloFueraDeServicio[]> {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    const grupos = await this.prisma.piezasMantenimiento.groupBy({
+      by: ['articuloId'],
+      where: {
+        fechaInicio: { lte: hoy },
+        fechaTermino: { gte: hoy },
+      },
+      _sum: { cantidad: true },
+      orderBy: { articuloId: 'asc' },
+    });
+
+    if (grupos.length === 0) return [];
+
+    const articulos = await this.prisma.articulo.findMany({
+      where: { id: { in: grupos.map((grupo) => grupo.articuloId) } },
+      select: {
+        id: true,
+        nombre: true,
+        categoria: true,
+        fotografiasUrl: {
+          orderBy: { id: 'asc' },
+          take: 1,
+          select: { url: true },
+        },
+      },
+    });
+    const articulosPorId = new Map(articulos.map((articulo) => [articulo.id, articulo]));
+
+    return grupos.map((grupo) => {
+      const articulo = articulosPorId.get(grupo.articuloId);
+      if (!articulo) {
+        throw new Error(
+          `No se encontró el artículo ${grupo.articuloId} asociado a sus piezas en mantenimiento.`,
+        );
+      }
+
+      return {
+        id: articulo.id,
+        nombre: articulo.nombre,
+        categoria: articulo.categoria,
+        cantidad: grupo._sum.cantidad ?? 0,
+        fotografiaUrl: articulo.fotografiasUrl[0]?.url ?? null,
+      };
     });
   }
 

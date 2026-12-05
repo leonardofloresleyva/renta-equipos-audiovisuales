@@ -1,0 +1,22 @@
+import { Controller, Get, Query } from '@nestjs/common';
+import { Roles } from 'src/auth/decoradores/rol.decorator';
+import { Rol } from 'src/dominio/entidades';
+import { ResultadosService } from './resultados.service';
+import { FiltrosPeriodoDto } from './dto/filtros.periodo.dto';
+import { FiltrosArticulosMasVendidosDto } from './dto/filtros.articulos.mas.vendidos.dto';
+
+@Controller('resultados')
+@Roles(Rol.administrador)
+export class ResultadosController {
+    constructor(private readonly servicio: ResultadosService) {}
+
+    @Get("ingresos/periodo")
+    async obtenerIngresosPeriodo(@Query() dto: FiltrosPeriodoDto) {
+        return this.servicio.obtenerIngresosPeriodo(dto.fechaInicio, dto.fechaFin);
+    }
+
+    @Get("articulos/rentados/periodo")
+    async obtenerArticulosMasVendidosPeriodo(@Query() dto: FiltrosArticulosMasVendidosDto) {
+        return this.servicio.obtenerArticulosMasRentadosPeriodo(dto.cantidad, dto.fechaInicio, dto.fechaFin);
+    }
+}

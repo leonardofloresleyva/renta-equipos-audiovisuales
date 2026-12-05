@@ -1,5 +1,3 @@
-import { Articulo } from "src/dominio/entidades";
-
 export interface DisponibilidadRepository {
     obtenerExistenciasArticulo(id: number): Promise<number | null>;
     obtenerPiezasMantenimiento(articuloId: number): Promise<number>;

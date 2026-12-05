@@ -14,6 +14,24 @@ export interface NuevaReserva {
   montoGarantia: number;
 }
 
+// Articulo más rentado
+export interface ArticuloMasRentado {
+  id: number;
+  nombre: string;
+  categoria: string;
+  cantidad: number;
+  subtotal: number;
+  fotografiaUrl: string | null;
+}
+
+export interface ArticuloFueraDeServicio {
+  id: number;
+  nombre: string;
+  categoria: string;
+  cantidad: number;
+  fotografiaUrl: string | null;
+}
+
 // Tipos de entrada
 export type NuevoArticuloReserva = Omit<ArticuloReserva, 'id' | 'reservaId'>;
 export type RegistroEntradaBitacora = Omit<BitacoraReserva, 'id' | 'fechaHoraRecolectada' | 'fechaHoraEntregada'>;
@@ -70,6 +88,8 @@ export function nuevoFolio(): string {
   const numero = Math.floor(Math.random() * 1000000);
   return numero.toString().padStart(6, '0');
 }
+
+// --------------DOMINIO---------------- 
 
 // Entidades de dominio
 export enum Rol {
