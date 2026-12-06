@@ -65,6 +65,8 @@ function redondearMoneda(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+const PORCENTAJE_GARANTIA = 0.2;
+
 function diasEntre(inicio: string, fin: string): number {
   const [inicioAnio, inicioMes, inicioDia] = soloFecha(inicio).split('-').map(Number);
   const [finAnio, finMes, finDia] = soloFecha(fin).split('-').map(Number);
@@ -145,7 +147,6 @@ export class OperacionesPage {
   protected readonly availableArticles = signal<DisponibilidadArticuloOperacion[]>([]);
   protected readonly availabilityLoading = signal(false);
   protected readonly availabilityError = signal<string | null>(null);
-  protected readonly selectingOtherDate = signal(false);
   protected readonly deliveryReservations = signal<OperationRow[]>([]);
   protected readonly collectionReservations = signal<OperationRow[]>([]);
   protected readonly selectedOperation = signal<OperationRow | null>(null);
@@ -167,36 +168,13 @@ export class OperacionesPage {
   }
 
   protected selectToday(): void {
-    this.selectingOtherDate.set(false);
-    this.occupationDate.set(fechaLocal());
-    this.calendarMonth.set(
-      new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12),
-    );
+    const today = fechaLocal();
+    this.occupationDate.set(today);
+    this.calendarMonth.set(new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12));
     this.success.set(null);
     void this.loadOperations();
     void this.loadCalendarReservations();
-    void this.loadAvailability(this.occupationDate());
-  }
-
-  protected selectOtherDate(): void {
-    this.selectingOtherDate.set(true);
-  }
-
-  protected changeOccupationDate(date: string): void {
-    if (!date) return;
-    const previousMonth = this.calendarMonth();
-    const [year, month] = date.split('-').map(Number);
-    this.occupationDate.set(date);
-    this.calendarMonth.set(new Date(year, month - 1, 1, 12));
-    this.success.set(null);
-    void this.loadOperations();
-    void this.loadAvailability(date);
-    if (
-      previousMonth.getFullYear() !== year ||
-      previousMonth.getMonth() !== month - 1
-    ) {
-      void this.loadCalendarReservations();
-    }
+    void this.loadAvailability(today);
   }
 
   protected navigateCalendarMonth(monthOffset: number): void {
@@ -209,7 +187,6 @@ export class OperacionesPage {
     );
     const date = fechaLocalDeDate(nextMonth);
     this.calendarMonth.set(nextMonth);
-    this.selectingOtherDate.set(true);
     this.occupationDate.set(date);
     this.success.set(null);
     void this.loadOperations();
@@ -221,7 +198,6 @@ export class OperacionesPage {
     const previousMonth = this.calendarMonth();
     const [year, month] = date.split('-').map(Number);
     this.calendarMonth.set(new Date(year, month - 1, 1, 12));
-    this.selectingOtherDate.set(true);
     this.occupationDate.set(date);
     this.success.set(null);
     void this.loadOperations();
@@ -341,9 +317,19 @@ export class OperacionesPage {
 
   protected itemDeduction(item: OperationItem): number {
     let remaining = this.selectedOperation()?.montoTotalGarantia ?? 0;
+    const operation = this.selectedOperation();
+    const diasRenta = operation
+      ? diasEntre(
+          operation.reservation.fechaEntrega,
+          operation.reservation.fechaRecoleccion,
+        )
+      : 0;
     for (const current of this.selectedItems()) {
       const requested = redondearMoneda(
-        current.precioUnitario * (current.piezasDaniadas + current.piezasFaltantes),
+        current.precioUnitario *
+          diasRenta *
+          PORCENTAJE_GARANTIA *
+          (current.piezasDaniadas + current.piezasFaltantes),
       );
       const deduction = Math.min(remaining, requested);
       if (current.id === item.id) return deduction;

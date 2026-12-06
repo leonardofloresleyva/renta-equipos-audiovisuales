@@ -19,52 +19,27 @@
       <button
         class="article-primary-button"
         type="button"
-        (click)="selectingOtherDate() ? changeOccupationDate(occupationDate()) : selectToday()"
+        (click)="selectToday()"
       >
         Reintentar
       </button>
     </div>
   }
 
-  <section class="occupation-day-panel" aria-label="Día de ocupación">
-    <strong>Día de ocupación</strong>
-    <label>
-      <input
-        type="radio"
-        name="occupation-day"
-        [checked]="!selectingOtherDate()"
-        (change)="selectToday()"
-      />
-      Hoy
-    </label>
-    <label>
-      <input
-        type="radio"
-        name="occupation-day"
-        [checked]="selectingOtherDate()"
-        (change)="selectOtherDate()"
-      />
-      Otro día
-    </label>
-    <label class="operation-date-field">
-      <span>Fecha</span>
-      <input
-        type="date"
-        [ngModel]="occupationDate()"
-        (ngModelChange)="changeOccupationDate($event)"
-        [disabled]="!selectingOtherDate()"
-      />
-    </label>
-  </section>
-
   <div class="operations-overview">
     <section class="panel operations-calendar-panel" aria-labelledby="operations-calendar-title">
       <div class="operations-calendar-heading">
         <div>
-          <p class="eyebrow">AGENDA</p>
+          <p class="eyebrow">DÍA DE OCUPACIÓN</p>
           <h2 id="operations-calendar-title">Calendario de operaciones</h2>
         </div>
         <div class="operations-calendar-controls">
+          <span class="operations-calendar-selected-date">
+            {{ formatDate(occupationDate()) }}
+          </span>
+          <button type="button" class="operations-calendar-today" (click)="selectToday()">
+            Hoy
+          </button>
           <button
             type="button"
             aria-label="Mes anterior"
@@ -82,7 +57,6 @@
           </button>
         </div>
       </div>
-      <p class="operations-calendar-hint">Selecciona un día para consultar sus operaciones.</p>
       @if (calendarError()) {
         <p class="catalog-filter-error" role="alert">{{ calendarError() }}</p>
       }
@@ -522,8 +496,12 @@
                     </label>
                   </div>
                   <p class="collection-item-deduction">
-                    Descuento estimado: <strong>{{ formatCurrency(itemDeduction(item)) }}</strong>
-                    <span>({{ item.piezasDaniadas + item.piezasFaltantes }} piezas × precio unitario)</span>
+                    Descuento estimado:
+                    <strong>{{ formatCurrency(itemDeduction(item)) }}</strong>
+                    <span>
+                      ({{ item.piezasDaniadas + item.piezasFaltantes }} piezas ×
+                      {{ formatCurrency(item.precioUnitario) }} × días de renta × 20%)
+                    </span>
                   </p>
                 </article>
               }

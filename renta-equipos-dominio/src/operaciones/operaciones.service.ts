@@ -5,7 +5,8 @@ import { ReservasService } from 'src/reservas/reservas.service';
 import {
     BitacoraReserva,
     NuevoInspeccionPieza,
-    RegistroEntradaBitacora
+    RegistroEntradaBitacora,
+    porcentajeGarantia,
 } from 'src/dominio/entidades';
 import {
     DepositoGarantiaRequeridoError,
@@ -82,6 +83,10 @@ export class OperacionesService {
         const articulosReservados = await this.reservasService.buscarArticulosPorReserva(
             bitacora.reservaId
         );
+        const diasRenta = Math.round(
+            (reserva.fechaRecoleccion.getTime() - reserva.fechaEntrega.getTime()) / 86_400_000,
+        );
+        if (diasRenta <= 0) throw new FechasInvalidasError();
         let garantiaDisponible = bitacora.montoTotalGarantia;
         const articulosInspeccionados = new Set<number>();
         for (const inspeccion of inspeccionesPiezas) {
@@ -120,7 +125,11 @@ export class OperacionesService {
             const piezasConDeduccion =
                 (inspeccion.piezasDaniadas ?? 0) + (inspeccion.piezasFaltantes ?? 0);
             const deduccionSolicitada = Math.round(
-                articuloReservado.precioUnitario * piezasConDeduccion * 100,
+                articuloReservado.precioUnitario *
+                    diasRenta *
+                    porcentajeGarantia *
+                    piezasConDeduccion *
+                    100,
             ) / 100;
             const montoGarantia = Math.min(deduccionSolicitada, garantiaDisponible);
             inspeccion.montoGarantia = montoGarantia;
@@ -133,18 +142,16 @@ export class OperacionesService {
             );
         }
 
+        const montoDescontadoGarantia =
+            Math.round((bitacora.montoTotalGarantia - garantiaDisponible) * 100) / 100;
         const recolectada = await this.bitacoraRepo.recolectar(
             bitacoraId,
             inspeccionesPiezas,
+            montoDescontadoGarantia,
+            garantiaDisponible,
         );
         if (!recolectada) throw new EstadoReservaInvalidoError();
-        const montoDescontadoGarantia =
-            Math.round((bitacora.montoTotalGarantia - garantiaDisponible) * 100) / 100;
-        return {
-            ...recolectada,
-            montoDescontadoGarantia,
-            montoDevueltoGarantia: garantiaDisponible,
-        };
+        return recolectada;
     }
 
 }

@@ -10,11 +10,15 @@ import { Prisma } from 'src/generado/prisma/client';
 
 type BitacoraPrisma = Omit<
   Prisma.BitacoraReservaGetPayload<{ include: { inspeccionesPieza: true } }>,
-  'montoTotalGarantia'
-> & { montoTotalGarantia: number };
+  'montoTotalGarantia' | 'montoDescontadoGarantia' | 'montoDevueltoGarantia'
+> & {
+  montoTotalGarantia: number;
+  montoDescontadoGarantia: number | null;
+  montoDevueltoGarantia: number | null;
+};
 
 function aDominio(bitacora: BitacoraPrisma): BitacoraReserva {
-  const montoDescontadoGarantia = Math.round(
+  const montoInspecciones = Math.round(
     bitacora.inspeccionesPieza.reduce(
       (total, inspeccion) => total + Number(inspeccion.montoGarantia ?? 0),
       0,
@@ -27,11 +31,17 @@ function aDominio(bitacora: BitacoraPrisma): BitacoraReserva {
     fechaHoraRecolectada: bitacora.fechaHoraRecolectada ?? undefined,
     montoTotalGarantia: Number(bitacora.montoTotalGarantia),
     ...(bitacora.fechaHoraRecolectada && {
-      montoDescontadoGarantia,
-      montoDevueltoGarantia: Math.max(
-        0,
-        Math.round((Number(bitacora.montoTotalGarantia) - montoDescontadoGarantia) * 100) / 100,
-      ),
+      montoDescontadoGarantia:
+        bitacora.montoDescontadoGarantia === null
+          ? montoInspecciones
+          : Number(bitacora.montoDescontadoGarantia),
+      montoDevueltoGarantia:
+        bitacora.montoDevueltoGarantia === null
+          ? Math.max(
+              0,
+              Math.round((Number(bitacora.montoTotalGarantia) - montoInspecciones) * 100) / 100,
+            )
+          : Number(bitacora.montoDevueltoGarantia),
     }),
   };
 }
@@ -88,11 +98,18 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
   async recolectar(
     id: number,
     inspeccionesPiezas: NuevoInspeccionPieza[],
+    montoDescontadoGarantia: number,
+    montoDevueltoGarantia: number,
   ): Promise<BitacoraReserva | null> {
     return this.prisma.$transaction(async (transaction) => {
       const bitacora = await transaction.bitacoraReserva.findUniqueOrThrow({
         where: { id },
       });
+      const deposito = await transaction.depositoGarantia.updateMany({
+        where: { reservaId: bitacora.reservaId },
+        data: { confirmado: true },
+      });
+      if (deposito.count === 0) return null;
 
       await transaction.reserva.update({
         where: { id: bitacora.reservaId },
@@ -100,7 +117,11 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
       });
       await transaction.bitacoraReserva.update({
         where: { id },
-        data: { fechaHoraRecolectada: new Date() },
+        data: {
+          fechaHoraRecolectada: new Date(),
+          montoDescontadoGarantia,
+          montoDevueltoGarantia,
+        },
       });
 
       if (inspeccionesPiezas.length > 0) {

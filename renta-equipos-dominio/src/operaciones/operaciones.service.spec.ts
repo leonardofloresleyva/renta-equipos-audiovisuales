@@ -24,16 +24,24 @@ describe('OperacionesService', () => {
     };
     bitacoraRepository = {
       buscarPorId: jest.fn().mockResolvedValue(bitacora),
-      recolectar: jest.fn().mockImplementation(async (_id, inspeccionesPiezas) => ({
+      recolectar: jest.fn().mockImplementation(async (
+        _id,
+        inspeccionesPiezas,
+        montoDescontadoGarantia,
+        montoDevueltoGarantia,
+      ) => ({
         ...bitacora,
         fechaHoraRecolectada: new Date('2026-12-05T10:00:00.000Z'),
-        inspeccionesPiezas,
+        montoDescontadoGarantia,
+        montoDevueltoGarantia,
       })),
     };
     reservasService = {
       buscarPorId: jest.fn().mockResolvedValue({
         id: 14,
         estado: 'entregada',
+        fechaEntrega: new Date('2026-12-01T00:00:00.000Z'),
+        fechaRecoleccion: new Date('2026-12-03T00:00:00.000Z'),
       }),
       buscarArticulosPorReserva: jest.fn().mockResolvedValue([
         { id: 21, cantidad: 2, precioUnitario: 15 },
@@ -50,26 +58,38 @@ describe('OperacionesService', () => {
     service = moduleRef.get(OperacionesService);
   });
 
-  it('limits per-piece deductions to the guarantee deposit', async () => {
+  it('deducts 20 percent of each damaged or missing piece rental share', async () => {
+    bitacoraRepository.buscarPorId.mockResolvedValue({
+      id: 8,
+      reservaId: 14,
+      fechaHoraEntregada: new Date('2026-12-01T10:00:00.000Z'),
+      montoTotalGarantia: 880,
+    });
+    reservasService.buscarArticulosPorReserva.mockResolvedValue([
+      { id: 21, cantidad: 4, precioUnitario: 550 },
+    ]);
+
     const result = await service.registrarRecoleccion(8, [
       {
         articuloReservadoId: 21,
-        piezasCompletas: 0,
-        piezasDaniadas: 1,
-        piezasFaltantes: 1,
+        piezasCompletas: 2,
+        piezasDaniadas: 0,
+        piezasFaltantes: 2,
       },
     ]);
 
-    expect(bitacoraRepository.recolectar).toHaveBeenCalledWith(8, [
-      expect.objectContaining({ montoGarantia: 20 }),
-    ]);
+    const [bitacoraId, inspecciones, descontado, devuelto] =
+      bitacoraRepository.recolectar.mock.calls[0];
+    expect(bitacoraId).toBe(8);
+    expect(inspecciones[0].montoGarantia).toBe(440);
+    expect([descontado, devuelto]).toEqual([440, 440]);
     expect(result).toMatchObject({
-      montoDescontadoGarantia: 20,
-      montoDevueltoGarantia: 0,
+      montoDescontadoGarantia: 440,
+      montoDevueltoGarantia: 440,
     });
   });
 
-  it('returns the remaining deposit when the deduction is below its total', async () => {
+  it('does not charge for intact pieces', async () => {
     const result = await service.registrarRecoleccion(8, [
       {
         articuloReservadoId: 21,
@@ -79,12 +99,14 @@ describe('OperacionesService', () => {
       },
     ]);
 
-    expect(bitacoraRepository.recolectar).toHaveBeenCalledWith(8, [
-      expect.objectContaining({ montoGarantia: 15 }),
-    ]);
+    const [bitacoraId, inspecciones, descontado, devuelto] =
+      bitacoraRepository.recolectar.mock.calls[0];
+    expect(bitacoraId).toBe(8);
+    expect(inspecciones[0].montoGarantia).toBe(6);
+    expect([descontado, devuelto]).toEqual([6, 14]);
     expect(result).toMatchObject({
-      montoDescontadoGarantia: 15,
-      montoDevueltoGarantia: 5,
+      montoDescontadoGarantia: 6,
+      montoDevueltoGarantia: 14,
     });
   });
 });

@@ -2220,67 +2220,13 @@ main.page-content.operations-screen {
   overflow-y: auto;
 }
 
-.occupation-day-panel {
-  flex: 0 0 auto;
-  min-height: 60px;
-  margin-bottom: 15px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  border: 1px solid #e0e5ec;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(20 32 54 / 4%);
-  color: #536073;
-  font-size: 13px;
-}
-
-.occupation-day-panel > strong {
-  color: #354156;
-  font-size: 14px;
-}
-
-.occupation-day-panel > label:not(.operation-date-field) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.occupation-day-panel input[type='radio'] {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: #2457a5;
-}
-
-.operation-date-field {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #788397;
-}
-
-.operation-date-field input {
-  min-height: 34px;
-  padding: 5px 9px;
-  border: 1px solid #d8dee8;
-  border-radius: 6px;
-  color: #536073;
-  background: #f7f8fb;
-  font: inherit;
-  font-size: 13px;
-  opacity: 1;
-  -webkit-text-fill-color: #536073;
-}
-
 .operations-overview {
   flex: 0 0 auto;
-  margin-bottom: 15px;
+  align-items: start;
+  margin-bottom: 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-  gap: 15px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 12px;
 }
 
 .operations-calendar-panel,
@@ -2317,7 +2263,7 @@ main.page-content.operations-screen {
 .operations-calendar-controls {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   color: #354156;
   font-size: 13px;
   text-transform: capitalize;
@@ -2335,10 +2281,23 @@ main.page-content.operations-screen {
   cursor: pointer;
 }
 
-.operations-calendar-hint {
-  margin: 5px 0 10px;
+.operations-calendar-controls .operations-calendar-today {
+  width: auto;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.operations-calendar-selected-date {
+  color: #65748b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.operation-availability-panel .operations-calendar-hint {
+  margin: 5px 0 8px;
   color: #788397;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .operations-calendar-grid {
@@ -2348,7 +2307,7 @@ main.page-content.operations-screen {
 }
 
 .operations-calendar-weekday {
-  padding: 4px 0;
+  padding: 3px 0;
   color: #8992a2;
   font-size: 10px;
   font-weight: 700;
@@ -2357,12 +2316,12 @@ main.page-content.operations-screen {
 
 .operations-calendar-day {
   min-width: 0;
-  min-height: 52px;
-  padding: 5px 4px;
+  min-height: 37px;
+  padding: 3px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 2px;
   border: 1px solid #edf0f4;
   border-radius: 6px;
   color: #46546a;
@@ -2395,18 +2354,18 @@ main.page-content.operations-screen {
 .operations-calendar-events {
   width: 100%;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 2px;
 }
 
 .calendar-delivery-count,
 .calendar-collection-count {
-  padding: 2px 3px;
-  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 3px;
   border-radius: 3px;
   font-size: 8px;
   font-weight: 700;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -2449,7 +2408,7 @@ main.page-content.operations-screen {
 }
 
 .operation-availability-list {
-  max-height: 344px;
+  max-height: 220px;
   overflow-y: auto;
 }
 
@@ -3192,7 +3151,7 @@ main.page-content.operations-screen {
   }
 
   .operations-overview {
-    grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr);
   }
 
   .operations-board {
@@ -3296,26 +3255,6 @@ main.page-content.operations-screen {
     margin-bottom: 12px;
   }
 
-  .occupation-day-panel {
-    min-height: 58px;
-    margin-bottom: 12px;
-    padding: 10px;
-    flex-wrap: wrap;
-    gap: 10px 14px;
-  }
-
-  .occupation-day-panel > strong {
-    width: 100%;
-  }
-
-  .operation-date-field {
-    margin-left: 0;
-  }
-
-  .operation-date-field input {
-    width: 135px;
-  }
-
   .operations-overview {
     grid-template-columns: 1fr;
     gap: 11px;
@@ -3327,7 +3266,7 @@ main.page-content.operations-screen {
   }
 
   .operations-calendar-day {
-    min-height: 48px;
+    min-height: 40px;
     padding: 4px 3px;
   }
 
@@ -3337,7 +3276,7 @@ main.page-content.operations-screen {
   }
 
   .operation-availability-list {
-    max-height: 300px;
+    max-height: 260px;
   }
 
   .operations-board {

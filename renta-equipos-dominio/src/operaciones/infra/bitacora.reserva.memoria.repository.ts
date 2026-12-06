@@ -1,4 +1,5 @@
 import { BITACORAS, INSPECIONES_PIEZA, RESERVAS } from "src/datos/renta.equipo.seed";
+import { DEPOSITOS_GARANTIA } from "src/datos/renta.equipo.seed";
 import { BitacoraReservaRepository } from "../repositorios/bitacora.reserva.repository";
 import { BitacoraReserva, InspeccionPieza, NuevoInspeccionPieza, RegistroEntradaBitacora } from "src/dominio/entidades";
 
@@ -42,11 +43,17 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
     async recolectar(
         id: number,
         inspeccionesPiezas: NuevoInspeccionPieza[],
+        montoDescontadoGarantia: number,
+        montoDevueltoGarantia: number,
     ): Promise<BitacoraReserva | null> {
         const bitacora = BITACORAS.get(id);
         if (!bitacora) return null;
         const reserva = RESERVAS.get(bitacora.reservaId);
         if (!reserva) return null;
+        const deposito = [...DEPOSITOS_GARANTIA.values()].find(
+            (item) => item.reservaId === bitacora.reservaId,
+        );
+        if (!deposito) return null;
 
         const nuevasInspecciones: InspeccionPieza[] = inspeccionesPiezas.map((p) => ({
             id: this.proximoInspeccionId++,
@@ -61,13 +68,9 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
         reserva.estado = 'devuelta';
         RESERVAS.set(reserva.id, reserva);
         bitacora.fechaHoraRecolectada = new Date();
-        bitacora.montoDescontadoGarantia = Math.round(
-            nuevasInspecciones.reduce((total, inspeccion) => total + (inspeccion.montoGarantia ?? 0), 0) * 100,
-        ) / 100;
-        bitacora.montoDevueltoGarantia = Math.max(
-            0,
-            Math.round((bitacora.montoTotalGarantia - bitacora.montoDescontadoGarantia) * 100) / 100,
-        );
+        bitacora.montoDescontadoGarantia = montoDescontadoGarantia;
+        bitacora.montoDevueltoGarantia = montoDevueltoGarantia;
+        DEPOSITOS_GARANTIA.set(deposito.id, { ...deposito, confirmado: true });
         BITACORAS.set(id, bitacora);
         return bitacora;
     }

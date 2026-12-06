@@ -42,7 +42,7 @@ export const RESERVAS = new Map<number, Reserva>([
             id: 1,
             clienteId: 1,
             folio: nuevoFolio(),
-            montoTotal: 4600,
+            montoTotal: 4400,
             fechaEntrega: new Date('2026-12-10'),
             fechaRecoleccion: new Date('2026-12-12'),
             creadoEn: new Date('2026-09-20T14:30:00Z'),
@@ -61,9 +61,9 @@ export const RESERVAS = new Map<number, Reserva>([
             id: 2,
             clienteId: 2,
             folio: nuevoFolio(),
-            montoTotal: 2550,
-            fechaEntrega: new Date('2026-11-19'),
-            fechaRecoleccion: new Date('2026-11-22'),
+            montoTotal: 1200,
+            fechaEntrega: new Date('2026-12-03'),
+            fechaRecoleccion: new Date('2026-12-06'),
             creadoEn: new Date('2026-09-10T11:00:00Z'),
             estado: 'entregada',
             direccionEntrega: {
@@ -79,43 +79,19 @@ export const RESERVAS = new Map<number, Reserva>([
 export const ARTICULOS_RESERVA = new Map<number, ArticuloReserva>([[1,
     {
         id: 1,
-        articuloId: 1,
+        articuloId: 5,
         reservaId: 1,
         cantidad: 4,
-        precioUnitario: 125.00,
-        subtotal: 500.00
+        precioUnitario: 550,
+        subtotal: 2200
     }], [2,
     {
         id: 2,
-        articuloId: 5,
-        reservaId: 1,
-        cantidad: 21,
-        precioUnitario: 13.50,
-        subtotal: 283.50
-    }], [3,
-    {
-        id: 3,
-        articuloId: 4,
-        reservaId: 1,
-        cantidad: 6,
-        precioUnitario: 76.25,
-        subtotal: 457.50
-    }], [4,
-    {
-        id: 4,
-        articuloId: 1,
-        reservaId: 2,
-        cantidad: 2,
-        precioUnitario: 125.00,
-        subtotal: 500.00
-    }], [5,
-    {
-        id: 5,
         articuloId: 3,
         reservaId: 2,
-        cantidad: 13,
-        precioUnitario: 44.75,
-        subtotal: 581.75
+        cantidad: 1,
+        precioUnitario: 400,
+        subtotal: 400
     }]
 ]);
 
@@ -124,7 +100,7 @@ export const DEPOSITOS_GARANTIA = new Map<number, DepositoGarantia>([[
     {
       id: 1,
       reservaId: 1,
-      monto: 920,
+      monto: 880,
       confirmado: true,
       devuelto: false
     }
@@ -133,8 +109,8 @@ export const DEPOSITOS_GARANTIA = new Map<number, DepositoGarantia>([[
     {
       id: 2,
       reservaId: 2,
-      monto: 510,
-      confirmado: false,
+      monto: 240,
+      confirmado: true,
       devuelto: false
     }
   ]
@@ -142,6 +118,16 @@ export const DEPOSITOS_GARANTIA = new Map<number, DepositoGarantia>([[
 
 export const SOLICITUDES_CANCELACION = new Map<number, SolicitudCancelacion>();
 
-export const BITACORAS = new Map<number, BitacoraReserva>();
+export const BITACORAS = new Map<number, BitacoraReserva>([
+    [
+        1,
+        {
+            id: 1,
+            reservaId: 2,
+            fechaHoraEntregada: new Date('2026-12-03T10:00:00Z'),
+            montoTotalGarantia: 240,
+        },
+    ],
+]);
 
 export const INSPECIONES_PIEZA = new Map<number, InspeccionPieza>();

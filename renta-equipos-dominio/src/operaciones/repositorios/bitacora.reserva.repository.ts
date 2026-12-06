@@ -9,5 +9,10 @@ export interface BitacoraReservaRepository {
     buscarPorId(id: number): Promise<BitacoraReserva | null>;
     buscarPorReserva(idReserva: number): Promise<BitacoraReserva | null>;
     entregar(datos: RegistroEntradaBitacora): Promise<BitacoraReserva | null>;
-    recolectar(id: number, inspeccionesPiezas: NuevoInspeccionPieza[]): Promise<BitacoraReserva | null>;
+    recolectar(
+        id: number,
+        inspeccionesPiezas: NuevoInspeccionPieza[],
+        montoDescontadoGarantia: number,
+        montoDevueltoGarantia: number,
+    ): Promise<BitacoraReserva | null>;
 }
