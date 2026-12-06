@@ -19,43 +19,119 @@
       <button
         class="article-primary-button"
         type="button"
-        (click)="selectingOtherDate() ? changeOccupationDate(occupationDate()) : selectToday()"
+        (click)="selectToday()"
       >
         Reintentar
       </button>
     </div>
   }
 
-  <section class="occupation-day-panel" aria-label="Día de ocupación">
-    <strong>Día de ocupación</strong>
-    <label>
-      <input
-        type="radio"
-        name="occupation-day"
-        [checked]="!selectingOtherDate()"
-        (change)="selectToday()"
-      />
-      Hoy
-    </label>
-    <label>
-      <input
-        type="radio"
-        name="occupation-day"
-        [checked]="selectingOtherDate()"
-        (change)="selectOtherDate()"
-      />
-      Otro día
-    </label>
-    <label class="operation-date-field">
-      <span>Fecha</span>
-      <input
-        type="date"
-        [ngModel]="occupationDate()"
-        (ngModelChange)="changeOccupationDate($event)"
-        [disabled]="!selectingOtherDate()"
-      />
-    </label>
-  </section>
+  <div class="operations-overview">
+    <section class="panel operations-calendar-panel" aria-labelledby="operations-calendar-title">
+      <div class="operations-calendar-heading">
+        <div>
+          <p class="eyebrow">DÍA DE OCUPACIÓN</p>
+          <h2 id="operations-calendar-title">Calendario de operaciones</h2>
+        </div>
+        <div class="operations-calendar-controls">
+          <span class="operations-calendar-selected-date">
+            {{ formatDate(occupationDate()) }}
+          </span>
+          <button type="button" class="operations-calendar-today" (click)="selectToday()">
+            Hoy
+          </button>
+          <button
+            type="button"
+            aria-label="Mes anterior"
+            (click)="navigateCalendarMonth(-1)"
+          >
+            ‹
+          </button>
+          <strong>{{ monthLabel() }}</strong>
+          <button
+            type="button"
+            aria-label="Mes siguiente"
+            (click)="navigateCalendarMonth(1)"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+      @if (calendarError()) {
+        <p class="catalog-filter-error" role="alert">{{ calendarError() }}</p>
+      }
+      <div class="operations-calendar-grid" [attr.aria-busy]="calendarLoading()">
+        @for (weekday of weekdayNames; track weekday) {
+          <span class="operations-calendar-weekday">{{ weekday }}</span>
+        }
+        @for (day of calendarDays(); track day.date) {
+          <button
+            class="operations-calendar-day"
+            type="button"
+            [class.is-outside-month]="!day.inMonth"
+            [class.is-today]="day.isToday"
+            [class.is-selected]="day.isSelected"
+            [attr.aria-pressed]="day.isSelected"
+            [attr.aria-label]="
+              formatDate(day.date) +
+              ': ' +
+              day.deliveries +
+              ' entregas, ' +
+              day.collections +
+              ' recolecciones'
+            "
+            (click)="selectCalendarDate(day.date)"
+          >
+            <span class="operations-calendar-day-number">{{ day.dayNumber }}</span>
+            @if (day.deliveries > 0 || day.collections > 0) {
+              <span class="operations-calendar-events">
+                @if (day.deliveries > 0) {
+                  <span class="calendar-delivery-count">{{ day.deliveries }} ent.</span>
+                }
+                @if (day.collections > 0) {
+                  <span class="calendar-collection-count">{{ day.collections }} rec.</span>
+                }
+              </span>
+            }
+          </button>
+        }
+      </div>
+      <div class="operations-calendar-legend" aria-label="Leyenda del calendario">
+        <span><i class="calendar-delivery-dot"></i>Entregas</span>
+        <span><i class="calendar-collection-dot"></i>Recolecciones</span>
+      </div>
+    </section>
+
+    <section class="panel operation-availability-panel" aria-labelledby="availability-title">
+      <div class="operations-calendar-heading">
+        <div>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="availability-title">Piezas libres</h2>
+        </div>
+        <span>{{ formatDate(occupationDate()) }}</span>
+      </div>
+      <p class="operations-calendar-hint">
+        Disponibles para renta durante el día seleccionado.
+      </p>
+      @if (availabilityError()) {
+        <p class="catalog-filter-error" role="alert">{{ availabilityError() }}</p>
+      }
+      <div class="operation-availability-list" [attr.aria-busy]="availabilityLoading()">
+        @if (availabilityLoading()) {
+          <p role="status">Consultando disponibilidad…</p>
+        } @else if (availableArticles().length === 0) {
+          <p>No hay artículos en el inventario.</p>
+        } @else {
+          @for (article of availableArticles(); track article.id) {
+            <div class="operation-availability-row">
+              <span>{{ article.nombre }}</span>
+              <strong>{{ article.disponibles }} <small>/ {{ article.existencias }} libres</small></strong>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  </div>
 
   <div class="operations-board" [attr.aria-busy]="loading()">
     <section class="panel operations-table-panel" aria-labelledby="delivery-table-title">
@@ -357,6 +433,10 @@
             <span>Renta</span
             ><strong>{{ formatCurrency(operation.reservation.montoTotal) }}</strong>
           </div>
+          <div>
+            <span>Depósito en garantía</span
+            ><strong>{{ formatCurrency(operation.montoTotalGarantia ?? 0) }}</strong>
+          </div>
         </aside>
         <section class="collection-capture" aria-labelledby="piece-capture-title">
           <div class="collection-capture-heading">
@@ -380,6 +460,9 @@
                     </div>
                     <b>{{ item.cantidad }} piezas</b>
                   </div>
+                  <p class="collection-item-unit-price">
+                    {{ formatCurrency(item.precioUnitario) }} por pieza / día
+                  </p>
                   <div class="collection-piece-inputs">
                     <label>
                       <span>Intactas</span>
@@ -412,6 +495,14 @@
                       />
                     </label>
                   </div>
+                  <p class="collection-item-deduction">
+                    Descuento estimado:
+                    <strong>{{ formatCurrency(itemDeduction(item)) }}</strong>
+                    <span>
+                      ({{ item.piezasDaniadas + item.piezasFaltantes }} piezas ×
+                      {{ formatCurrency(item.precioUnitario) }} × días de renta × 20%)
+                    </span>
+                  </p>
                 </article>
               }
             </div>
@@ -421,6 +512,22 @@
               La suma de piezas intactas, dañadas y perdidas debe coincidir con la cantidad
               reservada.
             </p>
+          }
+          @if (!detailsLoading() && selectedItems().length > 0) {
+            <section class="collection-deposit-calculation" aria-live="polite">
+              <div>
+                <span>Depósito original</span>
+                <strong>{{ formatCurrency(operation.montoTotalGarantia ?? 0) }}</strong>
+              </div>
+              <div>
+                <span>Descuento calculado</span>
+                <strong>{{ formatCurrency(totalDeduction()) }}</strong>
+              </div>
+              <div class="collection-deposit-refund">
+                <span>Depósito a devolver</span>
+                <strong>{{ formatCurrency(depositRefund()) }}</strong>
+              </div>
+            </section>
           }
         </section>
       </div>

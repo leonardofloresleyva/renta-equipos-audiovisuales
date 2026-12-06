@@ -14,7 +14,7 @@ export class DisponibilidadService {
     // REGLA DE NEGOCIO 07
     async obtenerDisponibilidadPeriodo(articuloId: number, fechaInicio: Date, fechaFin: Date): Promise<number> {
         const existencias = await this.dispoRepo.obtenerExistenciasArticulo(articuloId);
-        if (!existencias) throw new ArticuloNoEncontradoError(articuloId);
+        if (existencias === null) throw new ArticuloNoEncontradoError(articuloId);
 
         const piezasMantenimiento = await this.dispoRepo.obtenerPiezasMantenimientoPeriodo(articuloId, fechaInicio, fechaFin);
         const piezasReservadas = await this.dispoRepo.obtenerPiezasReservadasPeriodo(articuloId, fechaInicio, fechaFin);

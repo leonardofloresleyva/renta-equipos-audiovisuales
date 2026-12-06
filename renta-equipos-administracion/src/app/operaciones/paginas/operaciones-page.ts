@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import {
   type ArticuloReservadoOperacion,
   type BitacoraOperacion,
   type ClienteOperacion,
+  type DisponibilidadArticuloOperacion,
   type ReservaOperacion,
 } from '../operaciones-api';
 
@@ -18,15 +19,27 @@ interface OperationRow {
   clientName: string;
   bitacoraId?: number;
   fechaEntregada?: string;
+  montoTotalGarantia?: number;
 }
 
 interface OperationItem {
   id: number;
   nombre: string;
   cantidad: number;
+  precioUnitario: number;
   piezasCompletas: number;
   piezasDaniadas: number;
   piezasFaltantes: number;
+}
+
+interface CalendarDay {
+  date: string;
+  dayNumber: number;
+  inMonth: boolean;
+  isToday: boolean;
+  isSelected: boolean;
+  deliveries: number;
+  collections: number;
 }
 
 type InspectionField = 'piezasCompletas' | 'piezasDaniadas' | 'piezasFaltantes';
@@ -41,6 +54,18 @@ function fechaLocal(): string {
 function soloFecha(value: string): string {
   return value.slice(0, 10);
 }
+
+function fechaLocalDeDate(date: Date): string {
+  const mes = String(date.getMonth() + 1).padStart(2, '0');
+  const dia = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${mes}-${dia}`;
+}
+
+function redondearMoneda(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+const PORCENTAJE_GARANTIA = 0.2;
 
 function diasEntre(inicio: string, fin: string): number {
   const [inicioAnio, inicioMes, inicioDia] = soloFecha(inicio).split('-').map(Number);
@@ -62,12 +87,66 @@ export class OperacionesPage {
   private readonly operacionesApi = inject(OperacionesApi);
   private detalleRequestId = 0;
   private loadRequestId = 0;
+  private calendarRequestId = 0;
+  private availabilityRequestId = 0;
 
   protected readonly fragment = toSignal(this.route.fragment, {
     initialValue: this.route.snapshot.fragment,
   });
   protected readonly occupationDate = signal(fechaLocal());
-  protected readonly selectingOtherDate = signal(false);
+  protected readonly calendarMonth = signal(
+    new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12),
+  );
+  protected readonly weekdayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  protected readonly calendarDays = computed(() => {
+    const month = this.calendarMonth();
+    const firstOfMonth = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+    const gridStart = new Date(
+      firstOfMonth.getFullYear(),
+      firstOfMonth.getMonth(),
+      1 - firstOfMonth.getDay(),
+      12,
+    );
+    const today = fechaLocal();
+    const reservations = this.calendarReservations();
+    return Array.from({ length: 42 }, (_, index): CalendarDay => {
+      const date = new Date(
+        gridStart.getFullYear(),
+        gridStart.getMonth(),
+        gridStart.getDate() + index,
+        12,
+      );
+      const dateString = fechaLocalDeDate(date);
+      return {
+        date: dateString,
+        dayNumber: date.getDate(),
+        inMonth: date.getMonth() === month.getMonth(),
+        isToday: dateString === today,
+        isSelected: dateString === this.occupationDate(),
+        deliveries: reservations.filter(
+          (reservation) =>
+            reservation.estado === 'apartada' &&
+            soloFecha(reservation.fechaEntrega) === dateString,
+        ).length,
+        collections: reservations.filter(
+          (reservation) =>
+            reservation.estado === 'entregada' &&
+            soloFecha(reservation.fechaRecoleccion) === dateString,
+        ).length,
+      };
+    });
+  });
+  protected readonly monthLabel = computed(() =>
+    new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(
+      this.calendarMonth(),
+    ),
+  );
+  protected readonly calendarReservations = signal<ReservaOperacion[]>([]);
+  protected readonly calendarLoading = signal(false);
+  protected readonly calendarError = signal<string | null>(null);
+  protected readonly availableArticles = signal<DisponibilidadArticuloOperacion[]>([]);
+  protected readonly availabilityLoading = signal(false);
+  protected readonly availabilityError = signal<string | null>(null);
   protected readonly deliveryReservations = signal<OperationRow[]>([]);
   protected readonly collectionReservations = signal<OperationRow[]>([]);
   protected readonly selectedOperation = signal<OperationRow | null>(null);
@@ -84,23 +163,51 @@ export class OperacionesPage {
 
   constructor() {
     void this.loadOperations();
+    void this.loadCalendarReservations();
+    void this.loadAvailability(this.occupationDate());
   }
 
   protected selectToday(): void {
-    this.selectingOtherDate.set(false);
-    this.occupationDate.set(fechaLocal());
+    const today = fechaLocal();
+    this.occupationDate.set(today);
+    this.calendarMonth.set(new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12));
     this.success.set(null);
     void this.loadOperations();
+    void this.loadCalendarReservations();
+    void this.loadAvailability(today);
   }
 
-  protected selectOtherDate(): void {
-    this.selectingOtherDate.set(true);
-  }
-
-  protected changeOccupationDate(date: string): void {
+  protected navigateCalendarMonth(monthOffset: number): void {
+    const currentMonth = this.calendarMonth();
+    const nextMonth = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth() + monthOffset,
+      1,
+      12,
+    );
+    const date = fechaLocalDeDate(nextMonth);
+    this.calendarMonth.set(nextMonth);
     this.occupationDate.set(date);
     this.success.set(null);
-    if (date) void this.loadOperations();
+    void this.loadOperations();
+    void this.loadCalendarReservations();
+    void this.loadAvailability(date);
+  }
+
+  protected selectCalendarDate(date: string): void {
+    const previousMonth = this.calendarMonth();
+    const [year, month] = date.split('-').map(Number);
+    this.calendarMonth.set(new Date(year, month - 1, 1, 12));
+    this.occupationDate.set(date);
+    this.success.set(null);
+    void this.loadOperations();
+    void this.loadAvailability(date);
+    if (
+      previousMonth.getFullYear() !== year ||
+      previousMonth.getMonth() !== month - 1
+    ) {
+      void this.loadCalendarReservations();
+    }
   }
 
   protected selectOperation(
@@ -208,6 +315,44 @@ export class OperacionesPage {
     return !!operation.bitacoraId;
   }
 
+  protected itemDeduction(item: OperationItem): number {
+    let remaining = this.selectedOperation()?.montoTotalGarantia ?? 0;
+    const operation = this.selectedOperation();
+    const diasRenta = operation
+      ? diasEntre(
+          operation.reservation.fechaEntrega,
+          operation.reservation.fechaRecoleccion,
+        )
+      : 0;
+    for (const current of this.selectedItems()) {
+      const requested = redondearMoneda(
+        current.precioUnitario *
+          diasRenta *
+          PORCENTAJE_GARANTIA *
+          (current.piezasDaniadas + current.piezasFaltantes),
+      );
+      const deduction = Math.min(remaining, requested);
+      if (current.id === item.id) return deduction;
+      remaining = redondearMoneda(remaining - deduction);
+    }
+    return 0;
+  }
+
+  protected totalDeduction(): number {
+    return redondearMoneda(
+      this.selectedItems().reduce((total, item) => total + this.itemDeduction(item), 0),
+    );
+  }
+
+  protected depositRefund(): number {
+    return Math.max(
+      0,
+      redondearMoneda(
+        (this.selectedOperation()?.montoTotalGarantia ?? 0) - this.totalDeduction(),
+      ),
+    );
+  }
+
   protected async confirmDelivery(): Promise<void> {
     const operation = this.selectedOperation();
     if (!operation || this.submitting() || !this.canDeliver(operation)) return;
@@ -245,11 +390,11 @@ export class OperacionesPage {
     this.submitting.set(true);
     this.detailsError.set(null);
     try {
-      await firstValueFrom(
+      const result = await firstValueFrom(
         this.operacionesApi.registrarRecoleccion(operation.bitacoraId, inspecciones),
       );
       this.success.set(
-        `La recolección de ${operation.reservation.folio} se registró correctamente.`,
+        `La recolección de ${operation.reservation.folio} se registró. Depósito: ${this.formatCurrency(operation.montoTotalGarantia ?? 0)}; descuento: ${this.formatCurrency(result.montoDescontadoGarantia)}; devolución: ${this.formatCurrency(result.montoDevueltoGarantia)}.`,
       );
       this.closeDialog();
       await this.loadOperations();
@@ -339,6 +484,51 @@ export class OperacionesPage {
     }
   }
 
+  private async loadCalendarReservations(): Promise<void> {
+    const requestId = ++this.calendarRequestId;
+    const month = this.calendarMonth();
+    const start = fechaLocalDeDate(new Date(month.getFullYear(), month.getMonth(), 1, 12));
+    const end = fechaLocalDeDate(new Date(month.getFullYear(), month.getMonth() + 1, 0, 12));
+    this.calendarLoading.set(true);
+    this.calendarError.set(null);
+    try {
+      const reservations = await firstValueFrom(
+        this.operacionesApi.listarReservasPeriodo(start, end),
+      );
+      if (requestId === this.calendarRequestId) this.calendarReservations.set(reservations);
+    } catch (error: unknown) {
+      if (requestId === this.calendarRequestId) this.calendarError.set(mensajeDeApi(error));
+    } finally {
+      if (requestId === this.calendarRequestId) this.calendarLoading.set(false);
+    }
+  }
+
+  private async loadAvailability(date: string): Promise<void> {
+    const requestId = ++this.availabilityRequestId;
+    this.availabilityLoading.set(true);
+    this.availabilityError.set(null);
+    try {
+      const articles = await firstValueFrom(this.operacionesApi.listarArticulos());
+      const available = await Promise.all(
+        articles.map(async (article) => ({
+          id: article.id,
+          nombre: article.nombre,
+          existencias: article.existencias,
+          disponibles: await firstValueFrom(
+            this.operacionesApi.obtenerDisponibilidadArticulo(article.id, date),
+          ),
+        })),
+      );
+      if (requestId === this.availabilityRequestId) this.availableArticles.set(available);
+    } catch (error: unknown) {
+      if (requestId === this.availabilityRequestId) {
+        this.availabilityError.set(mensajeDeApi(error));
+      }
+    } finally {
+      if (requestId === this.availabilityRequestId) this.availabilityLoading.set(false);
+    }
+  }
+
   private toOperationRow(
     reservation: ReservaOperacion,
     clientsById: Map<number, ClienteOperacion>,
@@ -372,6 +562,7 @@ export class OperacionesPage {
           ...operation,
           bitacoraId: bitacora.id,
           fechaEntregada: bitacora.fechaHoraEntregada,
+          montoTotalGarantia: bitacora.montoTotalGarantía,
         });
       }
 
@@ -387,6 +578,7 @@ export class OperacionesPage {
             id: reservedItem.id,
             nombre: article.nombre,
             cantidad: reservedItem.cantidad,
+            precioUnitario: reservedItem.precioUnitario,
             piezasCompletas: reservedItem.cantidad,
             piezasDaniadas: 0,
             piezasFaltantes: 0,

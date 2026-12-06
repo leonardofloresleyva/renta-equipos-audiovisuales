@@ -264,9 +264,9 @@ async function main() {
                     id: 1,
                     clienteId: 1,
                     folio: nuevoFolio(),
-                    montoTotal: 4600,
+                    montoTotal: 4400,
                     fechaEntrega: new Date('2026-12-10'),
-                    fechaRecoleccion: new Date('2026-12-14'),
+                    fechaRecoleccion: new Date('2026-12-12'),
                     creadoEn: new Date(),
                     estado: 'apartada',
                     direccionEntregaId: 3
@@ -274,9 +274,9 @@ async function main() {
                     id: 2,
                     clienteId: 2,
                     folio: nuevoFolio(),
-                    montoTotal: 2550,
-                    fechaEntrega: new Date('2027-01-19'),
-                    fechaRecoleccion: new Date('2027-01-22'),
+                    montoTotal: 1200,
+                    fechaEntrega: new Date('2026-12-03'),
+                    fechaRecoleccion: new Date('2026-12-06'),
                     creadoEn: new Date(),
                     estado: 'entregada',
                     direccionEntregaId: 4
@@ -289,39 +289,18 @@ async function main() {
             data: [
                 {
                     id: 1,
-                    articuloId: 1,
-                    reservaId: 1,
-                    cantidad: 4,
-                    precioUnitario: 125.00,
-                    subtotal: 500.00
-                }, {
-                    id: 2,
                     articuloId: 5,
                     reservaId: 1,
-                    cantidad: 21,
-                    precioUnitario: 13.50,
-                    subtotal: 283.50
+                    cantidad: 4,
+                    precioUnitario: 550,
+                    subtotal: 2200
                 }, {
-                    id: 3,
-                    articuloId: 4,
-                    reservaId: 1,
-                    cantidad: 6,
-                    precioUnitario: 76.25,
-                    subtotal: 457.50
-                }, {
-                    id: 4,
-                    articuloId: 1,
-                    reservaId: 2,
-                    cantidad: 2,
-                    precioUnitario: 125.00,
-                    subtotal: 500.00
-                }, {
-                    id: 5,
+                    id: 2,
                     articuloId: 3,
                     reservaId: 2,
-                    cantidad: 13,
-                    precioUnitario: 44.75,
-                    subtotal: 581.75
+                    cantidad: 1,
+                    precioUnitario: 400,
+                    subtotal: 400
                 }
             ]
         });
@@ -332,14 +311,24 @@ async function main() {
                 {
                     id: 1,
                     reservaId: 1,
-                    monto: 920.0
+                    monto: 880.0,
+                    confirmado: true,
                 },
                 {
                     id: 2,
                     reservaId: 2,
-                    monto: 510.0
+                    monto: 240.0,
+                    confirmado: true,
                 }
             ]
+        });
+        await tx.bitacoraReserva.create({
+            data: {
+                id: 1,
+                reservaId: 2,
+                fechaHoraEntregada: new Date('2026-12-03T10:00:00Z'),
+                montoTotalGarantia: 240,
+            },
         });
     });
 }
