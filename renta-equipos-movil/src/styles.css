@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import './app/app.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+app-root {
+  height: 100%;
+  margin: 0;
+  min-width: 320px;
+  width: 100%;
+}
+
+body {
+  background: #f7f8fa;
+  color: #172033;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+}
+
+:root {
+  --ion-color-primary: #2457a5;
+  --ion-color-primary-rgb: 36, 87, 165;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #204c91;
+  --ion-color-primary-tint: #3a68ae;
+  --ion-color-light: #f7f8fb;
+  --ion-color-light-rgb: 247, 248, 251;
+  --ion-color-medium: #788397;
+  --ion-color-medium-rgb: 120, 131, 151;
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #111827;
+  --ion-background-color: #f7f8fa;
+}
