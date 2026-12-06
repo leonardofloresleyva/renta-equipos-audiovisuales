@@ -1,0 +1,15 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+
+:root {
+  --ion-color-primary: #1fa8e0;
+  --ion-color-primary-rgb: 31, 168, 224;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #1b94c5;
+  --ion-color-primary-tint: #35b1e3;
+  --ion-toolbar-background: #0f2233;
+  --ion-toolbar-color: #ffffff;
+}

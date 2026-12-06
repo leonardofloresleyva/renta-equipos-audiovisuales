@@ -1,0 +1,71 @@
+<ion-app>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Catálogo de artículos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding">
+    <div class="catalog-page">
+      <p class="catalog-intro">Consulta el equipo disponible para renta.</p>
+
+      <div class="catalog-search">
+        <ion-searchbar
+          [formControl]="busqueda"
+          aria-label="Buscar artículos"
+          placeholder="Buscar por nombre"
+          show-clear-button="focus"
+        />
+        <div class="catalog-search-actions">
+          <ion-button type="button" (click)="buscar()">Buscar</ion-button>
+          <ion-button type="button" fill="clear" (click)="limpiarBusqueda()">Limpiar</ion-button>
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <div class="catalog-state" role="status">
+          <ion-spinner name="crescent" />
+          <p>Cargando artículos…</p>
+        </div>
+      } @else if (error(); as mensaje) {
+        <div class="catalog-state" role="alert">
+          <ion-note color="danger">{{ mensaje }}</ion-note>
+          <ion-button type="button" (click)="reintentar()">Reintentar</ion-button>
+        </div>
+      } @else if (articulos().length === 0) {
+        <div class="catalog-state">
+          <p>No se encontraron artículos.</p>
+        </div>
+      } @else {
+        <section class="catalog-grid" aria-label="Artículos">
+          @for (articulo of articulos(); track articulo.id) {
+            <ion-card>
+              @if (articulo.fotografiasUrl.length > 0) {
+                <img
+                  class="catalog-photo"
+                  [src]="urlFotografia(articulo.fotografiasUrl[0])"
+                  [alt]="'Fotografía de ' + articulo.nombre"
+                />
+              } @else {
+                <div class="catalog-photo-placeholder" role="img" aria-label="Sin fotografía">
+                  Sin fotografía
+                </div>
+              }
+
+              <ion-card-header>
+                <p class="catalog-category">{{ articulo.categoria }}</p>
+                <ion-card-title>{{ articulo.nombre }}</ion-card-title>
+              </ion-card-header>
+
+              <ion-card-content>
+                <p class="catalog-description">{{ articulo.descripcion }}</p>
+                <p class="catalog-price">{{ precioFormateado(articulo.precioPorDia) }} / día</p>
+                <p class="catalog-stock">Existencias: {{ articulo.existencias }}</p>
+              </ion-card-content>
+            </ion-card>
+          }
+        </section>
+      }
+    </div>
+  </ion-content>
+</ion-app>
