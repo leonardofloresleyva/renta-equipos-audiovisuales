@@ -1,14 +1,8 @@
 import { Routes } from '@angular/router';
 import { Login } from './login/paginas/login';
-import { OperacionesPage } from './operaciones/paginas/operaciones-page';
-import { ReservasPage } from './reservas/paginas/reservas-page';
-import { ResumenPage } from './resumen/paginas/resumen-page';
 import { Panel } from './panel/panel';
 import { soloAdmin } from './auth/solo-admin';
 import { yaAutenticado } from './auth/autenticado';
-import { Articulos } from './articulos/paginas/articulos';
-import { CrearArticulo } from './articulos/paginas/crear-articulo';
-import { DetalleArticulo } from './articulos/paginas/detalle-articulo';
 import { sinCambiosPendientes } from './guards/sin-cambios-pendientes';
 
 export const routes: Routes = [

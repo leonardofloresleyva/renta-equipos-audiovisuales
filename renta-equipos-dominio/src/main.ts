@@ -52,11 +52,11 @@ async function bootstrap() {
   app.useGlobalGuards(new JwtAuthGuard(reflector), new RolesGuard(reflector));
 
   const config = new DocumentBuilder()
-    .setTitle('API de Renta de Equipos')          // titulo que sale arriba de /docs
+    .setTitle('API de Renta de Equipos')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  const documento = SwaggerModule.createDocument(app, config); // recorre controllers y DTO
+  const documento = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documento);
 
   await app.listen(process.env.PORT ?? 3000);

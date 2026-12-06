@@ -1,5 +1,3 @@
-// NUEVO (Paso 2): un decorador de PARAMETRO propio, como @Body o @Param.
-// Evita escribir @Req() req y luego req.user (que ademas viene sin tipo).
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { PayloadJwt } from '../dominio/payload.jwt';
 

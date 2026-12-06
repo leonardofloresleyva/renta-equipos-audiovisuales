@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { DisponibilidadService } from './disponibilidad.service';
 import { Publico } from 'src/auth/decoradores/publico.decorator';

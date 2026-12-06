@@ -1,4 +1,4 @@
-import { IsDate, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsDate, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 
 const ESTADOS = ["apartada", "entregada", "devuelta", "cancelada"];
 const TIPOS_OPERACION = ["entrega", "recoleccion"];

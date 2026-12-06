@@ -1,4 +1,4 @@
-import { IsInt, IsPositive, Min } from "class-validator";
+import { IsInt, IsPositive } from "class-validator";
 
 export class ArticuloReservaDto {
     @IsInt({message: "El Id del artículo debe ser un entero"})

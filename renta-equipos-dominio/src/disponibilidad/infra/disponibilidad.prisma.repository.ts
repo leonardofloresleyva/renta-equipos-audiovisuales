@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { ARTICULOS_RESERVA, RESERVAS } from 'src/datos/renta.equipo.seed';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { DisponibilidadRepository } from '../repo/disponibilidad.repository';
 

@@ -91,12 +91,10 @@ export class DominioExceptionFilter implements ExceptionFilter {
       `${req.method} ${req.url} -> ${estado} ${error.constructor.name}`,
     );
 
-    // Todos los errores de dominio responden con la MISMA forma. Asi el
-    // frontend los maneja en un solo lugar.
     res.status(estado).json({
       statusCode: estado,
-      error: error.constructor.name, // el nombre de la clase: "CupoLlenoError"
-      message: error.message, // el texto que se puso en el constructor
+      error: error.constructor.name,
+      message: error.message,
       path: req.url,
       timestamp: new Date().toISOString(),
     });

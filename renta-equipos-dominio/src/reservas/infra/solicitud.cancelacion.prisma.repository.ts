@@ -3,8 +3,7 @@ import { SolicitudCancelacionRepository } from "../repositorios/solicitud.cancel
 import { FiltrosSolicitud, NuevaSolicitud, SolicitudCancelacion } from "src/dominio/entidades";
 import { Prisma } from "../../generado/prisma/client";
 import { SolicitudCancelacionExistenteError } from "src/dominio/errores";
-import { connect } from "http2";
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class SolicitudCancelacionPrismaRepository implements SolicitudCancelacionRepository {

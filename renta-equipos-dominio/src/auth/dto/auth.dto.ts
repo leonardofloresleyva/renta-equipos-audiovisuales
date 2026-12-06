@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
+import { IsEmail, MaxLength, MinLength } from "class-validator";
 import { Rol } from 'src/dominio/entidades';
 
 export class RegistroDto {

@@ -1,6 +1,5 @@
 import { ARTICULOS, ARTICULOS_RESERVA, PIEZAS_MANTENIMIENTO, RESERVAS } from "src/datos/renta.equipo.seed";
 import { DisponibilidadRepository } from "../repo/disponibilidad.repository";
-import { Articulo } from "src/dominio/entidades";
 
 export class DisponibilidadMemoriaRepository implements DisponibilidadRepository {
 

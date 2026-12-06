@@ -114,7 +114,7 @@ export class ReservasService {
         // pasado (inasistencia del cliente).
         if (reserva.estado !== 'apartada') throw new EstadoReservaInvalidoError();
 
-        return await this.reservasRepo.cancelar(id) ?? reserva; // Temporal por ser repo en memoria
+        return await this.reservasRepo.cancelar(id) ?? reserva;
     }
 
     async listarSolicitudes(filtros?: FiltrosSolicitud): Promise<SolicitudCancelacion[]> {
@@ -144,7 +144,7 @@ export class ReservasService {
     }
 
     async rechazarSolicitud(id: number): Promise<SolicitudCancelacion | null> {
-        return await this.solicitudesRepo.rechazar(id); // Temporal por ser repo en memoria
+        return await this.solicitudesRepo.rechazar(id);
     }
 
 }
