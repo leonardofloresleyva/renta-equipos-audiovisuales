@@ -1,69 +1,130 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
+import {
+  IonAccordion,
+  IonAccordionGroup,
+  IonApp,
   IonButton,
   IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
   IonContent,
   IonHeader,
-  IonApp,
+  IonItem,
+  IonLabel,
   IonNote,
   IonSearchbar,
+  IonSelect,
+  IonSelectOption,
   IonSpinner,
-  IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import type { Articulo } from './model/articulo';
 import { API_URL } from './config';
+import type { Articulo } from './model/articulo';
+import type { FiltrosCatalogo } from './model/filtro-catalogo';
 import { CatalogoApi } from './services/catalogo-api';
+import { CATEGORIAS } from './utils/categorias';
+
+const validarRangoPrecio: ValidatorFn = (grupo) => {
+  const precioMinimo = grupo.get('precioMinimo')?.value;
+  const precioMaximo = grupo.get('precioMaximo')?.value;
+
+  if (typeof precioMinimo !== 'number' || typeof precioMaximo !== 'number') {
+    return null;
+  }
+
+  return precioMinimo > precioMaximo ? { rangoPrecioInvalido: true } : null;
+};
 
 @Component({
   selector: 'app-root',
   imports: [
     ReactiveFormsModule,
+    IonAccordion,
+    IonAccordionGroup,
+    IonApp,
     IonButton,
     IonCard,
-    IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
     IonContent,
     IonHeader,
-    IonApp,
+    IonItem,
+    IonLabel,
     IonNote,
     IonSearchbar,
+    IonSelect,
+    IonSelectOption,
     IonSpinner,
-    IonTitle,
     IonToolbar,
   ],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App {
   private readonly catalogoApi = inject(CatalogoApi);
 
-  protected readonly busqueda = new FormControl('', { nonNullable: true });
+  protected readonly categorias = CATEGORIAS;
+  protected readonly filtros = new FormGroup(
+    {
+      nombre: new FormControl('', { nonNullable: true }),
+      categoria: new FormControl('', { nonNullable: true }),
+      precioMinimo: new FormControl<number | null>(null, Validators.min(0)),
+      precioMaximo: new FormControl<number | null>(null, Validators.min(0)),
+    },
+    { validators: validarRangoPrecio },
+  );
   protected readonly articulos = signal<Articulo[]>([]);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
+  private readonly indicesImagenes = signal<Record<number, number>>({});
 
   constructor() {
     this.cargarArticulos();
   }
 
   protected buscar(): void {
+    if (this.filtros.invalid) {
+      this.filtros.markAllAsTouched();
+      return;
+    }
+
     this.cargarArticulos();
   }
 
-  protected limpiarBusqueda(): void {
-    this.busqueda.setValue('');
+  protected limpiarFiltros(): void {
+    this.filtros.reset({
+      nombre: '',
+      categoria: '',
+      precioMinimo: null,
+      precioMaximo: null,
+    });
     this.cargarArticulos();
   }
 
   protected reintentar(): void {
     this.cargarArticulos();
+  }
+
+  protected indiceImagen(articuloId: number): number {
+    return this.indicesImagenes()[articuloId] ?? 0;
+  }
+
+  protected cambiarImagen(articulo: Articulo, direccion: -1 | 1): void {
+    const cantidadImagenes = articulo.fotografiasUrl.length;
+    if (cantidadImagenes < 2) {
+      return;
+    }
+
+    this.indicesImagenes.update((indices) => {
+      const indiceActual = indices[articulo.id] ?? 0;
+      return {
+        ...indices,
+        [articulo.id]: (indiceActual + direccion + cantidadImagenes) % cantidadImagenes,
+      };
+    });
   }
 
   protected urlFotografia(url: string): string {
@@ -82,7 +143,8 @@ export class App {
     this.cargando.set(true);
     this.error.set(null);
 
-    this.catalogoApi.listar(this.busqueda.value.trim()).subscribe({
+    const filtros: FiltrosCatalogo = this.filtros.getRawValue();
+    this.catalogoApi.listar(filtros).subscribe({
       next: (articulos) => {
         this.articulos.set(articulos);
         this.cargando.set(false);

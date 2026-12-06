@@ -20,7 +20,7 @@ describe('CatalogoApi', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('consulta el catálogo con el filtro de nombre y devuelve los datos', () => {
+  it('envía los filtros del catálogo y devuelve los datos', () => {
     const articulos: Articulo[] = [
       {
         id: 1,
@@ -34,11 +34,21 @@ describe('CatalogoApi', () => {
     ];
     let resultado: Articulo[] | undefined;
 
-    api.listar('Proyector').subscribe((respuesta) => (resultado = respuesta));
+    api
+      .listar({
+        nombre: 'Proyector',
+        categoria: 'Proyectores',
+        precioMinimo: 100,
+        precioMaximo: 800,
+      })
+      .subscribe((respuesta) => (resultado = respuesta));
 
     const request = httpMock.expectOne((req) => req.url === `${API_URL}/inventario/articulos`);
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('nombre')).toBe('Proyector');
+    expect(request.request.params.get('categoria')).toBe('Proyectores');
+    expect(request.request.params.get('precioMinimo')).toBe('100');
+    expect(request.request.params.get('precioMaximo')).toBe('800');
     request.flush({ data: articulos });
 
     expect(resultado).toEqual(articulos);
@@ -47,7 +57,7 @@ describe('CatalogoApi', () => {
   it('consulta todos los artículos cuando no hay filtro', () => {
     let resultado: Articulo[] | undefined;
 
-    api.listar('').subscribe((respuesta) => (resultado = respuesta));
+    api.listar({}).subscribe((respuesta) => (resultado = respuesta));
 
     const request = httpMock.expectOne(`${API_URL}/inventario/articulos`);
     expect(request.request.method).toBe('GET');

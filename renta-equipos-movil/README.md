@@ -50,4 +50,4 @@ npx cap open android
 
 `npx cap add android` se ejecuta una sola vez. Después de cada cambio, usa `npm run build` y `npx cap sync android`; luego vuelve a compilar/ejecutar desde Android Studio. El APK de depuración queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-El catálogo usa `existencias` del inventario y muestra la primera fotografía registrada; no calcula disponibilidad para fechas. La app móvil no requiere cambios en Prisma ni en la base de datos.
+El catálogo permite buscar por nombre, filtrar por categoría y rango de precio, y recorrer las fotografías registradas. Muestra `existencias` del inventario; no calcula disponibilidad para fechas. La app móvil no requiere cambios en Prisma ni en la base de datos.

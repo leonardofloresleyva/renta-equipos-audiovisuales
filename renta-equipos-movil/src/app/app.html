@@ -1,71 +1,207 @@
 <ion-app>
-  <ion-header>
+  <ion-header class="app-header">
     <ion-toolbar>
-      <ion-title>Catálogo de artículos</ion-title>
+      <div class="brand" role="img" aria-label="Renta AV, catálogo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="6" width="13" height="12" rx="2" />
+            <path d="m16 10 5-3v10l-5-3" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Renta <span>AV</span></span>
+          <span class="brand-tagline">EQUIPO PARA TUS EVENTOS</span>
+        </span>
+      </div>
+      <span class="toolbar-section" slot="end">Artículos</span>
     </ion-toolbar>
   </ion-header>
 
-  <ion-content class="ion-padding">
+  <ion-content>
     <div class="catalog-page">
-      <p class="catalog-intro">Consulta el equipo disponible para renta.</p>
+      <section class="page-heading" aria-labelledby="catalog-title">
+        <div>
+          <p class="eyebrow">INVENTARIO</p>
+          <h1 id="catalog-title">Catálogo de artículos</h1>
+          <p class="page-description">Administra el equipo disponible para renta.</p>
+        </div>
+      </section>
 
-      <div class="catalog-search">
-        <ion-searchbar
-          [formControl]="busqueda"
-          aria-label="Buscar artículos"
-          placeholder="Buscar por nombre"
-          show-clear-button="focus"
-        />
-        <div class="catalog-search-actions">
-          <ion-button type="button" (click)="buscar()">Buscar</ion-button>
-          <ion-button type="button" fill="clear" (click)="limpiarBusqueda()">Limpiar</ion-button>
-        </div>
-      </div>
+      <div class="catalog-browser" [formGroup]="filtros">
+        <aside class="panel catalog-filters" aria-label="Filtros de artículos">
+          <ion-accordion-group>
+            <ion-accordion value="filtros">
+              <ion-item slot="header" lines="none" class="filter-heading">
+                <ion-label>Filtros</ion-label>
+              </ion-item>
 
-      @if (cargando()) {
-        <div class="catalog-state" role="status">
-          <ion-spinner name="crescent" />
-          <p>Cargando artículos…</p>
-        </div>
-      } @else if (error(); as mensaje) {
-        <div class="catalog-state" role="alert">
-          <ion-note color="danger">{{ mensaje }}</ion-note>
-          <ion-button type="button" (click)="reintentar()">Reintentar</ion-button>
-        </div>
-      } @else if (articulos().length === 0) {
-        <div class="catalog-state">
-          <p>No se encontraron artículos.</p>
-        </div>
-      } @else {
-        <section class="catalog-grid" aria-label="Artículos">
-          @for (articulo of articulos(); track articulo.id) {
-            <ion-card>
-              @if (articulo.fotografiasUrl.length > 0) {
-                <img
-                  class="catalog-photo"
-                  [src]="urlFotografia(articulo.fotografiasUrl[0])"
-                  [alt]="'Fotografía de ' + articulo.nombre"
-                />
-              } @else {
-                <div class="catalog-photo-placeholder" role="img" aria-label="Sin fotografía">
-                  Sin fotografía
+              <div slot="content" class="filter-content">
+                <fieldset class="catalog-price-filter">
+                  <legend>Precio por día</legend>
+                  <label>
+                    <span>Precio mínimo</span>
+                    <input
+                      type="number"
+                      formControlName="precioMinimo"
+                      min="0"
+                      step="0.01"
+                      placeholder="$ 0"
+                    />
+                  </label>
+                  <label>
+                    <span>Precio máximo</span>
+                    <input
+                      type="number"
+                      formControlName="precioMaximo"
+                      min="0"
+                      step="0.01"
+                      placeholder="$ 5,000"
+                    />
+                  </label>
+                  @if (
+                    filtros.controls.precioMinimo.hasError('min') ||
+                    filtros.controls.precioMaximo.hasError('min')
+                  ) {
+                    <small class="catalog-filter-error" role="alert">
+                      El precio debe ser igual o mayor que cero.
+                    </small>
+                  }
+                  @if (filtros.hasError('rangoPrecioInvalido')) {
+                    <small class="catalog-filter-error" role="alert">
+                      El precio máximo debe ser mayor o igual al mínimo.
+                    </small>
+                  }
+                </fieldset>
+
+                <ion-item lines="none" class="category-filter">
+                  <ion-select
+                    label="Categoría"
+                    label-placement="stacked"
+                    formControlName="categoria"
+                    interface="popover"
+                  >
+                    <ion-select-option value="">Todas</ion-select-option>
+                    @for (categoria of categorias; track categoria) {
+                      <ion-select-option [value]="categoria">{{ categoria }}</ion-select-option>
+                    }
+                  </ion-select>
+                </ion-item>
+
+                <div class="filter-actions">
+                  <ion-button type="button" fill="clear" (click)="limpiarFiltros()">
+                    Limpiar
+                  </ion-button>
+                  <ion-button type="button" (click)="buscar()">Aplicar filtros</ion-button>
                 </div>
-              }
+              </div>
+            </ion-accordion>
+          </ion-accordion-group>
+          <div class="catalog-stock-note">
+            <span class="stock-note-dot" aria-hidden="true"></span>
+            Existencias del inventario
+          </div>
+        </aside>
 
-              <ion-card-header>
-                <p class="catalog-category">{{ articulo.categoria }}</p>
-                <ion-card-title>{{ articulo.nombre }}</ion-card-title>
-              </ion-card-header>
+        <section class="panel catalog-results" aria-label="Artículos del catálogo">
+          <div class="catalog-toolbar">
+            <ion-searchbar
+              class="catalog-search"
+              [formControl]="filtros.controls.nombre"
+              aria-label="Buscar por nombre"
+              placeholder="Buscar por nombre"
+              show-clear-button="focus"
+            />
+            <ion-button class="search-button" type="button" (click)="buscar()">Buscar</ion-button>
+          </div>
 
-              <ion-card-content>
-                <p class="catalog-description">{{ articulo.descripcion }}</p>
-                <p class="catalog-price">{{ precioFormateado(articulo.precioPorDia) }} / día</p>
-                <p class="catalog-stock">Existencias: {{ articulo.existencias }}</p>
-              </ion-card-content>
-            </ion-card>
-          }
+          <div class="catalog-cards-scroll" aria-live="polite">
+            @if (cargando()) {
+              <div class="catalog-empty-state" role="status">
+                <ion-spinner name="crescent" />
+                <span>Cargando artículos…</span>
+              </div>
+            } @else if (error(); as mensaje) {
+              <div class="catalog-empty-state" role="alert">
+                <ion-note color="danger">{{ mensaje }}</ion-note>
+                <ion-button type="button" (click)="reintentar()">Reintentar</ion-button>
+              </div>
+            } @else if (articulos().length === 0) {
+              <p class="catalog-empty-state">No se encontraron artículos con esos filtros.</p>
+            } @else {
+              <div class="catalog-card-grid">
+                @for (articulo of articulos(); track articulo.id) {
+                  <ion-card class="catalog-card">
+                    <div
+                      class="catalog-product-visual"
+                      [attr.data-image-index]="indiceImagen(articulo.id)"
+                    >
+                      <span class="catalog-category-tag">{{ articulo.categoria }}</span>
+                      @if (articulo.fotografiasUrl.length > 0) {
+                        <img
+                          class="catalog-product-image"
+                          [src]="urlFotografia(articulo.fotografiasUrl[indiceImagen(articulo.id)])"
+                          [alt]="'Fotografía de ' + articulo.nombre"
+                        />
+                        @if (articulo.fotografiasUrl.length > 1) {
+                          <div class="catalog-image-controls">
+                            <button
+                              type="button"
+                              [attr.aria-label]="'Imagen anterior de ' + articulo.nombre"
+                              (click)="cambiarImagen(articulo, -1)"
+                            >
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="m10 3-5 5 5 5" />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              [attr.aria-label]="'Imagen siguiente de ' + articulo.nombre"
+                              (click)="cambiarImagen(articulo, 1)"
+                            >
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="m6 3 5 5-5 5" />
+                              </svg>
+                            </button>
+                            <span>
+                              {{ indiceImagen(articulo.id) + 1 }} /
+                              {{ articulo.fotografiasUrl.length }}
+                            </span>
+                          </div>
+                        }
+                      } @else {
+                        <div class="catalog-product-art" aria-hidden="true">
+                          <svg viewBox="0 0 160 110">
+                            <path
+                              d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z"
+                            />
+                            <circle cx="80" cy="68" r="20" />
+                            <circle cx="80" cy="68" r="11" />
+                            <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+                          </svg>
+                        </div>
+                      }
+                    </div>
+
+                    <div class="catalog-card-body">
+                      <h2>{{ articulo.nombre }}</h2>
+                      <p>{{ articulo.descripcion }}</p>
+                      <div class="catalog-card-footer">
+                        <strong
+                          >{{ precioFormateado(articulo.precioPorDia) }}
+                          <small>/ día</small></strong
+                        >
+                        <span class="catalog-stock">
+                          Existencias: <b>{{ articulo.existencias }}</b>
+                        </span>
+                      </div>
+                    </div>
+                  </ion-card>
+                }
+              </div>
+            }
+          </div>
         </section>
-      }
+      </div>
     </div>
   </ion-content>
 </ion-app>
