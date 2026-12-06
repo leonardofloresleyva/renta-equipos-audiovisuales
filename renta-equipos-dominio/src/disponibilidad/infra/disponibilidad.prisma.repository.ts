@@ -46,7 +46,7 @@ export class DisponibilidadPrismaRepository
       }, where: {
         articuloId: articuloId,
         reserva: {
-          estado: "apartada"
+        estado: { in: ["apartada", "entregada"] }
         }
       }
     });
@@ -65,7 +65,7 @@ export class DisponibilidadPrismaRepository
       where: {
         articuloId: articuloId,
         reserva: {
-          estado: "apartada",
+        estado: { in: ["apartada", "entregada"] },
           fechaEntrega: {
             lte: fechaFin
           },

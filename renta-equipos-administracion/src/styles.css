@@ -2216,6 +2216,10 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   color: #263248;
 }
 
+main.page-content.operations-screen {
+  overflow-y: auto;
+}
+
 .occupation-day-panel {
   flex: 0 0 auto;
   min-height: 60px;
@@ -2271,9 +2275,224 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   -webkit-text-fill-color: #536073;
 }
 
+.operations-overview {
+  flex: 0 0 auto;
+  margin-bottom: 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  gap: 15px;
+}
+
+.operations-calendar-panel,
+.operation-availability-panel {
+  min-width: 0;
+  padding: 14px;
+}
+
+.operations-calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.operations-calendar-heading .eyebrow {
+  margin-bottom: 4px;
+  color: #8190a3;
+  font-size: 9px;
+}
+
+.operations-calendar-heading h2 {
+  margin: 0;
+  color: #263248;
+  font-size: 16px;
+}
+
+.operations-calendar-heading > span {
+  color: #65748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.operations-calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #354156;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.operations-calendar-controls button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dfe5ee;
+  border-radius: 6px;
+  color: #315f9d;
+  background: #f7f9fc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.operations-calendar-hint {
+  margin: 5px 0 10px;
+  color: #788397;
+  font-size: 12px;
+}
+
+.operations-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.operations-calendar-weekday {
+  padding: 4px 0;
+  color: #8992a2;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.operations-calendar-day {
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid #edf0f4;
+  border-radius: 6px;
+  color: #46546a;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.operations-calendar-day:hover,
+.operations-calendar-day.is-selected {
+  border-color: #6b91c5;
+  background: #f0f5fc;
+}
+
+.operations-calendar-day.is-today .operations-calendar-day-number {
+  color: #2457a5;
+  font-weight: 800;
+}
+
+.operations-calendar-day.is-outside-month {
+  color: #aab2bf;
+  background: #fafbfd;
+}
+
+.operations-calendar-day-number {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.operations-calendar-events {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.calendar-delivery-count,
+.calendar-collection-count {
+  padding: 2px 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-delivery-count {
+  color: #315f9d;
+  background: #e8f0fc;
+}
+
+.calendar-collection-count {
+  color: #287252;
+  background: #e8f5ed;
+}
+
+.operations-calendar-legend {
+  margin-top: 9px;
+  display: flex;
+  gap: 15px;
+  color: #788397;
+  font-size: 11px;
+}
+
+.operations-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.operations-calendar-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.calendar-delivery-dot {
+  background: #4b79b7;
+}
+
+.calendar-collection-dot {
+  background: #3b9567;
+}
+
+.operation-availability-list {
+  max-height: 344px;
+  overflow-y: auto;
+}
+
+.operation-availability-list > p {
+  color: #788397;
+  font-size: 12px;
+}
+
+.operation-availability-row {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #edf0f4;
+  color: #536073;
+  font-size: 12px;
+}
+
+.operation-availability-row:last-child {
+  border-bottom: 0;
+}
+
+.operation-availability-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operation-availability-row strong {
+  color: #263248;
+  white-space: nowrap;
+}
+
+.operation-availability-row small {
+  color: #788397;
+  font-size: 10px;
+  font-weight: 500;
+}
+
 .operations-board {
   min-height: 0;
-  flex: 1;
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -2281,6 +2500,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .operations-table-panel {
   min-width: 0;
+  height: 390px;
   min-height: 0;
   padding: 14px;
   display: flex;
@@ -2801,6 +3021,63 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-size: 13px;
 }
 
+.collection-item-unit-price {
+  margin: 4px 0 0 46px;
+  color: #788397;
+  font-size: 11px;
+}
+
+.collection-item-deduction {
+  margin: 7px 0 0 46px;
+  color: #536073;
+  font-size: 11px;
+}
+
+.collection-item-deduction strong {
+  color: #9a5d19;
+}
+
+.collection-item-deduction span {
+  color: #8992a2;
+}
+
+.collection-deposit-calculation {
+  margin-top: 10px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  border: 1px solid #e3e8ef;
+  border-radius: 7px;
+  background: #f7f9fc;
+}
+
+.collection-deposit-calculation > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.collection-deposit-calculation span {
+  color: #788397;
+  font-size: 11px;
+}
+
+.collection-deposit-calculation strong {
+  color: #354156;
+  font-size: 13px;
+}
+
+.collection-deposit-calculation .collection-deposit-refund {
+  grid-column: 1 / -1;
+  padding-top: 7px;
+  border-top: 1px solid #e3e8ef;
+}
+
+.collection-deposit-refund strong {
+  color: #287252;
+}
+
 @media (max-height: 820px) and (min-width: 681px) {
   main.page-content.reservations-screen {
     height: calc(100dvh - 58px);
@@ -2912,6 +3189,10 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   main.page-content.operations-screen {
     height: auto;
     min-height: calc(100dvh - 68px);
+  }
+
+  .operations-overview {
+    grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
   }
 
   .operations-board {
@@ -3033,6 +3314,30 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
   .operation-date-field input {
     width: 135px;
+  }
+
+  .operations-overview {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .operations-calendar-panel,
+  .operation-availability-panel {
+    padding: 11px;
+  }
+
+  .operations-calendar-day {
+    min-height: 48px;
+    padding: 4px 3px;
+  }
+
+  .operations-calendar-controls {
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .operation-availability-list {
+    max-height: 300px;
   }
 
   .operations-board {

@@ -61,6 +61,13 @@ export class BitacoraReservaMemoriaRepository implements BitacoraReservaReposito
         reserva.estado = 'devuelta';
         RESERVAS.set(reserva.id, reserva);
         bitacora.fechaHoraRecolectada = new Date();
+        bitacora.montoDescontadoGarantia = Math.round(
+            nuevasInspecciones.reduce((total, inspeccion) => total + (inspeccion.montoGarantia ?? 0), 0) * 100,
+        ) / 100;
+        bitacora.montoDevueltoGarantia = Math.max(
+            0,
+            Math.round((bitacora.montoTotalGarantia - bitacora.montoDescontadoGarantia) * 100) / 100,
+        );
         BITACORAS.set(id, bitacora);
         return bitacora;
     }

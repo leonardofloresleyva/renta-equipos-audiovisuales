@@ -9,17 +9,30 @@ import { BitacoraReservaRepository } from '../repositorios/bitacora.reserva.repo
 import { Prisma } from 'src/generado/prisma/client';
 
 type BitacoraPrisma = Omit<
-  Prisma.BitacoraReservaGetPayload<object>,
+  Prisma.BitacoraReservaGetPayload<{ include: { inspeccionesPieza: true } }>,
   'montoTotalGarantia'
 > & { montoTotalGarantia: number };
 
 function aDominio(bitacora: BitacoraPrisma): BitacoraReserva {
+  const montoDescontadoGarantia = Math.round(
+    bitacora.inspeccionesPieza.reduce(
+      (total, inspeccion) => total + Number(inspeccion.montoGarantia ?? 0),
+      0,
+    ) * 100,
+  ) / 100;
   return {
     id: bitacora.id,
     reservaId: bitacora.reservaId,
     fechaHoraEntregada: bitacora.fechaHoraEntregada,
     fechaHoraRecolectada: bitacora.fechaHoraRecolectada ?? undefined,
     montoTotalGarantia: Number(bitacora.montoTotalGarantia),
+    ...(bitacora.fechaHoraRecolectada && {
+      montoDescontadoGarantia,
+      montoDevueltoGarantia: Math.max(
+        0,
+        Math.round((Number(bitacora.montoTotalGarantia) - montoDescontadoGarantia) * 100) / 100,
+      ),
+    }),
   };
 }
 
@@ -29,6 +42,7 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
 
   async listar(): Promise<BitacoraReserva[]> {
     const bitacoras = await this.prisma.bitacoraReserva.findMany({
+      include: { inspeccionesPieza: true },
       orderBy: { id: 'asc' },
     });
     return bitacoras.map(aDominio);
@@ -37,6 +51,7 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
   async buscarPorId(id: number): Promise<BitacoraReserva | null> {
     const bitacora = await this.prisma.bitacoraReserva.findUnique({
       where: { id },
+      include: { inspeccionesPieza: true },
     });
     return bitacora ? aDominio(bitacora) : null;
   }
@@ -44,6 +59,7 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
   async buscarPorReserva(idReserva: number): Promise<BitacoraReserva | null> {
     const bitacora = await this.prisma.bitacoraReserva.findUnique({
       where: { reservaId: idReserva },
+      include: { inspeccionesPieza: true },
     });
     return bitacora ? aDominio(bitacora) : null;
   }
@@ -63,6 +79,7 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
           fechaHoraEntregada: new Date(),
           montoTotalGarantia: datos.montoTotalGarantia,
         },
+        include: { inspeccionesPieza: true },
       });
       return aDominio(bitacora);
     });
@@ -101,6 +118,7 @@ export class BitacoraReservaPrismaRepository implements BitacoraReservaRepositor
 
       const bitacoraActualizada = await transaction.bitacoraReserva.findUniqueOrThrow({
         where: { id },
+        include: { inspeccionesPieza: true },
       });
       return aDominio(bitacoraActualizada);
     });

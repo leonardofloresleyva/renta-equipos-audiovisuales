@@ -82,6 +82,7 @@ export class OperacionesService {
         const articulosReservados = await this.reservasService.buscarArticulosPorReserva(
             bitacora.reservaId
         );
+        let garantiaDisponible = bitacora.montoTotalGarantia;
         const articulosInspeccionados = new Set<number>();
         for (const inspeccion of inspeccionesPiezas) {
             if (articulosInspeccionados.has(inspeccion.articuloReservadoId)) {
@@ -116,6 +117,14 @@ export class OperacionesService {
                     `La cantidad inspeccionada del artículo reservado ${articuloReservado.id} debe coincidir con la cantidad de la reserva.`
                 );
             }
+            const piezasConDeduccion =
+                (inspeccion.piezasDaniadas ?? 0) + (inspeccion.piezasFaltantes ?? 0);
+            const deduccionSolicitada = Math.round(
+                articuloReservado.precioUnitario * piezasConDeduccion * 100,
+            ) / 100;
+            const montoGarantia = Math.min(deduccionSolicitada, garantiaDisponible);
+            inspeccion.montoGarantia = montoGarantia;
+            garantiaDisponible = Math.round((garantiaDisponible - montoGarantia) * 100) / 100;
         }
 
         if (articulosInspeccionados.size !== articulosReservados.length) {
@@ -129,7 +138,13 @@ export class OperacionesService {
             inspeccionesPiezas,
         );
         if (!recolectada) throw new EstadoReservaInvalidoError();
-        return recolectada;
+        const montoDescontadoGarantia =
+            Math.round((bitacora.montoTotalGarantia - garantiaDisponible) * 100) / 100;
+        return {
+            ...recolectada,
+            montoDescontadoGarantia,
+            montoDevueltoGarantia: garantiaDisponible,
+        };
     }
 
 }
