@@ -1,59 +1,89 @@
-# RentaEquiposAdministracion
+# Panel de administración — Renta de Equipos Audiovisuales
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+Aplicación web para que el personal administrativo gestione la operación de renta de equipo audiovisual para eventos. El panel permite consultar un resumen del negocio, administrar el catálogo y el inventario, revisar y cancelar reservas y registrar las operaciones de entrega y recolección. El acceso a las secciones administrativas requiere iniciar sesión con una cuenta de administrador.
 
-## Development server
+El frontend está desarrollado con Angular y se comunica con la API de dominio (NestJS) y su base de datos MySQL. La API debe estar funcionando antes de iniciar este panel.
 
-To start a local development server, run:
+## Requisitos
 
-```bash
+- Node.js y npm instalados.
+- MySQL instalado o accesible desde el equipo.
+- Acceso a los directorios `renta-equipos-dominio` (API) y `renta-equipos-administracion` (este frontend).
+
+Los directorios `node_modules` no se incluyen en el repositorio. Debes instalar las dependencias por separado en la API y en este frontend.
+
+## Preparación y arranque local
+
+Ejecuta los pasos en orden. Los comandos de ejemplo son para PowerShell desde la carpeta raíz del repositorio.
+
+### 1. Configurar y levantar primero la API
+
+1. Crea una base de datos MySQL llamada `renta-equipos` (o utiliza otro nombre y actualiza la URL en el siguiente paso).
+2. Entra al directorio de la API, crea su archivo local de entorno e instala sus dependencias:
+
+   ```powershell
+   cd ./renta-equipos-dominio
+   cp .env.ejemplo .env
+   npm install
+   ```
+
+   `npm install` también genera el cliente de Prisma mediante el script `postinstall`.
+
+3. Edita `renta-equipos-dominio\.env` con las credenciales de tu base de datos y una clave secreta para JWT. Por ejemplo:
+
+   ```dotenv
+   DATABASE_URL="mysql://root:TU_PASSWORD@localhost:3306/renta-equipos"
+   JWT_SECRET="reemplaza-por-una-clave-larga-y-aleatoria"
+   ```
+
+   No compartas ni subas este archivo al repositorio.
+
+4. Aplica las migraciones para crear/actualizar las tablas:
+
+   ```powershell
+  npx prisma migrate dev
+   ```
+
+5. Opcionalmente, carga datos de demostración para poder iniciar sesión y probar el panel:
+
+   ```powershell
+   npx prisma db seed
+   ```
+
+   El seed borra y vuelve a crear los datos de negocio de la base configurada. Úsalo solo en una base local de pruebas. Incluye la cuenta de administrador `admin.general@audiorent.mx` con contraseña `rentas2026`.
+
+6. Inicia la API y déjala ejecutándose en esta terminal:
+
+   ```powershell
+   npm run start:dev
+   ```
+
+   La API queda disponible en `http://localhost:3000` y la documentación de endpoints en `http://localhost:3000/docs`.
+
+### 2. Instalar dependencias e iniciar el panel
+
+Abre una segunda terminal en la raíz del repositorio y ejecuta:
+
+```powershell
+cd ./renta-equipos-administracion
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abre `http://localhost:4200`. El panel se conecta a la API en `http://localhost:3000`; la API permite solicitudes desde ese origen. Mantén ambas terminales (API y frontend) abiertas mientras trabajas.
 
-## Code scaffolding
+Si cargaste los datos de demostración, inicia sesión con la cuenta de administrador indicada arriba. Sin seed, la base debe tener una cuenta de administrador válida creada por otro medio.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Comandos del frontend
 
-```bash
-ng generate component component-name
-```
+| Comando | Descripción |
+| --- | --- |
+| `ng serve` | Inicia el servidor Angular de desarrollo |
+| `ng build` | Compila la aplicación para producción en `dist/` |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tecnologías
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Angular y TypeScript
+- API REST con NestJS
+- Prisma y MySQL
+- Autenticación de administradores mediante JWT
