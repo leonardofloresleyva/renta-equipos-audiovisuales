@@ -6,8 +6,10 @@ El frontend está desarrollado con Angular y se comunica con la API de dominio (
 
 ## Requisitos
 
-- Node.js y npm instalados.
-- MySQL instalado o accesible desde el equipo.
+- Node.js 22.8 o superior y npm instalados.
+- MySQL 8.0 o superior instalado o accesible desde el equipo.
+- Angular CLI 22 o superior instalado.
+- Nest CLI 11 o superior instalado.
 - Acceso a los directorios `renta-equipos-dominio` (API) y `renta-equipos-administracion` (este frontend).
 
 Los directorios `node_modules` no se incluyen en el repositorio. Debes instalar las dependencias por separado en la API y en este frontend.
