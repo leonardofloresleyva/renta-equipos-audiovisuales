@@ -39,6 +39,7 @@ import { aArticuloDto } from './dto/articulo.respuesta.dto';
 import { CrearArticuloDto } from './dto/crear.articulo.dto';
 import { CrearPiezaMantenimientoDto } from './dto/crear.pieza.mantenimiento.dto';
 import { FiltrosAjusteExistenciaDto } from './dto/filtros.ajuste.existencia.dto';
+import { FiltrosArticuloAdminDto } from './dto/filtros.articulo.admin.dto';
 import { FiltrosArticuloDto } from './dto/filtros.articulo.dto';
 import { FiltrosMantenimientoDto } from './dto/filtros.mantenimiento.dto';
 import { InventarioService } from './inventario.service';
@@ -66,7 +67,7 @@ export class InventarioController {
   @Get('articulos/admin')
   @ApiBearerAuth()
   @Roles(Rol.administrador)
-  async listarArticulosAdmin(@Query() filtros: FiltrosArticuloDto) {
+  async listarArticulosAdmin(@Query() filtros: FiltrosArticuloAdminDto) {
     const articulos =
       await this.inventarioService.busquedaArticulosFiltradaAdmin(filtros);
     return articulos.map(aArticuloDto);

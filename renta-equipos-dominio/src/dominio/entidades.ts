@@ -49,6 +49,8 @@ export interface FiltrosArticulo {
   categoria?: string;
 }
 
+export type FiltroEstadoArticulo = 'todos' | 'activos' | 'inactivos';
+
 export interface FiltrosReserva {
   nombreCliente?: string;
   fechaEntrega?: Date;

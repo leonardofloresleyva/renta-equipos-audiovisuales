@@ -3,7 +3,7 @@ import { ReactiveFormsModule, FormControl, FormGroup, Validators, type Validator
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
-import type { FiltrosCatalogo } from '../../model/filtro-catalogo';
+import type { EstadoArticuloFiltro, FiltrosCatalogo } from '../../model/filtro-catalogo';
 import { Catalogo } from '../../services/catalogo';
 import { TarjetaArticulo } from '../componentes/tarjeta-articulo';
 import { CATEGORIAS } from '../../utils/categorias';
@@ -22,6 +22,7 @@ const validarRangoPrecio: ValidatorFn = (grupo) => {
 function mismosFiltros(a: FiltrosCatalogo, b: FiltrosCatalogo): boolean {
   return a.nombre === b.nombre
     && a.categoria === b.categoria
+    && a.estado === b.estado
     && a.precioMinimo === b.precioMinimo
     && a.precioMaximo === b.precioMaximo;
 }
@@ -44,6 +45,10 @@ export class Articulos {
     {
       nombre: new FormControl(this.filtrosGuardados.nombre ?? '', { nonNullable: true }),
       categoria: new FormControl(this.filtrosGuardados.categoria ?? '', { nonNullable: true }),
+      estado: new FormControl<EstadoArticuloFiltro>(
+        this.filtrosGuardados.estado ?? 'todos',
+        { nonNullable: true },
+      ),
       precioMinimo: new FormControl<number | null>(
         this.filtrosGuardados.precioMinimo ?? null,
         Validators.min(0),
@@ -64,6 +69,7 @@ export class Articulos {
         map((valores): FiltrosCatalogo => ({
           nombre: valores.nombre?.trim() ?? '',
           categoria: valores.categoria ?? '',
+          estado: valores.estado,
           precioMinimo: valores.precioMinimo,
           precioMaximo: valores.precioMaximo,
         })),
@@ -77,6 +83,7 @@ export class Articulos {
     this.filtros.reset({
       nombre: '',
       categoria: '',
+      estado: 'todos',
       precioMinimo: null,
       precioMaximo: null,
     });

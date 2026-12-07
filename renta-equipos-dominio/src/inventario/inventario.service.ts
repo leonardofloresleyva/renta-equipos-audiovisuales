@@ -15,6 +15,7 @@ import {
 } from 'src/dominio/entidades';
 import { CrearArticuloDto } from './dto/crear.articulo.dto';
 import { ActualizarArticuloDto } from './dto/actualizar.articulo.dto';
+import { FiltrosArticuloAdminDto } from './dto/filtros.articulo.admin.dto';
 import { AjustarExistenciaDto } from './dto/ajustar.existencia.dto';
 import { AdminNoEncontradoError, ArticuloNoEncontradoError, DisponibilidadInsuficienteError, EstadoAjusteNoValido, FechasInvalidasError, ReduccionStockInvalidaError } from 'src/dominio/errores';
 import { CrearPiezaMantenimientoDto } from './dto/crear.pieza.mantenimiento.dto';
@@ -54,11 +55,11 @@ export class InventarioService {
     }
 
     busquedaArticulosFiltrada(filtros: FiltrosArticulo): Promise<Articulo[]> {
-        return this.articuloRepo.busquedaFiltrada(filtros);
+        return this.articuloRepo.busquedaFiltrada(filtros, 'activos');
     }
 
-    busquedaArticulosFiltradaAdmin(filtros: FiltrosArticulo): Promise<Articulo[]> {
-        return this.articuloRepo.busquedaFiltrada(filtros, true);
+    busquedaArticulosFiltradaAdmin(filtros: FiltrosArticuloAdminDto): Promise<Articulo[]> {
+        return this.articuloRepo.busquedaFiltrada(filtros, filtros.estado ?? 'todos');
     }
 
     async cambiarEstado(id: number, activo: boolean): Promise<Articulo> {

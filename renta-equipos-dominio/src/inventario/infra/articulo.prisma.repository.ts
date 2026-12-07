@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generado/prisma/client';
-import type { Articulo, FiltrosArticulo } from 'src/dominio/entidades';
+import type { Articulo, FiltroEstadoArticulo, FiltrosArticulo } from 'src/dominio/entidades';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { ArticuloRepository } from '../repositorios/articulo.repository';
 
@@ -48,11 +48,12 @@ export class ArticuloPrismaRepository implements ArticuloRepository {
 
   async busquedaFiltrada(
     filtros: FiltrosArticulo,
-    incluirInactivos = false,
+    estado: FiltroEstadoArticulo = 'activos',
   ): Promise<Articulo[]> {
     const where: Prisma.ArticuloWhereInput = {};
 
-    if (!incluirInactivos) where.activo = true;
+    if (estado === 'activos') where.activo = true;
+    else if (estado === 'inactivos') where.activo = false;
     if (filtros.nombre) where.nombre = { contains: filtros.nombre };
     if (filtros.descripcion) {
       where.descripcion = { contains: filtros.descripcion };
