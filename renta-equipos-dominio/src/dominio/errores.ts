@@ -177,6 +177,20 @@ export class ArticuloEnMantenimientoError extends ErrorDeDominio {
 }
 
 /**
+ * Un artículo inactivo no puede agregarse a nuevas reservas, pero conserva las existentes.
+ */
+export class ArticuloInactivoError extends ErrorDeDominio {
+  constructor(articuloNombre?: string) {
+    super(
+      articuloNombre
+        ? `El artículo '${articuloNombre}' ya no está disponible para nuevas rentas.`
+        : 'El artículo ya no está disponible para nuevas rentas.',
+    );
+    this.name = 'ArticuloInactivoError';
+  }
+}
+
+/**
  * Regla de negocio 05: Prohibición de decremento de existencias por debajo de lo ya reservado.
  */
 export class ReduccionStockInvalidaError extends ErrorDeDominio {

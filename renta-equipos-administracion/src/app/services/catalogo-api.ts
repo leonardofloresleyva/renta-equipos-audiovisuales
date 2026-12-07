@@ -18,7 +18,7 @@ export class CatalogoApi {
     listar(filtros: FiltrosCatalogo) {
         const params = crearParams(filtros);
         return this.http
-            .get<Sobre<Articulo[]>>(`${API_URL}/inventario/articulos`, { params })
+            .get<Sobre<Articulo[]>>(`${API_URL}/inventario/articulos/admin`, { params })
             .pipe(map((r) => r.data));
     }
 
@@ -57,6 +57,12 @@ export class CatalogoApi {
 
     obtener(id: number) {
         return this.http.get<Sobre<Articulo>>(`${API_URL}/inventario/articulos/${id}`).pipe(map((r) => r.data));
+    }
+
+    cambiarEstado(id: number, activo: boolean) {
+        return this.http
+            .patch<Sobre<Articulo>>(`${API_URL}/inventario/articulos/${id}/estado`, { activo })
+            .pipe(map((r) => r.data));
     }
 
     ajustarExistencia(datos: NuevoAjusteExistencia) {

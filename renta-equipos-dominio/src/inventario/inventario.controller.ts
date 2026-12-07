@@ -32,6 +32,7 @@ import {
   type ArchivoFotografiaArticulo,
 } from './almacenamiento-fotografias';
 import { ActualizarArticuloDto } from './dto/actualizar.articulo.dto';
+import { ActualizarEstadoArticuloDto } from './dto/actualizar.estado.articulo.dto';
 import { AjustarExistenciaDto } from './dto/ajustar.existencia.dto';
 import { aAjusteExistenciaDto } from './dto/ajuste.existencia.respuesta.dto';
 import { aArticuloDto } from './dto/articulo.respuesta.dto';
@@ -60,6 +61,15 @@ export class InventarioController {
   @Roles(Rol.administrador)
   async listarArticulosMantenimiento() {
     return this.inventarioService.listarArticulosMantenimiento();
+  }
+
+  @Get('articulos/admin')
+  @ApiBearerAuth()
+  @Roles(Rol.administrador)
+  async listarArticulosAdmin(@Query() filtros: FiltrosArticuloDto) {
+    const articulos =
+      await this.inventarioService.busquedaArticulosFiltradaAdmin(filtros);
+    return articulos.map(aArticuloDto);
   }
 
   @Get('articulos/:id')
@@ -164,6 +174,20 @@ export class InventarioController {
       id,
       dto,
       fotografias,
+    );
+    return aArticuloDto(articulo);
+  }
+
+  @Patch('articulos/:id/estado')
+  @ApiBearerAuth()
+  @Roles(Rol.administrador)
+  async actualizarEstadoArticulo(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ActualizarEstadoArticuloDto,
+  ) {
+    const articulo = await this.inventarioService.cambiarEstado(
+      id,
+      dto.activo,
     );
     return aArticuloDto(articulo);
   }

@@ -175,6 +175,8 @@ export class DetalleArticulo {
   protected readonly errorAjuste = signal<string | null>(null);
   protected readonly errorMantenimiento = signal<string | null>(null);
   protected readonly mensajeAccion = signal<string | null>(null);
+  protected readonly cambiandoEstado = signal(false);
+  protected readonly errorEstado = signal<string | null>(null);
   protected readonly fechaMinimaMantenimiento = obtenerFechaMinimaMantenimiento();
 
   protected readonly formularioAjuste = this.formBuilder.nonNullable.group({
@@ -215,6 +217,36 @@ export class DetalleArticulo {
 
   protected reintentar(): void {
     this.reintentos.next(this.reintentos.value + 1);
+  }
+
+  protected cambiarEstado(articulo: Articulo): void {
+    const activando = !articulo.activo;
+    const confirmacion = activando
+      ? `¿Confirmas reactivar ${articulo.nombre}? Volverá a aparecer en el catálogo del cliente.`
+      : `¿Confirmas desactivar ${articulo.nombre}? Dejará de aparecer en el catálogo del cliente y no podrá agregarse a nuevas reservas. Sus reservas actuales se conservan.`;
+
+    if (!confirm(confirmacion)) return;
+
+    this.cambiandoEstado.set(true);
+    this.errorEstado.set(null);
+    this.mensajeAccion.set(null);
+
+    this.catalogoApi.cambiarEstado(articulo.id, activando).subscribe({
+      next: () => {
+        this.cambiandoEstado.set(false);
+        this.mensajeAccion.set(
+          activando
+            ? 'El artículo se reactivó correctamente.'
+            : 'El artículo se desactivó correctamente.',
+        );
+        this.catalogo.recargar();
+        this.reintentar();
+      },
+      error: (error: unknown) => {
+        this.errorEstado.set(mensajeDeApi(error));
+        this.cambiandoEstado.set(false);
+      },
+    });
   }
 
   protected recargarMantenimientos(): void {

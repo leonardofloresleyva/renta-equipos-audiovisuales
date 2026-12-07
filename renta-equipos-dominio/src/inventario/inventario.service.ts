@@ -57,6 +57,19 @@ export class InventarioService {
         return this.articuloRepo.busquedaFiltrada(filtros);
     }
 
+    busquedaArticulosFiltradaAdmin(filtros: FiltrosArticulo): Promise<Articulo[]> {
+        return this.articuloRepo.busquedaFiltrada(filtros, true);
+    }
+
+    async cambiarEstado(id: number, activo: boolean): Promise<Articulo> {
+        const articulo = await this.articuloRepo.buscarPorId(id);
+        if (!articulo) throw new ArticuloNoEncontradoError(id);
+
+        const actualizado = await this.articuloRepo.actualizar(id, { activo });
+        if (!actualizado) throw new ArticuloNoEncontradoError(id);
+        return actualizado;
+    }
+
     listarAjustesExistencia(filtros: FiltrosAjusteExistencia = {}): Promise<AjusteExistencia[]> {
         return this.ajusteRepo.busquedaFiltrada(filtros);
     }
@@ -77,7 +90,8 @@ export class InventarioService {
                 precioPorDia: dto.precioPorDia,
                 existencias: dto.existencias,
                 categoria: dto.categoria,
-                fotografiasUrl
+                fotografiasUrl,
+                activo: true
             });
         } catch (error) {
             try {

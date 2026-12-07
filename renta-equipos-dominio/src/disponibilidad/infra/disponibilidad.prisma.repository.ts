@@ -7,12 +7,14 @@ export class DisponibilidadPrismaRepository
   implements DisponibilidadRepository {
   constructor(private readonly prisma: PrismaService) { }
 
-  async obtenerExistenciasArticulo(id: number): Promise<number | null> {
+  async obtenerExistenciasArticulo(
+    id: number,
+  ): Promise<{ existencias: number; activo: boolean } | null> {
     const articulo = await this.prisma.articulo.findUnique({
       where: { id },
-      select: { existencias: true },
+      select: { existencias: true, activo: true },
     });
-    return articulo?.existencias ?? null;
+    return articulo ?? null;
   }
 
   async obtenerPiezasMantenimiento(articuloId: number): Promise<number> {

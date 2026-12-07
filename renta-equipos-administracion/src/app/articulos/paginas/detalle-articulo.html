@@ -10,16 +10,35 @@
     <header class="page-heading article-page-heading">
       <div>
         <p class="eyebrow">DETALLE DEL ARTÍCULO</p>
-        <h1>{{ articuloActual.nombre }}</h1>
+        <div class="article-title-row">
+          <h1>{{ articuloActual.nombre }}</h1>
+          <span class="catalog-status-badge" [class.is-inactive]="!articuloActual.activo">
+            {{ articuloActual.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
         <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
       </div>
-      <a class="article-primary-button" [routerLink]="['/articulos', articuloActual.id, 'editar']">
-        Editar artículo
-      </a>
+      <div class="article-heading-actions">
+        <a class="article-primary-button" [routerLink]="['/articulos', articuloActual.id, 'editar']">
+          Editar artículo
+        </a>
+        <button
+          class="article-secondary-button"
+          type="button"
+          (click)="cambiarEstado(articuloActual)"
+          [disabled]="cambiandoEstado()"
+        >
+          {{ cambiandoEstado() ? 'Guardando…' : (articuloActual.activo ? 'Desactivar artículo' : 'Activar artículo') }}
+        </button>
+      </div>
     </header>
 
     @if (mensajeAccion()) {
       <p class="article-action-success" role="status">{{ mensajeAccion() }}</p>
+    }
+
+    @if (errorEstado()) {
+      <p class="catalog-filter-error" role="alert">{{ errorEstado() }}</p>
     }
 
     <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">

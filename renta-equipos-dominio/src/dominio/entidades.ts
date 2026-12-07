@@ -131,6 +131,7 @@ export interface Articulo {
   existencias: number;
   categoria: string;
   fotografiasUrl: string[];
+  activo: boolean;
 }
 
 export type MotivoAjuste = 'perdida' | 'adquisicion' | 'deterioro';

@@ -1,6 +1,11 @@
 <article class="catalog-card">
   <div class="catalog-product-visual" [attr.data-image-index]="indiceImagen()">
-    <span class="catalog-category-tag">{{ articulo().categoria }}</span>
+    <div class="catalog-card-badges">
+      <span class="catalog-category-tag">{{ articulo().categoria }}</span>
+      <span class="catalog-status-badge" [class.is-inactive]="!articulo().activo">
+        {{ articulo().activo ? 'Activo' : 'Inactivo' }}
+      </span>
+    </div>
     @if (articulo().fotografiasUrl.length > 0) {
       <img
         class="catalog-product-image"

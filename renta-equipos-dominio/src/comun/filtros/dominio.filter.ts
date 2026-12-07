@@ -9,6 +9,7 @@ import {
   AdministradorConRegistrosError,
   AdminNoEncontradoError,
   ArticuloEnMantenimientoError,
+  ArticuloInactivoError,
   ArticuloNoEncontradoError,
   CancelacionReservaInvalidaError,
   CantidadExcesivaError,
@@ -51,6 +52,7 @@ export class DominioExceptionFilter implements ExceptionFilter {
       error instanceof FechasInvalidasError ||
       error instanceof DepositoGarantiaRequeridoError ||
       error instanceof ArticuloEnMantenimientoError ||
+      error instanceof ArticuloInactivoError ||
       error instanceof ReduccionStockInvalidaError ||
       error instanceof ExistenciasModificadasConcurrentementeError ||
       error instanceof CancelacionReservaInvalidaError ||

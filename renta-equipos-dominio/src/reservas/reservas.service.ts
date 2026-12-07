@@ -9,7 +9,7 @@ import { UsuariosService } from 'src/usuarios/usuarios.service';
 import { InventarioService } from 'src/inventario/inventario.service';
 import { ArticuloReserva, DepositoGarantia, FiltrosReserva, FiltrosSolicitud, NuevaReserva, NuevaSolicitud, NuevoArticuloReserva, nuevoFolio, porcentajeGarantia, Reserva, SolicitudCancelacion } from 'src/dominio/entidades';
 import { CrearReservaDto } from './dto/crear.reserva.dto';
-import { ArticuloNoEncontradoError, CantidadExcesivaError, ClienteNoEncontradoError, DisponibilidadInsuficienteError, EstadoReservaInvalidoError, FechasInvalidasError, ReservaNoEncontradaError, SolicitudCancelacionExistenteError } from 'src/dominio/errores';
+import { ArticuloInactivoError, ArticuloNoEncontradoError, CantidadExcesivaError, ClienteNoEncontradoError, DisponibilidadInsuficienteError, EstadoReservaInvalidoError, FechasInvalidasError, ReservaNoEncontradaError, SolicitudCancelacionExistenteError } from 'src/dominio/errores';
 import { DisponibilidadService } from 'src/disponibilidad/disponibilidad.service';
 import { CrearSolicitudDto } from './dto/crear.solicitud.dto';
 
@@ -66,6 +66,7 @@ export class ReservasService {
         for(const a of dto.articulos) {
             const articulo = await this.inventarioService.buscarArticuloPorId(a.articuloId);
             if (!articulo) throw new ArticuloNoEncontradoError(a.articuloId);
+            if (!articulo.activo) throw new ArticuloInactivoError(articulo.nombre);
 
             if (a.cantidad > articulo.existencias) throw new CantidadExcesivaError(articulo.id, a.cantidad - articulo.existencias);
 

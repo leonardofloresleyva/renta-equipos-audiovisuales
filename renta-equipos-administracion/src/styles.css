@@ -1223,6 +1223,39 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-weight: 700;
 }
 
+.catalog-card-badges {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  left: 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalog-card-badges .catalog-category-tag {
+  position: static;
+  top: auto;
+  left: auto;
+}
+
+.catalog-status-badge {
+  padding: 5px 8px;
+  border: 1px solid #bfe3cd;
+  border-radius: 5px;
+  color: #1f7a45;
+  background: rgb(232 248 238 / 92%);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.catalog-status-badge.is-inactive {
+  border-color: #e6c9c9;
+  color: #a13b3b;
+  background: rgb(251 236 236 / 94%);
+}
+
 .catalog-image-controls {
   position: absolute;
   z-index: 2;
@@ -1384,6 +1417,20 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .article-page-heading .page-description {
   font-size: 14px;
+}
+
+.article-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.article-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .article-sample-badge {
@@ -4711,7 +4758,7 @@ app-tabla-reservas {
   display: block;
 }
 
-/* ===== Cancelación de reserva ===== */
+/* ===== Cancelaciï¿½n de reserva ===== */
 
 button.reservation-cancel-backdrop {
   border: 0;
