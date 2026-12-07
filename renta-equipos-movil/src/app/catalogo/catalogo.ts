@@ -26,7 +26,7 @@ import {
 } from '@ionic/angular';
 import { API_URL } from '../config';
 import type { Articulo } from '../model/articulo';
-import type { FiltrosCatalogo } from '../model/filtro-catalogo';
+import type { EstadoArticuloFiltro, FiltrosCatalogo } from '../model/filtro-catalogo';
 import { CatalogoApi } from '../services/catalogo-api';
 import { CATEGORIAS } from '../utils/categorias';
 
@@ -71,6 +71,7 @@ export class Catalogo {
     {
       nombre: new FormControl('', { nonNullable: true }),
       categoria: new FormControl('', { nonNullable: true }),
+      estado: new FormControl<EstadoArticuloFiltro>('todos', { nonNullable: true }),
       precioMinimo: new FormControl<number | null>(null, Validators.min(0)),
       precioMaximo: new FormControl<number | null>(null, Validators.min(0)),
     },
@@ -81,7 +82,7 @@ export class Catalogo {
   protected readonly error = signal<string | null>(null);
   private readonly indicesImagenes = signal<Record<number, number>>({});
 
-  constructor() {
+  ionViewWillEnter(): void {
     this.cargarArticulos();
   }
 
@@ -98,6 +99,7 @@ export class Catalogo {
     this.filtros.reset({
       nombre: '',
       categoria: '',
+      estado: 'todos',
       precioMinimo: null,
       precioMaximo: null,
     });
