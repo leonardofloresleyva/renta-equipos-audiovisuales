@@ -11,6 +11,9 @@ const config: CapacitorConfig = {
   },
   server: {
     cleartext: true, // Permite realizar peticiones HTTP (Android y iOS las bloquean por defecto)
+  },
+  android: {
+    allowMixedContent: true,
   }
 };
 

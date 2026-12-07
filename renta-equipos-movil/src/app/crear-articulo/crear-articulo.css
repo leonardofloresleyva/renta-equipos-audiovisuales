@@ -4,6 +4,7 @@
 
 ion-content {
   --background: #f7f8fb;
+  --padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
 }
 
 ion-toolbar {
