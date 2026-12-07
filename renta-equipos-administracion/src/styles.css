@@ -1881,9 +1881,25 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 }
 
 .article-primary-button:disabled,
-.article-thumbnail-add:disabled {
+.article-secondary-button:disabled,
+.article-dialog-button:disabled,
+.article-dialog-confirm:disabled,
+.article-thumbnail-add:disabled,
+.article-thumbnail-remove:disabled {
   cursor: not-allowed;
-  opacity: 0.65;
+  opacity: 0.5;
+}
+
+.article-field input:disabled,
+.article-field select:disabled,
+.article-field textarea:disabled {
+  cursor: not-allowed;
+  color: #6b7686;
+}
+
+.article-field input[readonly] {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .article-save-spinner {
