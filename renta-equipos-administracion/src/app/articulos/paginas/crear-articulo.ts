@@ -31,9 +31,9 @@ export class CrearArticulo {
     descripcion: ['', [Validators.required, Validators.maxLength(2000)]]
   });
 
-  protected readonly api = inject(CatalogoApi);
-  protected readonly articulos = inject(Catalogo);
-  protected readonly route = inject(Router);
+  private readonly api = inject(CatalogoApi);
+  private readonly articulos = inject(Catalogo);
+  private readonly route = inject(Router);
 
   protected readonly guardando = signal(false);
   protected readonly erroresServidor = signal<string[]>([]);

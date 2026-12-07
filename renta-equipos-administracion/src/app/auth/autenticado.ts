@@ -10,5 +10,5 @@ import { Sesion } from "./sesion";
 export const yaAutenticado: CanActivateFn = () => {
     const sesion = inject(Sesion);
     if (!sesion.usuario()) return true;
-    return inject(Router).createUrlTree(["/resumen"]);
+    return inject(Router).createUrlTree(["/catalogo"]);
 }

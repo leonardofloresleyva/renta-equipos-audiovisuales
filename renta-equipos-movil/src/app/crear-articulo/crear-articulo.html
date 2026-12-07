@@ -1,0 +1,190 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Inventario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="article-create">
+    <header class="article-header">
+      <p>INVENTARIO</p>
+      <h1 id="article-title">Crear artículo</h1>
+      <p>Registra el equipo audiovisual que estará disponible para renta.</p>
+    </header>
+
+    <section class="article-panel" aria-labelledby="article-title">
+      <section class="image-editor" aria-label="Fotografías del artículo">
+        <div
+          class="image-carousel"
+          role="region"
+          aria-label="Carrusel de fotografías; desliza para recorrer las imágenes"
+          tabindex="0"
+          (scroll)="actualizarIndiceImagen($event)"
+        >
+          @if (imagenesParaVista().length > 0) {
+            @for (imagen of imagenesParaVista(); track $index; let indice = $index) {
+              <div class="image-slide">
+                <img [src]="imagen" [alt]="'Fotografía ' + (indice + 1) + ' del artículo'" />
+                @if (indiceImagenActual() === indice) {
+                  <ion-button
+                    class="image-delete"
+                    type="button"
+                    fill="clear"
+                    color="danger"
+                    [attr.aria-label]="'Eliminar fotografía ' + (indice + 1)"
+                    (click)="eliminarImagenActual()"
+                  >Eliminar</ion-button>
+                }
+              </div>
+            }
+          } @else {
+            <div class="image-placeholder">Aún no has agregado fotografías</div>
+          }
+        </div>
+
+        <p class="image-count" aria-live="polite">{{ cantidadImagenes() }} / 5 fotografías</p>
+
+        @if (hayCupoImg()) {
+          <ion-button
+            class="image-add"
+            type="button"
+            fill="outline"
+            aria-label="Agregar fotografía"
+            [disabled]="guardando()"
+            (click)="abrirOpcionesImagen()"
+          >+ Agregar fotografía</ion-button>
+        }
+
+        @if (opcionesImagenAbiertas()) {
+          <div class="image-source-options" role="group" aria-label="Origen de la fotografía">
+            <ion-button type="button" expand="block" (click)="agregarDesdeCamara()">
+              Tomar fotografía
+            </ion-button>
+            <ion-button type="button" expand="block" fill="outline" (click)="agregarDesdeGaleria()">
+              Elegir de la galería
+            </ion-button>
+            <ion-button type="button" expand="block" fill="clear" (click)="cerrarOpcionesImagen()">
+              Cancelar
+            </ion-button>
+          </div>
+        }
+
+        <p class="image-hint">JPEG, PNG o WebP; máximo 5 MB por fotografía.</p>
+      </section>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" aria-label="Datos del artículo">
+        @if (erroresServidor().length > 0 || erroresImagenes().length > 0) {
+          <div class="form-errors" role="alert">
+            @for (error of erroresServidor(); track $index) {
+              <ion-note color="danger">{{ error }}</ion-note>
+            }
+            @for (error of erroresImagenes(); track $index) {
+              <ion-note color="danger">{{ error }}</ion-note>
+            }
+          </div>
+        }
+
+        <div class="form-field">
+          <ion-input
+            label="Nombre del artículo"
+            label-placement="stacked"
+            type="text"
+            formControlName="nombre"
+            maxlength="200"
+            [attr.aria-invalid]="form.controls.nombre.invalid && (form.controls.nombre.touched || intentoGuardar())"
+          />
+          @if ((form.controls.nombre.touched || intentoGuardar()) && form.controls.nombre.hasError('required')) {
+            <ion-note color="danger">El nombre del artículo es obligatorio.</ion-note>
+          } @else if ((form.controls.nombre.touched || intentoGuardar()) && form.controls.nombre.hasError('maxlength')) {
+            <ion-note color="danger">El nombre no puede superar los 200 caracteres.</ion-note>
+          }
+        </div>
+
+        <div class="form-field">
+          <ion-select
+            label="Categoría"
+            label-placement="stacked"
+            formControlName="categoria"
+            interface="alert"
+            [attr.aria-invalid]="form.controls.categoria.invalid && (form.controls.categoria.touched || intentoGuardar())"
+          >
+            <ion-select-option value="Cámaras">Cámaras</ion-select-option>
+            <ion-select-option value="Lentes">Lentes</ion-select-option>
+            <ion-select-option value="Audio">Audio</ion-select-option>
+            <ion-select-option value="Video">Video</ion-select-option>
+            <ion-select-option value="Iluminación">Iluminación</ion-select-option>
+            <ion-select-option value="Accesorios">Accesorios</ion-select-option>
+            <ion-select-option value="Proyectores">Proyectores</ion-select-option>
+            <ion-select-option value="Pantallas">Pantallas</ion-select-option>
+            <ion-select-option value="Escenarios">Escenarios</ion-select-option>
+          </ion-select>
+          @if ((form.controls.categoria.touched || intentoGuardar()) && form.controls.categoria.hasError('required')) {
+            <ion-note color="danger">Selecciona una categoría.</ion-note>
+          }
+        </div>
+
+        <div class="form-field">
+          <ion-input
+            label="Precio de renta por día (MXN)"
+            label-placement="stacked"
+            type="number"
+            formControlName="precioPorDia"
+            min="0"
+            step="0.01"
+            [attr.aria-invalid]="form.controls.precioPorDia.invalid && (form.controls.precioPorDia.touched || intentoGuardar())"
+          />
+          @if (form.controls.precioPorDia.touched || intentoGuardar()) {
+            @if (form.controls.precioPorDia.hasError('required')) {
+              <ion-note color="danger">El precio de renta es obligatorio.</ion-note>
+            } @else if (form.controls.precioPorDia.hasError('min')) {
+              <ion-note color="danger">El precio no puede ser negativo.</ion-note>
+            }
+          }
+        </div>
+
+        <div class="form-field">
+          <ion-input
+            label="Existencias iniciales"
+            label-placement="stacked"
+            type="number"
+            formControlName="existencias"
+            min="0"
+            step="1"
+            [attr.aria-invalid]="form.controls.existencias.invalid && (form.controls.existencias.touched || intentoGuardar())"
+          />
+          @if (form.controls.existencias.touched || intentoGuardar()) {
+            @if (form.controls.existencias.hasError('required')) {
+              <ion-note color="danger">Las existencias iniciales son obligatorias.</ion-note>
+            } @else if (form.controls.existencias.hasError('min')) {
+              <ion-note color="danger">Las existencias no pueden ser negativas.</ion-note>
+            } @else if (form.controls.existencias.hasError('pattern')) {
+              <ion-note color="danger">Las existencias deben ser un número entero.</ion-note>
+            }
+          }
+        </div>
+
+        <div class="form-field">
+          <ion-textarea
+            label="Descripción"
+            label-placement="stacked"
+            formControlName="descripcion"
+            rows="4"
+            maxlength="2000"
+            [attr.aria-invalid]="form.controls.descripcion.invalid && (form.controls.descripcion.touched || intentoGuardar())"
+          />
+          @if (form.controls.descripcion.touched || intentoGuardar()) {
+            @if (form.controls.descripcion.hasError('required')) {
+              <ion-note color="danger">La descripción es obligatoria.</ion-note>
+            } @else if (form.controls.descripcion.hasError('maxlength')) {
+              <ion-note color="danger">La descripción no puede superar los 2000 caracteres.</ion-note>
+            }
+          }
+        </div>
+
+        <ion-button class="submit-button" type="submit" expand="block" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Crear artículo' }}
+        </ion-button>
+      </form>
+    </section>
+  </main>
+</ion-content>
