@@ -17,6 +17,14 @@
         <h2>Filtros</h2>
         <button type="button" (click)="limpiarFiltros()">Limpiar</button>
       </div>
+      <label class="catalog-state-filter">
+        <span>Estado</span>
+        <select formControlName="estado" aria-label="Filtrar por estado">
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </label>
       <fieldset class="catalog-price-filter">
         <legend>Precio por día</legend>
         <label>
@@ -58,21 +66,6 @@
             <span>{{ categoria }}</span>
           </label>
         }
-      </fieldset>
-      <fieldset class="catalog-category-filter">
-        <legend>Estado</legend>
-        <label>
-          <input type="radio" formControlName="estado" value="todos" />
-          <span>Todos</span>
-        </label>
-        <label>
-          <input type="radio" formControlName="estado" value="activos" />
-          <span>Activos</span>
-        </label>
-        <label>
-          <input type="radio" formControlName="estado" value="inactivos" />
-          <span>Inactivos</span>
-        </label>
       </fieldset>
       <div class="catalog-stock-note">
         <span class="stock-note-dot" aria-hidden="true"></span>
