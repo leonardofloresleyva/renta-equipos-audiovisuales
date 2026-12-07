@@ -39,7 +39,7 @@
 }
 
 .brand-name {
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.76px;
@@ -59,7 +59,7 @@
 
 .toolbar-section {
   color: #788397;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 13px;
   font-weight: 600;
   margin-left: auto;
@@ -96,7 +96,7 @@
 
 .page-heading h1 {
   color: #172033;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 25px;
   font-weight: 750;
   letter-spacing: -0.6px;
@@ -322,34 +322,10 @@
   margin: 0;
   min-width: 0;
   overflow: hidden;
-  position: relative;
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
     transform 180ms ease;
-}
-
-.catalog-card-link {
-  inset: 0;
-  position: absolute;
-  z-index: 3;
-}
-
-.catalog-card-link:focus-visible {
-  outline: 2px solid #2457a5;
-  outline-offset: -2px;
-}
-
-.sr-only {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
 }
 
 .catalog-card:hover {
@@ -396,27 +372,6 @@
   z-index: 1;
 }
 
-.catalog-status-badge {
-  background: rgb(232 248 238 / 92%);
-  border: 1px solid #bfe3cd;
-  border-radius: 5px;
-  color: #1f7a45;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 8px;
-  position: absolute;
-  right: 9px;
-  top: 9px;
-  white-space: nowrap;
-  z-index: 1;
-}
-
-.catalog-status-badge.is-inactive {
-  background: rgb(251 236 236 / 94%);
-  border-color: #e6c9c9;
-  color: #a13b3b;
-}
-
 .catalog-image-controls {
   align-items: center;
   display: flex;
@@ -425,7 +380,7 @@
   padding: 0 8px;
   pointer-events: none;
   position: absolute;
-  z-index: 4;
+  z-index: 2;
 }
 
 .catalog-image-controls button {
@@ -493,7 +448,7 @@
 
 .catalog-card-body h2 {
   color: #263248;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.2px;
@@ -519,7 +474,7 @@
 
 .catalog-card-footer > strong {
   color: #1f4d82;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 15px;
   white-space: nowrap;
 }

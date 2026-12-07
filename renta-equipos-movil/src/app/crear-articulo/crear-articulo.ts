@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { CameraErrorCode } from "@capacitor/camera";
 import {
     IonButton,
@@ -29,6 +29,7 @@ type ImagenArticulo = {
 @Component({
     imports: [
         ReactiveFormsModule,
+        RouterLink,
         IonButton,
         IonContent,
         IonHeader,

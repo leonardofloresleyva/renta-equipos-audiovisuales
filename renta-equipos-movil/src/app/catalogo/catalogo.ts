@@ -7,7 +7,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonAccordion,
   IonAccordionGroup,
@@ -25,8 +25,9 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { API_URL } from '../config';
+import { Sesion } from '../auth/sesion';
 import type { Articulo } from '../model/articulo';
-import type { EstadoArticuloFiltro, FiltrosCatalogo } from '../model/filtro-catalogo';
+import type { FiltrosCatalogo } from '../model/filtro-catalogo';
 import { CatalogoApi } from '../services/catalogo-api';
 import { CATEGORIAS } from '../utils/categorias';
 
@@ -65,13 +66,14 @@ const validarRangoPrecio: ValidatorFn = (grupo) => {
 })
 export class Catalogo {
   private readonly catalogoApi = inject(CatalogoApi);
+  private readonly sesion = inject(Sesion);
+  private readonly router = inject(Router);
 
   protected readonly categorias = CATEGORIAS;
   protected readonly filtros = new FormGroup(
     {
       nombre: new FormControl('', { nonNullable: true }),
       categoria: new FormControl('', { nonNullable: true }),
-      estado: new FormControl<EstadoArticuloFiltro>('todos', { nonNullable: true }),
       precioMinimo: new FormControl<number | null>(null, Validators.min(0)),
       precioMaximo: new FormControl<number | null>(null, Validators.min(0)),
     },
@@ -82,8 +84,13 @@ export class Catalogo {
   protected readonly error = signal<string | null>(null);
   private readonly indicesImagenes = signal<Record<number, number>>({});
 
-  ionViewWillEnter(): void {
+  constructor() {
     this.cargarArticulos();
+  }
+
+  protected async cerrarSesion(): Promise<void> {
+    await this.sesion.salir();
+    await this.router.navigateByUrl('/login');
   }
 
   protected buscar(): void {
@@ -99,7 +106,6 @@ export class Catalogo {
     this.filtros.reset({
       nombre: '',
       categoria: '',
-      estado: 'todos',
       precioMinimo: null,
       precioMaximo: null,
     });

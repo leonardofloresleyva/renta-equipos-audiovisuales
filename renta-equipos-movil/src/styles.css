@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
 @import '@ionic/angular/css/core.css';
 @import '@ionic/angular/css/normalize.css';
 @import '@ionic/angular/css/structure.css';
@@ -31,10 +31,11 @@ body {
 h1,
 h2,
 h3 {
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
 }
 
 :root {
+  --ion-font-family: 'Nunito', 'Segoe UI', sans-serif;
   --ion-color-primary: #2457a5;
   --ion-color-primary-rgb: 36, 87, 165;
   --ion-color-primary-contrast: #ffffff;

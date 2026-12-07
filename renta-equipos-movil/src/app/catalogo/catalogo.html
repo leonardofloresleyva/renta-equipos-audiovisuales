@@ -12,18 +12,21 @@
         <span class="brand-tagline">EQUIPO PARA TUS EVENTOS</span>
       </span>
     </div>
-    <span class="toolbar-section" slot="end">Artículos</span>
+    <ion-button
+      slot="end"
+      type="button"
+      fill="clear"
+      size="small"
+      aria-label="Cerrar sesión"
+      (click)="cerrarSesion()"
+    >
+      Cerrar sesión
+    </ion-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="catalog-page">
-    <div class="catalog-top-actions">
-      <ion-button type="button" [routerLink]="['/articulos/crear']">
-        Agregar artículo
-      </ion-button>
-    </div>
-
     <section class="page-heading" aria-labelledby="catalog-title">
       <div>
         <p class="eyebrow">INVENTARIO</p>
@@ -31,6 +34,12 @@
         <p class="page-description">Administra el equipo disponible para renta.</p>
       </div>
     </section>
+
+    <div class="catalog-top-actions">
+      <ion-button type="button" [routerLink]="['/articulos/crear']">
+        Agregar artículo
+      </ion-button>
+    </div>
 
     <div class="catalog-browser" [formGroup]="filtros">
       <aside class="panel catalog-filters" aria-label="Filtros de artículos">
@@ -92,19 +101,6 @@
                 </ion-select>
               </ion-item>
 
-              <ion-item lines="none" class="category-filter">
-                <ion-select
-                  label="Estado"
-                  label-placement="stacked"
-                  formControlName="estado"
-                  interface="popover"
-                >
-                  <ion-select-option value="todos">Todos</ion-select-option>
-                  <ion-select-option value="activos">Activos</ion-select-option>
-                  <ion-select-option value="inactivos">Inactivos</ion-select-option>
-                </ion-select>
-              </ion-item>
-
               <div class="filter-actions">
                 <ion-button type="button" fill="clear" (click)="limpiarFiltros()">
                   Limpiar
@@ -154,9 +150,6 @@
                     [attr.data-image-index]="indiceImagen(articulo.id)"
                   >
                     <span class="catalog-category-tag">{{ articulo.categoria }}</span>
-                    <span class="catalog-status-badge" [class.is-inactive]="!articulo.activo">
-                      {{ articulo.activo ? 'Activo' : 'Inactivo' }}
-                    </span>
                     @if (articulo.fotografiasUrl.length > 0) {
                       <img
                         class="catalog-product-image"
@@ -216,13 +209,6 @@
                       </span>
                     </div>
                   </div>
-                  <a
-                    class="catalog-card-link"
-                    [routerLink]="['/articulos', articulo.id]"
-                    [attr.aria-label]="'Abrir detalle de ' + articulo.nombre"
-                  >
-                    <span class="sr-only">Abrir detalle de {{ articulo.nombre }}</span>
-                  </a>
                 </ion-card>
               }
             </div>
