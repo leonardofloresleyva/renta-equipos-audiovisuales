@@ -7,6 +7,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   IonAccordion,
   IonAccordionGroup,
@@ -44,6 +45,7 @@ const validarRangoPrecio: ValidatorFn = (grupo) => {
   selector: 'app-catalogo',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     IonAccordion,
     IonAccordionGroup,
     IonButton,

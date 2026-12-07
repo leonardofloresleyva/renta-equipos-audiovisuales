@@ -72,6 +72,12 @@
   width: 100%;
 }
 
+.catalog-top-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
 .page-heading {
   align-items: center;
   display: flex;
