@@ -41,6 +41,7 @@ export class Catalogo {
     const normalizados: FiltrosCatalogo = {
       ...(filtros.nombre?.trim() ? { nombre: filtros.nombre.trim() } : {}),
       ...(filtros.categoria?.trim() ? { categoria: filtros.categoria.trim() } : {}),
+      estado: filtros.estado ?? 'todos',
       precioMinimo: filtros.precioMinimo ?? null,
       precioMaximo: filtros.precioMaximo ?? null,
     };

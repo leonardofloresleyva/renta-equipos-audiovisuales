@@ -49,6 +49,8 @@ export interface FiltrosArticulo {
   categoria?: string;
 }
 
+export type FiltroEstadoArticulo = 'todos' | 'activos' | 'inactivos';
+
 export interface FiltrosReserva {
   nombreCliente?: string;
   fechaEntrega?: Date;
@@ -131,6 +133,7 @@ export interface Articulo {
   existencias: number;
   categoria: string;
   fotografiasUrl: string[];
+  activo: boolean;
 }
 
 export type MotivoAjuste = 'perdida' | 'adquisicion' | 'deterioro';

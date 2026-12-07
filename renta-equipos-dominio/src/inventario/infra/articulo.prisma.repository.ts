@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generado/prisma/client';
-import type { Articulo, FiltrosArticulo } from 'src/dominio/entidades';
+import type { Articulo, FiltroEstadoArticulo, FiltrosArticulo } from 'src/dominio/entidades';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { ArticuloRepository } from '../repositorios/articulo.repository';
 
@@ -21,6 +21,7 @@ function aArticuloDominio(articulo: ArticuloConFotografias): Articulo {
     existencias: articulo.existencias,
     categoria: articulo.categoria,
     fotografiasUrl: articulo.fotografiasUrl.map((fotografia) => fotografia.url),
+    activo: articulo.activo,
   };
 }
 
@@ -28,8 +29,9 @@ function aArticuloDominio(articulo: ArticuloConFotografias): Articulo {
 export class ArticuloPrismaRepository implements ArticuloRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listar(): Promise<Articulo[]> {
+  async listar(incluirInactivos = false): Promise<Articulo[]> {
     const articulos = await this.prisma.articulo.findMany({
+      where: incluirInactivos ? undefined : { activo: true },
       include: ARTICULO_CON_FOTOGRAFIAS,
       orderBy: { id: 'asc' },
     });
@@ -44,9 +46,14 @@ export class ArticuloPrismaRepository implements ArticuloRepository {
     return articulo ? aArticuloDominio(articulo) : null;
   }
 
-  async busquedaFiltrada(filtros: FiltrosArticulo): Promise<Articulo[]> {
+  async busquedaFiltrada(
+    filtros: FiltrosArticulo,
+    estado: FiltroEstadoArticulo = 'activos',
+  ): Promise<Articulo[]> {
     const where: Prisma.ArticuloWhereInput = {};
 
+    if (estado === 'activos') where.activo = true;
+    else if (estado === 'inactivos') where.activo = false;
     if (filtros.nombre) where.nombre = { contains: filtros.nombre };
     if (filtros.descripcion) {
       where.descripcion = { contains: filtros.descripcion };
@@ -116,6 +123,9 @@ export class ArticuloPrismaRepository implements ArticuloRepository {
       }
       if (datos.categoria !== undefined) {
         datosActualizacion.categoria = datos.categoria;
+      }
+      if (datos.activo !== undefined) {
+        datosActualizacion.activo = datos.activo;
       }
       if (datos.fotografiasUrl !== undefined) {
         datosActualizacion.fotografiasUrl = {

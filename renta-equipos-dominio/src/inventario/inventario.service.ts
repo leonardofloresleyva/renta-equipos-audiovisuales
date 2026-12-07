@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { UsuariosService } from 'src/usuarios/usuarios.service';
 import type { ArticuloRepository } from './repositorios/articulo.repository';
 import { AJUSTE_EXISTENCIA_REPOSITORY, ARTICULO_REPOSITORY, PIEZAS_MANTENIMIENTO_REPOSITORY } from './inventario.tokens';
@@ -14,6 +14,8 @@ import {
     ArticuloFueraDeServicio
 } from 'src/dominio/entidades';
 import { CrearArticuloDto } from './dto/crear.articulo.dto';
+import { ActualizarArticuloDto } from './dto/actualizar.articulo.dto';
+import { FiltrosArticuloAdminDto } from './dto/filtros.articulo.admin.dto';
 import { AjustarExistenciaDto } from './dto/ajustar.existencia.dto';
 import { AdminNoEncontradoError, ArticuloNoEncontradoError, DisponibilidadInsuficienteError, EstadoAjusteNoValido, FechasInvalidasError, ReduccionStockInvalidaError } from 'src/dominio/errores';
 import { CrearPiezaMantenimientoDto } from './dto/crear.pieza.mantenimiento.dto';
@@ -21,6 +23,7 @@ import { DisponibilidadService } from 'src/disponibilidad/disponibilidad.service
 import {
     eliminarFotografiasArticulo,
     guardarFotografiasArticulo,
+    MAX_FOTOGRAFIAS_ARTICULO,
     type ArchivoFotografiaArticulo,
 } from './almacenamiento-fotografias';
 
@@ -52,7 +55,20 @@ export class InventarioService {
     }
 
     busquedaArticulosFiltrada(filtros: FiltrosArticulo): Promise<Articulo[]> {
-        return this.articuloRepo.busquedaFiltrada(filtros);
+        return this.articuloRepo.busquedaFiltrada(filtros, 'activos');
+    }
+
+    busquedaArticulosFiltradaAdmin(filtros: FiltrosArticuloAdminDto): Promise<Articulo[]> {
+        return this.articuloRepo.busquedaFiltrada(filtros, filtros.estado ?? 'todos');
+    }
+
+    async cambiarEstado(id: number, activo: boolean): Promise<Articulo> {
+        const articulo = await this.articuloRepo.buscarPorId(id);
+        if (!articulo) throw new ArticuloNoEncontradoError(id);
+
+        const actualizado = await this.articuloRepo.actualizar(id, { activo });
+        if (!actualizado) throw new ArticuloNoEncontradoError(id);
+        return actualizado;
     }
 
     listarAjustesExistencia(filtros: FiltrosAjusteExistencia = {}): Promise<AjusteExistencia[]> {
@@ -75,7 +91,8 @@ export class InventarioService {
                 precioPorDia: dto.precioPorDia,
                 existencias: dto.existencias,
                 categoria: dto.categoria,
-                fotografiasUrl
+                fotografiasUrl,
+                activo: true
             });
         } catch (error) {
             try {
@@ -85,6 +102,89 @@ export class InventarioService {
                     [error, errorRollback],
                     'No se pudo crear el artículo ni revertir sus fotografías.',
                 );
+            }
+            throw error;
+        }
+    }
+
+    async actualizar(
+        id: number,
+        dto: ActualizarArticuloDto,
+        fotografias: ArchivoFotografiaArticulo[] | undefined,
+    ): Promise<Articulo> {
+        const articulo = await this.articuloRepo.buscarPorId(id);
+        if (!articulo) throw new ArticuloNoEncontradoError(id);
+
+        const campos: Partial<Articulo> = {
+            ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+            ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+            ...(dto.precioPorDia !== undefined ? { precioPorDia: dto.precioPorDia } : {}),
+            ...(dto.categoria !== undefined ? { categoria: dto.categoria } : {}),
+        };
+
+        const nuevasFotografias = fotografias ?? [];
+        const manejaFotografias =
+            dto.fotografiasConservadas !== undefined || nuevasFotografias.length > 0;
+
+        if (!manejaFotografias) {
+            const actualizado = await this.articuloRepo.actualizar(id, campos);
+            if (!actualizado) throw new ArticuloNoEncontradoError(id);
+            return actualizado;
+        }
+
+        const conservadas = dto.fotografiasConservadas ?? [];
+        const ajenas = conservadas.filter(
+            (url) => !articulo.fotografiasUrl.includes(url),
+        );
+        if (ajenas.length) {
+            throw new BadRequestException(
+                'Una de las fotografías a conservar no pertenece al artículo.',
+            );
+        }
+
+        const totalFotografias = conservadas.length + nuevasFotografias.length;
+        if (totalFotografias === 0) {
+            throw new BadRequestException(
+                'El artículo debe tener al menos una fotografía.',
+            );
+        }
+        if (totalFotografias > MAX_FOTOGRAFIAS_ARTICULO) {
+            throw new BadRequestException(
+                `No puedes tener más de ${MAX_FOTOGRAFIAS_ARTICULO} fotografías.`,
+            );
+        }
+
+        let guardadas: string[] = [];
+        if (nuevasFotografias.length) {
+            guardadas = await guardarFotografiasArticulo(nuevasFotografias);
+        }
+
+        try {
+            const actualizado = await this.articuloRepo.actualizar(id, {
+                ...campos,
+                fotografiasUrl: [...conservadas, ...guardadas],
+            });
+            if (!actualizado) throw new ArticuloNoEncontradoError(id);
+
+            const removidas = articulo.fotografiasUrl.filter(
+                (url) => !conservadas.includes(url),
+            );
+            if (removidas.length) {
+                try {
+                    await eliminarFotografiasArticulo(removidas);
+                } catch {
+                    // La limpieza de archivos es best-effort: la actualización ya quedó guardada.
+                }
+            }
+
+            return actualizado;
+        } catch (error) {
+            if (guardadas.length) {
+                try {
+                    await eliminarFotografiasArticulo(guardadas);
+                } catch {
+                    // Best-effort: no enmascarar el error original.
+                }
             }
             throw error;
         }

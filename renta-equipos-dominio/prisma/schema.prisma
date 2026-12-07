@@ -207,12 +207,13 @@ model InspeccionPieza {
 // ============================================== INVENTARIO Y CATÁLOGO
 
 model Articulo {
-  id           Int    @id @default(autoincrement())
-  nombre       String @db.VarChar(200)
-  descripcion  String @db.Text
+  id           Int     @id @default(autoincrement())
+  nombre       String  @db.VarChar(200)
+  descripcion  String  @db.Text
   precioPorDia Float
   existencias  Int
-  categoria    String @db.VarChar(100)
+  categoria    String  @db.VarChar(100)
+  activo       Boolean @default(true)
 
   fotografiasUrl      FotografiaUrl[]
   articulosReserva    ArticuloReserva[]

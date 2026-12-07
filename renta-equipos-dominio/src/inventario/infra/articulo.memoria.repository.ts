@@ -1,6 +1,6 @@
 import { ARTICULOS } from "src/datos/renta.equipo.seed";
 import { ArticuloRepository } from "../repositorios/articulo.repository";
-import { Articulo, FiltrosArticulo } from "src/dominio/entidades";
+import { Articulo, FiltroEstadoArticulo, FiltrosArticulo } from "src/dominio/entidades";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
@@ -8,8 +8,8 @@ export class ArticuloMemoriaRepository implements ArticuloRepository {
     
     private proximoId = 6;
 
-    async listar(): Promise<Articulo[]> {
-        return [...ARTICULOS.values()];
+    async listar(incluirInactivos = false): Promise<Articulo[]> {
+        return [...ARTICULOS.values()].filter((articulo) => incluirInactivos || articulo.activo);
     }
 
     async buscarPorId(id: number): Promise<Articulo | null> {
@@ -17,8 +17,10 @@ export class ArticuloMemoriaRepository implements ArticuloRepository {
         return (articulo) ? articulo : null;
     }
 
-    async busquedaFiltrada(filtros: FiltrosArticulo): Promise<Articulo[]> {
+    async busquedaFiltrada(filtros: FiltrosArticulo, estado: FiltroEstadoArticulo = 'activos'): Promise<Articulo[]> {
         return [...ARTICULOS.values()].filter((articulo) => {
+            if (estado === 'activos' && !articulo.activo) return false;
+            if (estado === 'inactivos' && articulo.activo) return false;
             // Filtro por nombre
             if (filtros.nombre) {
                 const nombreFiltro = filtros.nombre.toLowerCase();

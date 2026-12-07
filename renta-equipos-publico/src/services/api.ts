@@ -53,6 +53,10 @@ export function mensajeDeError(error: unknown, generico: string): string {
     return 'No tienes permiso para realizar esta acción.';
   }
 
+  if (status === 409 && detalle?.error === 'ArticuloInactivoError') {
+    return 'Este artículo ya no está disponible para nuevas rentas.';
+  }
+
   if (
     status === 409 &&
     error.config?.method?.toLowerCase() === 'post' &&

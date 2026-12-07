@@ -20,6 +20,13 @@ export const routes: Routes = [
         canDeactivate: [sinCambiosPendientes] 
       },
       { 
+        path: 'articulos/:identificador/editar', 
+        loadComponent: () => 
+          import('./articulos/paginas/editar-articulo').then((m) => m.EditarArticulo), 
+        title: 'Editar artículo', 
+        canDeactivate: [sinCambiosPendientes] 
+      },
+      { 
         path: 'articulos/:identificador', 
         loadComponent: () => 
           import('./articulos/paginas/detalle-articulo').then((m) => m.DetalleArticulo), 

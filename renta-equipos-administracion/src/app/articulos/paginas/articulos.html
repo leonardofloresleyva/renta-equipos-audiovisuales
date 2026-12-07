@@ -17,6 +17,14 @@
         <h2>Filtros</h2>
         <button type="button" (click)="limpiarFiltros()">Limpiar</button>
       </div>
+      <label class="catalog-state-filter">
+        <span>Estado</span>
+        <select formControlName="estado" aria-label="Filtrar por estado">
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </label>
       <fieldset class="catalog-price-filter">
         <legend>Precio por día</legend>
         <label>

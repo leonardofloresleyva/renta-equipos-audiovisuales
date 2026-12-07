@@ -3,9 +3,9 @@ import { DisponibilidadRepository } from "../repo/disponibilidad.repository";
 
 export class DisponibilidadMemoriaRepository implements DisponibilidadRepository {
 
-    async obtenerExistenciasArticulo(id: number): Promise<number | null> {
+    async obtenerExistenciasArticulo(id: number): Promise<{ existencias: number; activo: boolean } | null> {
         const articulo = ARTICULOS.get(id);
-        return (articulo) ? articulo.existencias : null;
+        return (articulo) ? { existencias: articulo.existencias, activo: articulo.activo } : null;
     }
 
     async obtenerPiezasMantenimiento(articuloId: number): Promise<number> {

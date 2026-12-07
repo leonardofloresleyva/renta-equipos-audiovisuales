@@ -8,6 +8,7 @@ export interface ArticuloRespuestaDto {
   existencias: number;
   categoria: string;
   fotografiasUrl: string[];
+  activo: boolean;
 }
 
 export function aArticuloDto(articulo: Articulo): ArticuloRespuestaDto {
@@ -19,5 +20,6 @@ export function aArticuloDto(articulo: Articulo): ArticuloRespuestaDto {
     existencias: articulo.existencias,
     categoria: articulo.categoria,
     fotografiasUrl: [...articulo.fotografiasUrl],
+    activo: articulo.activo,
   };
 }

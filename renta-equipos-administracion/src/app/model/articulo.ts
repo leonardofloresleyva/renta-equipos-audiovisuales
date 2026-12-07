@@ -6,4 +6,5 @@ export interface Articulo {
     existencias: number;
     categoria: string;
     fotografiasUrl: string[];
+    activo: boolean;
 }
