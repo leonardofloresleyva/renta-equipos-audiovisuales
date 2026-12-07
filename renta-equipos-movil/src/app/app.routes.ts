@@ -35,6 +35,13 @@ export const routes: Routes = [
         title: 'Crear artículo',
         canDeactivate: [confirmarSalidaConCambios],
       },
+      {
+        path: 'articulos/:identificador',
+        loadComponent: () =>
+          import('./detalle-articulo/detalle-articulo').then((modulo) => modulo.DetalleArticulo),
+        title: 'Detalle del artículo',
+        canDeactivate: [confirmarSalidaConCambios],
+      },
       { path: '', pathMatch: 'full', redirectTo: 'catalogo' },
     ],
   },

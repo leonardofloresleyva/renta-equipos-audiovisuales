@@ -30,6 +30,7 @@ describe('CatalogoApi', () => {
         existencias: 2,
         categoria: 'Proyectores',
         fotografiasUrl: ['/uploads/seed/proyector.jpg'],
+        activo: true,
       },
     ];
     let resultado: Articulo[] | undefined;
@@ -38,15 +39,19 @@ describe('CatalogoApi', () => {
       .listar({
         nombre: 'Proyector',
         categoria: 'Proyectores',
+        estado: 'activos',
         precioMinimo: 100,
         precioMaximo: 800,
       })
       .subscribe((respuesta) => (resultado = respuesta));
 
-    const request = httpMock.expectOne((req) => req.url === `${API_URL}/inventario/articulos`);
+    const request = httpMock.expectOne(
+      (req) => req.url === `${API_URL}/inventario/articulos/admin`,
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('nombre')).toBe('Proyector');
     expect(request.request.params.get('categoria')).toBe('Proyectores');
+    expect(request.request.params.get('estado')).toBe('activos');
     expect(request.request.params.get('precioMinimo')).toBe('100');
     expect(request.request.params.get('precioMaximo')).toBe('800');
     request.flush({ data: articulos });
@@ -59,7 +64,7 @@ describe('CatalogoApi', () => {
 
     api.listar({}).subscribe((respuesta) => (resultado = respuesta));
 
-    const request = httpMock.expectOne(`${API_URL}/inventario/articulos`);
+    const request = httpMock.expectOne(`${API_URL}/inventario/articulos/admin`);
     expect(request.request.method).toBe('GET');
     request.flush({ data: [] });
 
