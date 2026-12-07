@@ -13,6 +13,9 @@
         <h1>{{ articuloActual.nombre }}</h1>
         <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
       </div>
+      <a class="article-primary-button" [routerLink]="['/articulos', articuloActual.id, 'editar']">
+        Editar artículo
+      </a>
     </header>
 
     @if (mensajeAccion()) {

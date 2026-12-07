@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Res,
@@ -30,6 +31,7 @@ import {
   MAX_TAMANO_FOTOGRAFIA,
   type ArchivoFotografiaArticulo,
 } from './almacenamiento-fotografias';
+import { ActualizarArticuloDto } from './dto/actualizar.articulo.dto';
 import { AjustarExistenciaDto } from './dto/ajustar.existencia.dto';
 import { aAjusteExistenciaDto } from './dto/ajuste.existencia.respuesta.dto';
 import { aArticuloDto } from './dto/articulo.respuesta.dto';
@@ -118,6 +120,51 @@ export class InventarioController {
   ) {
     const articulo = await this.inventarioService.crear(dto, fotografias);
     res.setHeader('Location', `/inventario/articulos/${articulo.id}`);
+    return aArticuloDto(articulo);
+  }
+
+  @Patch('articulos/:id')
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        nombre: { type: 'string' },
+        descripcion: { type: 'string' },
+        precioPorDia: { type: 'number' },
+        categoria: { type: 'string' },
+        fotografiasConservadas: {
+          type: 'array',
+          items: { type: 'string' },
+        },
+        fotografias: {
+          type: 'array',
+          maxItems: MAX_FOTOGRAFIAS_ARTICULO,
+          items: { type: 'string', format: 'binary' },
+        },
+      },
+    },
+  })
+  @Roles(Rol.administrador)
+  @UseInterceptors(
+    FilesInterceptor('fotografias', MAX_FOTOGRAFIAS_ARTICULO, {
+      limits: {
+        files: MAX_FOTOGRAFIAS_ARTICULO,
+        fileSize: MAX_TAMANO_FOTOGRAFIA,
+      },
+    }),
+  )
+  async actualizarArticulo(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ActualizarArticuloDto,
+    @UploadedFiles() fotografias: ArchivoFotografiaArticulo[] | undefined,
+  ) {
+    const articulo = await this.inventarioService.actualizar(
+      id,
+      dto,
+      fotografias,
+    );
     return aArticuloDto(articulo);
   }
 

@@ -21,6 +21,7 @@ async function bootstrap() {
       'http://localhost:4173',
       'http://localhost:4200',
       'http://localhost:8081',
+      'http://localhost:63345',
       ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
     ],
     exposedHeaders: ['Location', 'X-Request-Id'],

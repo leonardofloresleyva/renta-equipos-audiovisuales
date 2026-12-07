@@ -5,6 +5,7 @@ import { map } from "rxjs";
 import { API_URL } from "../config";
 import { Sobre } from "../model/sobre";
 import { NuevoArticulo } from "../model/nuevo-articulo";
+import { ActualizarArticulo } from "../model/actualizar-articulo";
 import { crearParams, FiltrosCatalogo } from "../model/filtro-catalogo";
 import { AjusteExistencia, NuevoAjusteExistencia } from "../model/ajuste-existencia";
 import { Mantenimiento, NuevoMantenimiento } from "../model/mantenimiento";
@@ -33,6 +34,25 @@ export class CatalogoApi {
         return this.http
         .post<Sobre<Articulo>>(`${API_URL}/inventario/articulos`, formData)
         .pipe(map((r) => r.data));
+    }
+
+    actualizar(
+        id: number,
+        datos: ActualizarArticulo,
+        fotografiasConservadas: string[],
+        imagenes: File[],
+    ) {
+        const formData = new FormData();
+        formData.append('nombre', datos.nombre);
+        formData.append('descripcion', datos.descripcion);
+        formData.append('categoria', datos.categoria);
+        formData.append('precioPorDia', datos.precioPorDia);
+        fotografiasConservadas.forEach((url) => formData.append('fotografiasConservadas', url));
+        imagenes.forEach((img) => formData.append('fotografias', img, img.name));
+
+        return this.http
+            .patch<Sobre<Articulo>>(`${API_URL}/inventario/articulos/${id}`, formData)
+            .pipe(map((r) => r.data));
     }
 
     obtener(id: number) {
