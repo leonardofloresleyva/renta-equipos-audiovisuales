@@ -32,7 +32,7 @@
 .login-heading h1 {
   margin: 0;
   color: #18392e;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: clamp(28px, 5vw, 36px);
   font-weight: 700;
   letter-spacing: -1px;

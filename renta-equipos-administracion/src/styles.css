@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
 
 * {
   box-sizing: border-box;
@@ -19,13 +19,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 h1,
 h2,
 h3,
 .brand-name,
 .metric-value,
 .revenue-amount {
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
 }
 
 body:has(#reservas:target, #confirmar-cancelacion:target) .nav-link[href='#reservas'],
@@ -580,7 +587,7 @@ body:has(#confirmar-cancelacion:target) .summary-screen {
 
 .reservation-total-amount > strong {
   color: #2457a5;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.8px;
@@ -1510,12 +1517,6 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   flex-direction: column;
 }
 
-.article-create-screen .article-gallery-preview,
-.article-detail-screen .article-gallery-preview {
-  height: auto;
-  flex: 1 1 auto;
-}
-
 .article-create-screen .article-form-fields,
 .article-detail-screen .article-detail-fields {
   align-content: space-between;
@@ -1523,12 +1524,16 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .article-image-editor {
   min-width: 0;
+  min-height: 0;
 }
 
 .article-gallery-preview {
   position: relative;
-  min-height: 250px;
-  height: clamp(280px, 42vh, 480px);
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  flex: 1 1 0;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1566,6 +1571,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 }
 
 .article-gallery-image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1868,6 +1874,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .article-primary-button {
@@ -1922,7 +1929,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
   width: min(1320px, 100%);
   flex: 1 1 auto;
   margin: 0 auto;
-  grid-template-columns: minmax(0, 0.92fr) minmax(420px, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr);
 }
 
 .article-detail-fields {
@@ -2000,7 +2007,7 @@ body:has(#confirmar-entrega:target, #confirmar-recoleccion:target) main.page-con
 
 .article-stock-count strong {
   color: #1f4d82;
-  font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
   font-size: 19px;
 }
 
@@ -2314,7 +2321,7 @@ main.page-content.operations-screen {
   align-items: start;
   margin-bottom: 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2322,6 +2329,38 @@ main.page-content.operations-screen {
 .operation-availability-panel {
   min-width: 0;
   padding: 14px;
+}
+
+@media (min-width: 901px) {
+  .operations-calendar-panel,
+  .operation-availability-panel,
+  .operations-table-panel {
+    height: 390px;
+    min-height: 0;
+  }
+
+  .operations-calendar-panel,
+  .operation-availability-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .operations-calendar-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  }
+
+  .operations-calendar-panel .operations-calendar-day {
+    min-height: 0;
+  }
+
+  .operation-availability-panel .operation-availability-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
 }
 
 .operations-calendar-heading {
@@ -2543,7 +2582,7 @@ main.page-content.operations-screen {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .operations-table-panel {
@@ -3182,8 +3221,9 @@ main.page-content.operations-screen {
   }
 
   .article-gallery-preview {
-    min-height: 210px;
-    height: min(34vh, 300px);
+    min-height: 0;
+    height: auto;
+    flex: 1 1 0;
   }
 }
 
@@ -3469,6 +3509,7 @@ main.page-content.operations-screen {
   .article-gallery-preview {
     min-height: 220px;
     height: clamp(220px, 62vw, 310px);
+    flex: 0 0 auto;
   }
 
   .article-thumbnail-row {
