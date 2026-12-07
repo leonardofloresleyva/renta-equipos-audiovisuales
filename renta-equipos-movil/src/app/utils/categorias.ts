@@ -9,3 +9,5 @@ export const CATEGORIAS = [
   'Pantallas',
   'Escenarios',
 ] as const;
+
+export type Categoria = (typeof CATEGORIAS)[number];
