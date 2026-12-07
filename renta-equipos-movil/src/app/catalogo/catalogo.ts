@@ -1,5 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -27,8 +26,8 @@ import {
 import { API_URL } from '../config';
 import { Sesion } from '../auth/sesion';
 import type { Articulo } from '../model/articulo';
-import type { FiltrosCatalogo } from '../model/filtro-catalogo';
-import { CatalogoApi } from '../services/catalogo-api';
+import type { EstadoArticuloFiltro } from '../model/filtro-catalogo';
+import { CatalogoStore } from '../services/catalogo-store';
 import { CATEGORIAS } from '../utils/categorias';
 
 const validarRangoPrecio: ValidatorFn = (grupo) => {
@@ -64,8 +63,8 @@ const validarRangoPrecio: ValidatorFn = (grupo) => {
   ],
   templateUrl: './catalogo.html',
 })
-export class Catalogo {
-  private readonly catalogoApi = inject(CatalogoApi);
+export class Catalogo implements OnDestroy {
+  private readonly catalogoStore = inject(CatalogoStore);
   private readonly sesion = inject(Sesion);
   private readonly router = inject(Router);
 
@@ -74,18 +73,23 @@ export class Catalogo {
     {
       nombre: new FormControl('', { nonNullable: true }),
       categoria: new FormControl('', { nonNullable: true }),
+      estado: new FormControl<EstadoArticuloFiltro>('todos', { nonNullable: true }),
       precioMinimo: new FormControl<number | null>(null, Validators.min(0)),
       precioMaximo: new FormControl<number | null>(null, Validators.min(0)),
     },
     { validators: validarRangoPrecio },
   );
-  protected readonly articulos = signal<Articulo[]>([]);
-  protected readonly cargando = signal(true);
-  protected readonly error = signal<string | null>(null);
+  protected readonly articulos = this.catalogoStore.articulos;
+  protected readonly cargando = this.catalogoStore.cargando;
+  protected readonly error = this.catalogoStore.error;
   private readonly indicesImagenes = signal<Record<number, number>>({});
 
   constructor() {
-    this.cargarArticulos();
+    void this.catalogoStore.cargar(this.filtros.getRawValue());
+  }
+
+  ngOnDestroy(): void {
+    this.catalogoStore.invalidar();
   }
 
   protected async cerrarSesion(): Promise<void> {
@@ -99,40 +103,56 @@ export class Catalogo {
       return;
     }
 
-    this.cargarArticulos();
+    void this.catalogoStore.recargar(this.filtros.getRawValue());
   }
 
   protected limpiarFiltros(): void {
     this.filtros.reset({
       nombre: '',
       categoria: '',
+      estado: 'todos',
       precioMinimo: null,
       precioMaximo: null,
     });
-    this.cargarArticulos();
+    void this.catalogoStore.recargar(this.filtros.getRawValue());
   }
 
   protected reintentar(): void {
-    this.cargarArticulos();
+    void this.catalogoStore.recargar(this.filtros.getRawValue());
   }
 
   protected indiceImagen(articuloId: number): number {
     return this.indicesImagenes()[articuloId] ?? 0;
   }
 
-  protected cambiarImagen(articulo: Articulo, direccion: -1 | 1): void {
+  protected cambiarImagen(articulo: Articulo, direccion: -1 | 1, carrusel: HTMLElement): void {
     const cantidadImagenes = articulo.fotografiasUrl.length;
     if (cantidadImagenes < 2) {
       return;
     }
 
+    const nuevoIndice =
+      (this.indiceImagen(articulo.id) + direccion + cantidadImagenes) % cantidadImagenes;
     this.indicesImagenes.update((indices) => {
-      const indiceActual = indices[articulo.id] ?? 0;
       return {
         ...indices,
-        [articulo.id]: (indiceActual + direccion + cantidadImagenes) % cantidadImagenes,
+        [articulo.id]: nuevoIndice,
       };
     });
+    carrusel.scrollTo({ left: nuevoIndice * carrusel.clientWidth, behavior: 'smooth' });
+  }
+
+  protected actualizarIndiceImagen(articulo: Articulo, event: Event): void {
+    const carrusel = event.currentTarget;
+    if (!(carrusel instanceof HTMLElement) || carrusel.clientWidth === 0) return;
+
+    const indice = Math.round(carrusel.scrollLeft / carrusel.clientWidth);
+    const ultimoIndice = articulo.fotografiasUrl.length - 1;
+    const indiceSeguro = Math.max(0, Math.min(indice, ultimoIndice));
+    this.indicesImagenes.update((indices) => ({
+      ...indices,
+      [articulo.id]: indiceSeguro,
+    }));
   }
 
   protected urlFotografia(url: string): string {
@@ -147,33 +167,4 @@ export class Catalogo {
     }).format(precio);
   }
 
-  private cargarArticulos(): void {
-    this.cargando.set(true);
-    this.error.set(null);
-
-    const filtros: FiltrosCatalogo = this.filtros.getRawValue();
-    this.catalogoApi.listar(filtros).subscribe({
-      next: (articulos) => {
-        this.articulos.set(articulos);
-        this.cargando.set(false);
-      },
-      error: (error: unknown) => {
-        this.articulos.set([]);
-        this.error.set(this.mensajeDeError(error));
-        this.cargando.set(false);
-      },
-    });
-  }
-
-  private mensajeDeError(error: unknown): string {
-    if (error instanceof HttpErrorResponse && error.status === 0) {
-      return 'No se pudo conectar con la API. Verifica que esté ejecutándose y vuelve a intentar.';
-    }
-
-    if (error instanceof HttpErrorResponse) {
-      return `La API respondió con un error (${error.status}). Vuelve a intentar.`;
-    }
-
-    return 'Ocurrió un error inesperado al cargar el catálogo. Vuelve a intentar.';
-  }
 }

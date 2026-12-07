@@ -1,9 +1,12 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Router, RouterLink } from "@angular/router";
+import { Router } from "@angular/router";
 import { CameraErrorCode } from "@capacitor/camera";
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import {
+    IonBackButton,
     IonButton,
+    IonButtons,
     IonContent,
     IonHeader,
     IonInput,
@@ -17,6 +20,7 @@ import {
 import { defer, finalize } from "rxjs";
 import { Categoria } from "../utils/categorias";
 import { CrearArticuloApi } from "../services/crear-articulo.api";
+import { CatalogoStore } from "../services/catalogo-store";
 import { HttpErrorResponse } from "@angular/common/http";
 import { mensajesDelCuerpo, mensajeDeApi } from "../services/errores";
 import { Foto } from "../services/foto";
@@ -29,8 +33,9 @@ type ImagenArticulo = {
 @Component({
     imports: [
         ReactiveFormsModule,
-        RouterLink,
+        IonBackButton,
         IonButton,
+        IonButtons,
         IonContent,
         IonHeader,
         IonInput,
@@ -62,6 +67,7 @@ export class CrearArticulo {
     });
 
     private readonly api = inject(CrearArticuloApi);
+    private readonly catalogoStore = inject(CatalogoStore);
     private readonly foto = inject(Foto);
     private readonly router = inject(Router);
 
@@ -212,6 +218,8 @@ export class CrearArticulo {
         )).pipe(finalize(() => this.guardando.set(false))).subscribe({
             next: () => {
                 this.guardadoExitoso.set(true);
+                Haptics.impact({ style: ImpactStyle.Medium}); // Pequeña vibración del teléfono
+                void this.catalogoStore.recargar({ estado: 'todos' });
                 void this.router.navigateByUrl('/catalogo').then((navegado) => {
                     if (!navegado) {
                         this.erroresServidor.set(['El artículo se guardó, pero no se pudo volver al catálogo.']);

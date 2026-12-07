@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
   IonContent,
@@ -39,6 +39,9 @@ export class Login {
     correo: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  protected readonly vencio = inject(ActivatedRoute).snapshot.queryParamMap.get("motivo") === "expired";
+
   protected readonly enviando = signal(false);
   protected readonly problema = signal<string | null>(null);
 

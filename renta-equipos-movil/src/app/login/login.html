@@ -10,6 +10,10 @@
       <h1>Acceso al inventario</h1>
       <p>Inicia sesión con una cuenta de administrador.</p>
 
+      @if (vencio) {
+        <ion-note color="danger" role="alert">Tu sesión ha expirado. Vuelve a ingresar para continuar.</ion-note>
+      }
+
       @if (problema(); as mensaje) {
         <ion-note color="danger" role="alert">{{ mensaje }}</ion-note>
       }

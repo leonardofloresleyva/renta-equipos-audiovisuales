@@ -101,6 +101,19 @@
                 </ion-select>
               </ion-item>
 
+              <ion-item lines="none" class="category-filter">
+                <ion-select
+                  label="Estado"
+                  label-placement="stacked"
+                  formControlName="estado"
+                  interface="popover"
+                >
+                  <ion-select-option value="todos">Todos</ion-select-option>
+                  <ion-select-option value="activos">Activos</ion-select-option>
+                  <ion-select-option value="inactivos">Inactivos</ion-select-option>
+                </ion-select>
+              </ion-item>
+
               <div class="filter-actions">
                 <ion-button type="button" fill="clear" (click)="limpiarFiltros()">
                   Limpiar
@@ -150,18 +163,33 @@
                     [attr.data-image-index]="indiceImagen(articulo.id)"
                   >
                     <span class="catalog-category-tag">{{ articulo.categoria }}</span>
+                    <span class="catalog-status-badge" [class.is-inactive]="!articulo.activo">
+                      {{ articulo.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
                     @if (articulo.fotografiasUrl.length > 0) {
-                      <img
-                        class="catalog-product-image"
-                        [src]="urlFotografia(articulo.fotografiasUrl[indiceImagen(articulo.id)])"
-                        [alt]="'Fotografía de ' + articulo.nombre"
-                      />
+                      <a
+                        #carrusel
+                        class="catalog-image-carousel"
+                        [routerLink]="['/articulos', articulo.id]"
+                        [attr.aria-label]="'Abrir detalle de ' + articulo.nombre + '. Desliza para recorrer sus fotografías.'"
+                        (scroll)="actualizarIndiceImagen(articulo, $event)"
+                      >
+                        @for (fotografia of articulo.fotografiasUrl; track $index; let indice = $index) {
+                          <img
+                            class="catalog-product-image"
+                            [src]="urlFotografia(fotografia)"
+                            [alt]="'Fotografía ' + (indice + 1) + ' de ' + articulo.nombre"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        }
+                      </a>
                       @if (articulo.fotografiasUrl.length > 1) {
                         <div class="catalog-image-controls">
                           <button
                             type="button"
                             [attr.aria-label]="'Imagen anterior de ' + articulo.nombre"
-                            (click)="cambiarImagen(articulo, -1)"
+                            (click)="cambiarImagen(articulo, -1, carrusel)"
                           >
                             <svg viewBox="0 0 16 16" aria-hidden="true">
                               <path d="m10 3-5 5 5 5" />
@@ -170,7 +198,7 @@
                           <button
                             type="button"
                             [attr.aria-label]="'Imagen siguiente de ' + articulo.nombre"
-                            (click)="cambiarImagen(articulo, 1)"
+                            (click)="cambiarImagen(articulo, 1, carrusel)"
                           >
                             <svg viewBox="0 0 16 16" aria-hidden="true">
                               <path d="m6 3 5 5-5 5" />
@@ -209,6 +237,13 @@
                       </span>
                     </div>
                   </div>
+                  <a
+                    class="catalog-card-link"
+                    [routerLink]="['/articulos', articulo.id]"
+                    [attr.aria-label]="'Abrir detalle de ' + articulo.nombre"
+                  >
+                    <span class="sr-only">Abrir detalle de {{ articulo.nombre }}</span>
+                  </a>
                 </ion-card>
               }
             </div>

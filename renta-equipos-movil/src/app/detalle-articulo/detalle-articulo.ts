@@ -37,6 +37,7 @@ import { CatalogoApi } from '../services/catalogo-api';
 import { mensajeDeApi, mensajesDelCuerpo } from '../services/errores';
 import { Foto } from '../services/foto';
 import { CATEGORIAS, type Categoria } from '../utils/categorias';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 type ImagenNueva = { webPath: string; archivo: Blob };
 
@@ -162,6 +163,11 @@ export class DetalleArticulo {
     },
     { validators: validarRangoMantenimiento },
   );
+
+  protected claseActivo(): string {
+    const claseCancelar = 'danger-button';
+    return !this.articulo()?.activo ? 'activate-button' : claseCancelar;
+  }
 
   constructor() {
     this.formularioEdicion.disable({ emitEvent: false });
@@ -450,7 +456,7 @@ export class DetalleArticulo {
           precioPorDia: datos.precioPorDia.toString(),
         },
         this.fotosExistentes(),
-        this.nuevasImagenes().map((imagen) => imagen.archivo),
+        this.nuevasImagenes().map((imagen) => imagen.archivo)
       )
       .pipe(finalize(() => this.guardandoEdicion.set(false)))
       .subscribe({
@@ -459,10 +465,12 @@ export class DetalleArticulo {
           this.modoEdicion.set(false);
           this.formularioEdicion.disable({ emitEvent: false });
           this.mensajeAccion.set('Los cambios se guardaron correctamente.');
+          this.vibracion();
           this.nuevasImagenes.set([]);
           this.fotosExistentes.set([]);
           this.indiceImagenActual.set(0);
           this.cargarMantenimientos(actualizado.id);
+          
         },
         error: (error: HttpErrorResponse) => {
           const mensajes = error.status === 400 ? mensajesDelCuerpo(error.error) : [];
@@ -502,6 +510,7 @@ export class DetalleArticulo {
         this.mensajeAccion.set(
           activando ? 'El artículo se reactivó correctamente.' : 'El artículo se desactivó correctamente.',
         );
+        this.vibracion();
       },
       error: (error: unknown) => {
         this.errorEstado.set(mensajeDeApi(error));
@@ -570,6 +579,7 @@ export class DetalleArticulo {
           this.guardandoAjuste.set(false);
           this.mostrarModalAjuste.set(false);
           this.mensajeAccion.set('El ajuste se registró correctamente y se actualizaron las existencias.');
+          this.vibracion();
           this.recargarArticulo();
         },
         error: (error: unknown) => {
@@ -607,6 +617,7 @@ export class DetalleArticulo {
           this.guardandoMantenimiento.set(false);
           this.mostrarModalMantenimiento.set(false);
           this.mensajeAccion.set('El mantenimiento se registró correctamente.');
+          this.vibracion();
           this.recargarArticulo();
         },
         error: (error: unknown) => {
@@ -647,5 +658,9 @@ export class DetalleArticulo {
           await alerta.present();
         });
     });
+  }
+
+  private async vibracion(): Promise<void> {
+    return Haptics.impact({ style: ImpactStyle.Medium });
   }
 }

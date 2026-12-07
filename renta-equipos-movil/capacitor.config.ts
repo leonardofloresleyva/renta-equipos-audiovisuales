@@ -7,13 +7,20 @@ const config: CapacitorConfig = {
   plugins: {
     CapacitorHttp: {
       enabled: true, // Evita problemas con CORS por uso de HTTP Client
-    }
+    },
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 3000,
+      backgroundColor: '#111827',
+
+    },
   },
   server: {
     cleartext: true, // Permite realizar peticiones HTTP (Android y iOS las bloquean por defecto)
+    androidScheme: 'http'
   },
   android: {
-    allowMixedContent: true,
+    allowMixedContent: true
   }
 };
 

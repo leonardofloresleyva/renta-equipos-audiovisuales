@@ -4,6 +4,7 @@
 
 ion-content {
   --background: #f7f8fb;
+  --padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 ion-toolbar {
@@ -115,6 +116,26 @@ ion-title {
   margin: 0;
 }
 
+.danger-button {
+  --background: #b42318;
+  --border-color: #b42318;
+  --border-radius: 8px;
+  --border-style: solid;
+  --border-width: 1px;
+  --color: #fff;
+  margin: 0;
+}
+
+.activate-button {
+  --background: #0f7914;
+  --border-color: #0f7914;
+  --border-radius: 8px;
+  --border-style: solid;
+  --border-width: 1px;
+  --color: #fff;
+  margin: 0;
+}
+
 .secondary-button {
   --background: #fff;
   --border-color: #d8dee8;
@@ -122,6 +143,7 @@ ion-title {
   --border-style: solid;
   --border-width: 1px;
   --color: #354156;
+  width: 100%;
   margin: 0;
 }
 
@@ -425,9 +447,13 @@ ion-button[disabled] {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 440px) {
   .detail-title-row h1 {
     font-size: 22px;
+  }
+
+  .primary-button, .danger-button, .secondary-button, .activate-button {
+    width: 100%;
   }
 
   .detail-form-actions {

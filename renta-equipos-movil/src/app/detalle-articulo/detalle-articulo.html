@@ -45,7 +45,7 @@
             </ion-button>
           }
           <ion-button
-            class="secondary-button"
+            [className]="claseActivo()"
             type="button"
             [disabled]="cambiandoEstado() || modoEdicion()"
             (click)="cambiarEstado(articuloActual)"
@@ -177,16 +177,6 @@
           </div>
 
           <div class="form-field">
-            <ion-input
-              label="Identificador"
-              label-placement="stacked"
-              type="text"
-              [value]="articuloActual.id"
-              [disabled]="true"
-            />
-          </div>
-
-          <div class="form-field">
             @if (modoEdicion()) {
               <ion-select
                 label="Categoría"
@@ -259,13 +249,13 @@
             </div>
             <div class="stock-actions">
               <ion-button
-                class="secondary-button"
+                class="primary-button"
                 type="button"
                 [disabled]="modoEdicion()"
                 (click)="abrirModalAjuste()"
               >Ajustar existencias</ion-button>
               <ion-button
-                class="secondary-button"
+                class="primary-button"
                 type="button"
                 [disabled]="modoEdicion()"
                 (click)="abrirModalMantenimiento()"
