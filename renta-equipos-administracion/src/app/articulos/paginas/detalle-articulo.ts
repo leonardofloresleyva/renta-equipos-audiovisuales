@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,10 +7,11 @@ import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, 
 import type { Articulo } from '../../model/articulo';
 import type { MotivoAjusteExistencia } from '../../model/ajuste-existencia';
 import type { Mantenimiento, MotivoMantenimiento } from '../../model/mantenimiento';
-import { API_URL } from '../../config';
+import { API_URL, MAX_IMG_SIZE_B } from '../../config';
 import { Catalogo } from '../../services/catalogo';
 import { CatalogoApi } from '../../services/catalogo-api';
-import { mensajeDeApi } from '../../services/errores';
+import { mensajeDeApi, mensajesDelCuerpo } from '../../services/errores';
+import { CATEGORIAS, type Categoria } from '../../utils/categorias';
 
 interface ResultadoDetalle {
   articulo: Articulo | null;
@@ -60,6 +61,7 @@ export class DetalleArticulo {
   private readonly catalogo = inject(Catalogo);
   private readonly reintentos = new BehaviorSubject(0);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly resultado = toSignal(
     combineLatest([
@@ -160,7 +162,10 @@ export class DetalleArticulo {
     },
   );
 
-  protected readonly articulo = computed(() => this.resultado().articulo);
+  protected readonly articuloActualizado = signal<Articulo | null>(null);
+  protected readonly articulo = computed(
+    () => this.articuloActualizado() ?? this.resultado().articulo,
+  );
   protected readonly cargando = computed(() => this.resultado().cargando);
   protected readonly error = computed(() => this.resultado().error);
   protected readonly noEncontrado = computed(() => this.resultado().noEncontrado);
@@ -179,6 +184,23 @@ export class DetalleArticulo {
   protected readonly errorEstado = signal<string | null>(null);
   protected readonly fechaMinimaMantenimiento = obtenerFechaMinimaMantenimiento();
 
+  protected readonly categorias = CATEGORIAS;
+  protected readonly modoEdicion = signal(false);
+  protected readonly guardandoEdicion = signal(false);
+  protected readonly erroresEdicion = signal<string[]>([]);
+  protected readonly erroresImagenes = signal<string[]>([]);
+  protected readonly intentoGuardarEdicion = signal(false);
+  protected readonly fotosExistentes = signal<string[]>([]);
+  protected readonly nuevasImagenes = signal(new Map<string, File>());
+  protected readonly fotoSeleccionada = signal<string | null>(null);
+  protected readonly nuevasParaVista = computed(() =>
+    Array.from(this.nuevasImagenes(), ([url, archivo]) => ({ url, archivo })),
+  );
+  protected readonly totalFotos = computed(
+    () => this.fotosExistentes().length + this.nuevasImagenes().size,
+  );
+  protected readonly puedeAgregarFoto = computed(() => this.totalFotos() < 5);
+
   protected readonly formularioAjuste = this.formBuilder.nonNullable.group({
     esIncremento: [true],
     cantidad: [1, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]],
@@ -195,13 +217,44 @@ export class DetalleArticulo {
     { validators: validarRangoMantenimiento },
   );
 
+  protected readonly formularioEdicion = this.formBuilder.nonNullable.group({
+    nombre: ['', [Validators.required, Validators.maxLength(200)]],
+    categoria: ['Cámaras' as Categoria, Validators.required],
+    precioPorDia: [0, [Validators.required, Validators.min(0)]],
+    descripcion: ['', [Validators.required, Validators.maxLength(2000)]],
+  });
+
   constructor() {
+    this.formularioEdicion.disable({ emitEvent: false });
+
     this.formularioAjuste.controls.esIncremento.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((esIncremento) => {
         this.formularioAjuste.controls.motivo.setValue(esIncremento ? 'adquisicion' : 'perdida');
         this.formularioAjuste.controls.motivo.markAsUntouched();
       });
+
+    effect(() => {
+      const articulo = this.articulo();
+      const editando = this.modoEdicion();
+      if (!articulo || editando) return;
+      this.formularioEdicion.reset(
+        {
+          nombre: articulo.nombre,
+          categoria: articulo.categoria as Categoria,
+          precioPorDia: articulo.precioPorDia,
+          descripcion: articulo.descripcion,
+        },
+        { emitEvent: false },
+      );
+      this.formularioEdicion.disable({ emitEvent: false });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      for (const url of this.nuevasImagenes().keys()) {
+        URL.revokeObjectURL(url);
+      }
+    });
   }
 
   protected cambiarImagen(indice: number): void {
@@ -216,7 +269,195 @@ export class DetalleArticulo {
   }
 
   protected reintentar(): void {
+    this.articuloActualizado.set(null);
     this.reintentos.next(this.reintentos.value + 1);
+  }
+
+  protected entrarEdicion(): void {
+    const articulo = this.articulo();
+    if (!articulo) return;
+
+    this.mostrarModalAjuste.set(false);
+    this.mostrarModalMantenimiento.set(false);
+    this.mensajeAccion.set(null);
+    this.errorEstado.set(null);
+    this.erroresEdicion.set([]);
+    this.erroresImagenes.set([]);
+    this.intentoGuardarEdicion.set(false);
+
+    this.formularioEdicion.reset({
+      nombre: articulo.nombre,
+      categoria: articulo.categoria as Categoria,
+      precioPorDia: articulo.precioPorDia,
+      descripcion: articulo.descripcion,
+    });
+    this.formularioEdicion.enable({ emitEvent: false });
+    this.formularioEdicion.markAsPristine();
+
+    this.fotosExistentes.set([...articulo.fotografiasUrl]);
+    this.nuevasImagenes.set(new Map());
+    this.fotoSeleccionada.set(articulo.fotografiasUrl[0] ?? null);
+
+    this.modoEdicion.set(true);
+  }
+
+  protected cancelarEdicion(): void {
+    if (this.hayCambios() && !confirm('Hay cambios sin guardar. ¿Descartarlos?')) {
+      return;
+    }
+
+    for (const url of this.nuevasImagenes().keys()) {
+      URL.revokeObjectURL(url);
+    }
+    this.nuevasImagenes.set(new Map());
+    this.erroresEdicion.set([]);
+    this.erroresImagenes.set([]);
+    this.intentoGuardarEdicion.set(false);
+
+    this.modoEdicion.set(false);
+    this.formularioEdicion.disable({ emitEvent: false });
+
+    const articulo = this.articulo();
+    this.fotosExistentes.set(articulo ? [...articulo.fotografiasUrl] : []);
+    this.fotoSeleccionada.set(articulo?.fotografiasUrl[0] ?? null);
+    this.indiceImagen.set(0);
+  }
+
+  protected hayCambios(): boolean {
+    return this.formularioEdicion.dirty;
+  }
+
+  puedeSalir(): boolean {
+    return !this.modoEdicion() || !this.hayCambios();
+  }
+
+  protected seleccionarFoto(url: string): void {
+    if (this.modoEdicion()) {
+      this.fotoSeleccionada.set(url);
+    }
+  }
+
+  private seleccionarSiguiente(): void {
+    this.fotoSeleccionada.set(
+      this.fotosExistentes()[0] ?? this.nuevasImagenes().keys().next().value ?? null,
+    );
+  }
+
+  protected onFileSelected(evento: Event): void {
+    if (!this.modoEdicion()) return;
+
+    const input = evento.target as HTMLInputElement;
+    const imagen = input.files?.[0];
+    input.value = '';
+
+    if (!imagen) return;
+
+    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!tiposPermitidos.includes(imagen.type)) {
+      this.erroresImagenes.set(['La imagen debe ser JPEG, PNG o WebP.']);
+      return;
+    }
+
+    if (imagen.size > MAX_IMG_SIZE_B) {
+      this.erroresImagenes.set(['Cada imagen debe pesar como máximo 5 MB.']);
+      return;
+    }
+
+    if (!this.puedeAgregarFoto()) {
+      this.erroresImagenes.set(['Puedes tener hasta máximo 5 imágenes.']);
+      return;
+    }
+
+    const url = URL.createObjectURL(imagen);
+    const siguientes = new Map(this.nuevasImagenes());
+    siguientes.set(url, imagen);
+    this.nuevasImagenes.set(siguientes);
+    this.fotoSeleccionada.set(url);
+    this.formularioEdicion.markAsDirty();
+    this.erroresImagenes.set([]);
+  }
+
+  protected quitarNueva(url: string): void {
+    if (!this.modoEdicion()) return;
+
+    const actuales = this.nuevasImagenes();
+    if (!actuales.has(url)) return;
+
+    const siguientes = new Map(actuales);
+    siguientes.delete(url);
+    this.nuevasImagenes.set(siguientes);
+    URL.revokeObjectURL(url);
+    if (this.fotoSeleccionada() === url) this.seleccionarSiguiente();
+    this.formularioEdicion.markAsDirty();
+  }
+
+  protected quitarExistente(url: string): void {
+    if (!this.modoEdicion()) return;
+
+    this.fotosExistentes.update((lista) => lista.filter((foto) => foto !== url));
+    if (this.fotoSeleccionada() === url) this.seleccionarSiguiente();
+    this.formularioEdicion.markAsDirty();
+  }
+
+  protected guardarEdicion(): void {
+    const articulo = this.articulo();
+    if (!articulo || !this.modoEdicion()) return;
+
+    this.intentoGuardarEdicion.set(true);
+
+    if (this.totalFotos() === 0) {
+      this.erroresImagenes.set(['Conserva o agrega al menos una imagen.']);
+      return;
+    }
+
+    this.erroresImagenes.set([]);
+    if (this.formularioEdicion.invalid) {
+      this.formularioEdicion.markAllAsTouched();
+      return;
+    }
+
+    if (this.guardandoEdicion()) return;
+
+    this.guardandoEdicion.set(true);
+    this.erroresEdicion.set([]);
+
+    const datos = this.formularioEdicion.getRawValue();
+
+    this.catalogoApi
+      .actualizar(
+        articulo.id,
+        {
+          nombre: datos.nombre,
+          categoria: datos.categoria,
+          descripcion: datos.descripcion,
+          precioPorDia: datos.precioPorDia.toString(),
+        },
+        this.fotosExistentes(),
+        [...this.nuevasImagenes().values()],
+      )
+      .subscribe({
+        next: (actualizado) => {
+          this.guardandoEdicion.set(false);
+          this.articuloActualizado.set(actualizado);
+          this.modoEdicion.set(false);
+          this.formularioEdicion.disable({ emitEvent: false });
+          this.mensajeAccion.set('Los cambios se guardaron correctamente.');
+          this.catalogo.recargar();
+
+          for (const url of this.nuevasImagenes().keys()) {
+            URL.revokeObjectURL(url);
+          }
+          this.nuevasImagenes.set(new Map());
+          this.fotosExistentes.set([...actualizado.fotografiasUrl]);
+          this.fotoSeleccionada.set(actualizado.fotografiasUrl[0] ?? null);
+          this.indiceImagen.set(0);
+        },
+        error: (error: HttpErrorResponse) => {
+          const mensajes = error.status === 400 ? mensajesDelCuerpo(error.error) : [];
+          this.erroresEdicion.set(mensajes.length ? mensajes : [mensajeDeApi(error)]);
+          this.guardandoEdicion.set(false);
+        },
+      });
   }
 
   protected cambiarEstado(articulo: Articulo): void {
