@@ -207,6 +207,8 @@ export interface BitacoraReserva {
   fechaHoraRecolectada?: Date; // DATE TAMBIÉN PUEDE INCLUIR LA HORA
   fechaHoraEntregada: Date; // DATE TAMBIÉN PUEDE INCLUIR LA HORA
   montoTotalGarantia: number;
+  montoDescontadoGarantia?: number;
+  montoDevueltoGarantia?: number;
 }
 
 export type EstadoSolicitud = 'pendiente' | 'aprobada' | 'rechazada';

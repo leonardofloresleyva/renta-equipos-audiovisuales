@@ -27,7 +27,10 @@ export class DisponibilidadMemoriaRepository implements DisponibilidadRepository
     async obtenerPiezasReservadas(articuloId: number): Promise<number> {
         let piezasReservadas = 0;
         [...ARTICULOS_RESERVA.values()]
-            .filter((a) => a.articuloId === articuloId && (RESERVAS.get(a.reservaId)?.estado ?? 'apartada') === 'apartada')
+            .filter((a) => {
+                const estado = RESERVAS.get(a.reservaId)?.estado ?? 'apartada';
+                return a.articuloId === articuloId && (estado === 'apartada' || estado === 'entregada');
+            })
             .forEach((a) => piezasReservadas += a.cantidad);
         return piezasReservadas;
     }
@@ -35,12 +38,14 @@ export class DisponibilidadMemoriaRepository implements DisponibilidadRepository
     async obtenerPiezasReservadasPeriodo(articuloId: number, fechaInicio: Date, fechaFin: Date): Promise<number> {
         let piezasReservadas = 0;
         const reservados = [...ARTICULOS_RESERVA.values()]
-            .filter((a) => a.articuloId === articuloId &&
-                (RESERVAS.get(a.reservaId)?.estado ?? 'apartada') === 'apartada' &&
-                (
-                    ((RESERVAS.get(a.reservaId)?.fechaEntrega ?? new Date()) <= fechaFin) &&
-                    ((RESERVAS.get(a.reservaId)?.fechaEntrega ?? new Date()) >= fechaInicio)
-                ));
+            .filter((a) => {
+                const reserva = RESERVAS.get(a.reservaId);
+                const estado = reserva?.estado ?? 'apartada';
+                return a.articuloId === articuloId &&
+                    (estado === 'apartada' || estado === 'entregada') &&
+                    (reserva?.fechaEntrega ?? new Date()) <= fechaFin &&
+                    (reserva?.fechaRecoleccion ?? new Date()) >= fechaInicio;
+            });
         reservados.forEach((a) => piezasReservadas += a.cantidad);
         return piezasReservadas;
     }

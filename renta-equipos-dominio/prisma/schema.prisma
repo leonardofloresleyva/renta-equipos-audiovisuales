@@ -160,6 +160,8 @@ model BitacoraReserva {
   fechaHoraRecolectada DateTime?
   fechaHoraEntregada   DateTime
   montoTotalGarantia   Float
+  montoDescontadoGarantia Float?
+  montoDevueltoGarantia   Float?
 
   reservaId Int     @unique
   reserva   Reserva @relation(fields: [reservaId], references: [id])

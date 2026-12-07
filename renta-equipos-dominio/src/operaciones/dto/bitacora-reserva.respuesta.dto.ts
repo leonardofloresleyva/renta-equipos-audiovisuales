@@ -6,6 +6,8 @@ export interface BitacoraReservaRespuestaDto {
   fechaHoraEntregada: Date;
   fechaHoraRecolectada?: Date;
   montoTotalGarantía: number;
+  montoDescontadoGarantia?: number;
+  montoDevueltoGarantia?: number;
 }
 
 export function aBitacoraReservaDto(
@@ -17,6 +19,8 @@ export function aBitacoraReservaDto(
     fechaHoraEntregada: bitacora.fechaHoraEntregada,
     ...(bitacora.fechaHoraRecolectada && {
       fechaHoraRecolectada: bitacora.fechaHoraRecolectada,
+      montoDescontadoGarantia: bitacora.montoDescontadoGarantia ?? 0,
+      montoDevueltoGarantia: bitacora.montoDevueltoGarantia ?? bitacora.montoTotalGarantia,
     }),
     montoTotalGarantía: bitacora.montoTotalGarantia,
   };
