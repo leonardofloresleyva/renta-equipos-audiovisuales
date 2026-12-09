@@ -4,8 +4,9 @@ import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '../src/generado/prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { readdir, unlink } from 'node:fs/promises';
+import { basename, join, resolve } from 'node:path';
 import { nuevoFolio, Rol } from 'src/dominio/entidades';
-
 
 const u = new URL(process.env.DATABASE_URL!);
 const adapter = new PrismaMariaDb({
@@ -331,6 +332,28 @@ async function main() {
             },
         });
     });
+
+    await eliminarImagenes();
+}
+
+async function eliminarImagenes() {
+    const directorioImagenes = resolve(process.cwd(), 'public', 'img');
+    const nombresSembrados = new Set(
+        articulosDePrueba.flatMap(({ fotografiasUrl }) =>
+            fotografiasUrl.map((url) => basename(url)),
+        ),
+    );
+    const archivos = await readdir(directorioImagenes, { withFileTypes: true });
+
+    for (const archivo of archivos) {
+        if (
+            archivo.isFile() &&
+            /\.(?:jpe?g|png|webp)$/i.test(archivo.name) &&
+            !nombresSembrados.has(archivo.name)
+        ) {
+            await unlink(join(directorioImagenes, archivo.name));
+        }
+    }
 }
 
 main()
