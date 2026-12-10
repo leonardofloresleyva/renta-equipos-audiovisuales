@@ -1,0 +1,301 @@
+<main class="page-content summary-screen" id="resumen">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">PANEL DE CONTROL</p>
+        <h1 id="page-title">Resumen</h1>
+        <p class="page-description">Una mirada clara al estado de tu negocio.</p>
+      </div>
+      <div class="updated-label">
+        <span class="live-dot" aria-hidden="true"></span>
+        Datos del sistema
+      </div>
+    </section>
+
+    <div class="overview-grid">
+      <section class="inventory-column" aria-label="Estado de inventario y entregas">
+        <div class="small-kpis">
+          <!-- KPI de entregas del días -->
+          <article class="metric-card delivery-card">
+            <div class="metric-topline">
+              <span class="metric-icon delivery-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" />
+                  <circle cx="7.5" cy="19" r="1.5" />
+                  <circle cx="17.5" cy="19" r="1.5" />
+                  <path d="M6 10h5M6 13h3" />
+                </svg>
+              </span>
+              <span class="metric-caption">HOY</span>
+            </div>
+            <p class="metric-label">Entregas del día</p>
+            @let entregas = entregasDelDia();
+            @switch (entregas.estado) {
+              @case ('cargando') {
+                <p class="data-state" role="status">Cargando entregas…</p>
+              }
+              @case ('error') {
+                <div class="data-error" role="alert">
+                  <p>{{ entregas.mensaje }}</p>
+                  <button type="button" class="retry-button" (click)="reintentarEntregas()">Reintentar</button>
+                </div>
+              }
+              @case ('listo') {
+                <div class="metric-value">{{ entregas.datos }}</div>
+                <p class="metric-note">
+                  {{ entregas.datos === 0 ? 'No hay entregas para hoy' : 'Equipos listos para entregar' }}
+                </p>
+              }
+            }
+          </article>
+
+          <!-- KPI de recolecciones pendientes -->
+          <article class="metric-card claims-card">
+            <div class="metric-topline">
+              <span class="metric-icon claims-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3 21 19H3L12 3Z" />
+                  <path d="M12 9v4M12 16h.01" />
+                </svg>
+              </span>
+              <span class="metric-caption">POR ATENDER</span>
+            </div>
+            <p class="metric-label">Recolecciones pendientes</p>
+            @let recolecciones = recoleccionesPendientes();
+            @switch (recolecciones.estado) {
+              @case ('cargando') {
+                <p class="data-state" role="status">Cargando recolecciones…</p>
+              }
+              @case ('error') {
+                <div class="data-error" role="alert">
+                  <p>{{ recolecciones.mensaje }}</p>
+                  <button type="button" class="retry-button" (click)="reintentarRecolecciones()">Reintentar</button>
+                </div>
+              }
+              @case ('listo') {
+                <div class="metric-value">{{ recolecciones.datos }}</div>
+                <p class="metric-note">
+                  {{ recolecciones.datos === 0 ? 'No hay recolecciones pendientes' : 'Reservas por recoger' }}
+                </p>
+              }
+            }
+          </article>
+        </div>
+
+        <!-- Lista de piezas fuera de servicio -->
+        <article class="panel maintenance-panel">
+          <!--Título y descripción -->
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">INVENTARIO</p>
+              <h2>Piezas fuera de servicio</h2>
+            </div>
+            @let mantenimiento = piezasFueraDeServicio();
+            @if (mantenimiento.estado === 'listo') {
+              <span class="count-badge">{{ mantenimiento.datos.length }} artículos</span>
+            }
+          </div>
+
+          <p class="maintenance-description">
+            Artículos que requieren mantenimiento y no están disponibles para renta.
+          </p>
+
+          <!-- Lista -->
+          @switch (mantenimiento.estado) {
+            @case ('cargando') {
+              <p class="data-state" role="status">Cargando inventario fuera de servicio…</p>
+            }
+            @case ('error') {
+              <div class="data-error" role="alert">
+                <p>{{ mantenimiento.mensaje }}</p>
+                <button type="button" class="retry-button" (click)="reintentarMantenimiento()">Reintentar</button>
+              </div>
+            }
+            @case ('listo') {
+              @if (mantenimiento.datos.length === 0) {
+                <p class="empty-state">No hay piezas fuera de servicio.</p>
+              } @else {
+                <div class="equipment-list">
+                  @for (articulo of mantenimiento.datos; track articulo.id) {
+                    <article class="equipment-card">
+                      <div class="equipment-art" aria-hidden="true">
+                        @if (articulo.fotografiaUrl) {
+                          <img [src]="urlFotografia(articulo.fotografiaUrl)" alt="" loading="lazy" />
+                        } @else {
+                          <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
+                            <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" />
+                          </svg>
+                        }
+                      </div>
+                      <div class="equipment-info">
+                        <div class="equipment-title-row">
+                          <h3>{{ articulo.nombre }}</h3>
+                        </div>
+                        <p>{{ articulo.categoria }} <span class="meta-separator">·</span> {{ articulo.cantidad }} piezas</p>
+                        
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            }
+          }
+        </article>
+      </section>
+
+      <section class="business-column" aria-label="Rendimiento del negocio">
+        <article class="panel performance-panel">
+          <div class="panel-heading performance-heading">
+            <div>
+              <p class="eyebrow">RESULTADOS DEL NEGOCIO</p>
+              <h2>Rendimiento</h2>
+            </div>
+            <span class="trend-badge">Ingresos</span>
+          </div>
+
+          <div class="period-controls">
+            <label class="period-select-wrap">
+              <span>PERÍODO</span>
+            <select
+              aria-label="Período"
+              [ngModel]="periodo()"
+              (ngModelChange)="cambiarPeriodo($event)"
+            >
+              <option [ngValue]="'semana'">Última semana</option>
+              <option [ngValue]="'mes'">Último mes</option>
+              <option [ngValue]="'anio'">Último año</option>
+              <option [ngValue]="'personalizado'">Período</option>
+              </select>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </label>
+            <div class="date-range" aria-label="Rango de fechas">
+              <label class="date-input">
+                <span class="sr-only">Fecha de inicio</span>
+              <input
+                type="date"
+                aria-label="Fecha de inicio"
+                [ngModel]="fechaInicio()"
+                (ngModelChange)="cambiarFechaInicio($event)"
+                [disabled]="periodo() !== 'personalizado'"
+                [max]="fechaFin()"
+              />
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="3" y="5" width="14" height="12" rx="2" />
+                  <path d="M6 3v4m8-4v4M3 9h14" />
+                </svg>
+              </label>
+              <span class="date-dash" aria-hidden="true">—</span>
+              <label class="date-input">
+                <span class="sr-only">Fecha de fin</span>
+                <input
+                  type="date"
+                  aria-label="Fecha de fin"
+                  [ngModel]="fechaFin()"
+                  (ngModelChange)="cambiarFechaFin($event)"
+                  [disabled]="periodo() !== 'personalizado'"
+                  [min]="fechaInicio()"
+                />
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="3" y="5" width="14" height="12" rx="2" />
+                  <path d="M6 3v4m8-4v4M3 9h14" />
+                </svg>
+              </label>
+            </div>
+          </div>
+
+          <div class="revenue-card">
+            <div class="revenue-card-top">
+              <div class="revenue-label">
+                <span class="revenue-dot" aria-hidden="true"></span>
+                Ingreso acumulado
+              </div>
+              <span class="revenue-period">{{ etiquetaPeriodo() }}</span>
+            </div>
+            @let ingresos = ingresosAcumulados();
+            @switch (ingresos.estado) {
+              @case ('cargando') {
+                <p class="data-state" role="status">Cargando ingresos…</p>
+              }
+              @case ('error') {
+                <div class="data-error" role="alert">
+                  <p>{{ ingresos.mensaje }}</p>
+                  <button type="button" class="retry-button" (click)="reintentarPeriodo()">Reintentar</button>
+                </div>
+              }
+              @case ('listo') {
+                <div class="revenue-amount">{{ formatearMoneda(ingresos.datos) }}</div>
+                <p class="revenue-bottom">
+                  {{ ingresos.datos === 0 ? 'Sin ingresos en el período seleccionado' : 'Reservas entregadas en el período seleccionado' }}
+                </p>
+              }
+            }
+          </div>
+
+        </article>
+
+        <article class="panel rentals-panel">
+          <div class="panel-heading rentals-heading">
+            <div>
+              <p class="eyebrow">LO MÁS SOLICITADO</p>
+              <h2>Artículos más rentados</h2>
+            </div>
+            <label class="rank-caption">
+              <span class="sr-only">Cantidad de artículos</span>
+              <select
+                aria-label="Cantidad de artículos más rentados"
+                [ngModel]="limiteTop()"
+                (ngModelChange)="cambiarLimiteTop($event)"
+              >
+                @for (limite of opcionesTop; track limite) {
+                  <option [ngValue]="limite">Top {{ limite }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @let rentados = articulosMasRentados();
+          @switch (rentados.estado) {
+            @case ('cargando') {
+              <p class="data-state" role="status">Cargando artículos rentados…</p>
+            }
+            @case ('error') {
+              <div class="data-error" role="alert">
+                <p>{{ rentados.mensaje }}</p>
+                <button type="button" class="retry-button" (click)="reintentarPeriodo()">Reintentar</button>
+              </div>
+            }
+            @case ('listo') {
+              @if (rentados.datos.length === 0) {
+                <p class="empty-state">No hay artículos rentados en este período.</p>
+              } @else {
+                <div class="rental-list">
+                  @for (articulo of rentados.datos; track articulo.id; let indice = $index) {
+                    <article class="rental-item">
+                      <span class="rank-number">{{ indice + 1 }}</span>
+                      <div class="rental-art">
+                        @if (articulo.fotografiaUrl) {
+                          <img [src]="urlFotografia(articulo.fotografiaUrl)" alt="" loading="lazy" />
+                        } @else {
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
+                            <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" />
+                          </svg>
+                        }
+                      </div>
+                      <div class="rental-info">
+                        <h3>{{ articulo.nombre }}</h3>
+                        <p>{{ articulo.categoria }}</p>
+                        <div class="rental-stats">
+                          <span>{{ articulo.cantidad }} piezas rentadas</span>
+                        </div>
+                      </div>
+                      <span class="rental-revenue">{{ formatearMoneda(articulo.subtotal) }}</span>
+                    </article>
+                  }
+                </div>
+              }
+            }
+          }
+        </article>
+      </section>
+    </div>
+  </main>

@@ -1,0 +1,108 @@
+<main class="page-content catalog-screen" id="articulos">
+  <section class="page-heading catalog-heading" aria-labelledby="catalog-title">
+    <div>
+      <p class="eyebrow">INVENTARIO</p>
+      <h1 id="catalog-title">Catálogo de artículos</h1>
+      <p class="page-description">Administra el equipo disponible para renta.</p>
+    </div>
+    <a class="catalog-add-button" routerLink="/articulos/crear">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+      Crear artículo
+    </a>
+  </section>
+
+  <div class="catalog-browser" [formGroup]="filtros">
+    <aside class="panel catalog-filters" aria-label="Filtros de artículos">
+      <div class="catalog-filter-heading">
+        <h2>Filtros</h2>
+        <button type="button" (click)="limpiarFiltros()">Limpiar</button>
+      </div>
+      <label class="catalog-state-filter">
+        <span>Estado</span>
+        <select formControlName="estado" aria-label="Filtrar por estado">
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </label>
+      <fieldset class="catalog-price-filter">
+        <legend>Precio por día</legend>
+        <label>
+          <span>Precio mínimo</span>
+          <input
+            type="number"
+            formControlName="precioMinimo"
+            min="0"
+            step="0.01"
+            placeholder="$ 0"
+          />
+        </label>
+        <label>
+          <span>Precio máximo</span>
+          <input
+            type="number"
+            formControlName="precioMaximo"
+            min="0"
+            step="0.01"
+            placeholder="$ 5,000"
+          />
+        </label>
+        @if (filtros.controls.precioMinimo.hasError('min') || filtros.controls.precioMaximo.hasError('min')) {
+          <small class="catalog-filter-error" role="alert">El precio debe ser igual o mayor que cero.</small>
+        }
+        @if (filtros.hasError('rangoPrecioInvalido')) {
+          <small class="catalog-filter-error" role="alert">El precio máximo debe ser mayor o igual al mínimo.</small>
+        }
+      </fieldset>
+      <fieldset class="catalog-category-filter">
+        <legend>Categoría</legend>
+        <label>
+          <input type="radio" formControlName="categoria" value="" />
+          <span>Todas</span>
+        </label>
+        @for (categoria of categorias; track categoria) {
+          <label>
+            <input type="radio" formControlName="categoria" [value]="categoria" />
+            <span>{{ categoria }}</span>
+          </label>
+        }
+      </fieldset>
+      <div class="catalog-stock-note">
+        <span class="stock-note-dot" aria-hidden="true"></span>
+        Existencias disponibles
+      </div>
+    </aside>
+
+    <section class="panel catalog-results" aria-label="Artículos del catálogo">
+      <div class="catalog-toolbar">
+        <label class="catalog-search">
+          <span class="sr-only">Buscar por nombre</span>
+          <input type="search" formControlName="nombre" placeholder="Buscar por nombre" />
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" />
+            <path d="m13 13 4 4" />
+          </svg>
+        </label>
+      </div>
+
+      <div class="catalog-cards-scroll" aria-live="polite">
+        @if (cargando()) {
+          <p class="catalog-empty-state" role="status">Cargando artículos…</p>
+        } @else if (error()) {
+          <div class="catalog-empty-state" role="alert">
+            <p>{{ error() }}</p>
+            <button class="article-primary-button" type="button" (click)="reintentar()">Reintentar</button>
+          </div>
+        } @else if (articulos().length === 0) {
+          <p class="catalog-empty-state">No se encontraron artículos con esos filtros.</p>
+        } @else {
+          <div class="catalog-card-grid">
+            @for (articulo of articulos(); track articulo.id) {
+              <app-tarjeta-articulo [articulo]="articulo" />
+            }
+          </div>
+          }
+      </div>
+    </section>
+  </div>
+</main>

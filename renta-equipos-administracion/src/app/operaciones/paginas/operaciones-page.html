@@ -1,0 +1,555 @@
+<main class="page-content operations-screen" id="operaciones">
+  <section class="page-heading operations-heading" aria-labelledby="operations-title">
+    <div>
+      <p class="eyebrow">GESTIÓN DEL NEGOCIO</p>
+      <h1 id="operations-title">Operaciones</h1>
+      <p class="page-description">
+        Selecciona una reserva para entregar el equipo o registrar su recolección.
+      </p>
+    </div>
+    <span class="article-sample-badge">Datos en vivo</span>
+  </section>
+
+  @if (success()) {
+    <p class="article-action-success" role="status">{{ success() }}</p>
+  }
+  @if (error()) {
+    <div class="catalog-empty-state" role="alert">
+      <p>{{ error() }}</p>
+      <button
+        class="article-primary-button"
+        type="button"
+        (click)="selectToday()"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <div class="operations-overview">
+    <section class="panel operations-calendar-panel" aria-labelledby="operations-calendar-title">
+      <div class="operations-calendar-heading">
+        <div>
+          <p class="eyebrow">DÍA DE OCUPACIÓN</p>
+          <h2 id="operations-calendar-title">Calendario de operaciones</h2>
+        </div>
+        <div class="operations-calendar-controls">
+          <span class="operations-calendar-selected-date">
+            {{ formatDate(occupationDate()) }}
+          </span>
+          <button type="button" class="operations-calendar-today" (click)="selectToday()">
+            Hoy
+          </button>
+          <button
+            type="button"
+            aria-label="Mes anterior"
+            (click)="navigateCalendarMonth(-1)"
+          >
+            ‹
+          </button>
+          <strong>{{ monthLabel() }}</strong>
+          <button
+            type="button"
+            aria-label="Mes siguiente"
+            (click)="navigateCalendarMonth(1)"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+      @if (calendarError()) {
+        <p class="catalog-filter-error" role="alert">{{ calendarError() }}</p>
+      }
+      <div class="operations-calendar-grid" [attr.aria-busy]="calendarLoading()">
+        @for (weekday of weekdayNames; track weekday) {
+          <span class="operations-calendar-weekday">{{ weekday }}</span>
+        }
+        @for (day of calendarDays(); track day.date) {
+          <button
+            class="operations-calendar-day"
+            type="button"
+            [class.is-outside-month]="!day.inMonth"
+            [class.is-today]="day.isToday"
+            [class.is-selected]="day.isSelected"
+            [attr.aria-pressed]="day.isSelected"
+            [attr.aria-label]="
+              formatDate(day.date) +
+              ': ' +
+              day.deliveries +
+              ' entregas, ' +
+              day.collections +
+              ' recolecciones'
+            "
+            (click)="selectCalendarDate(day.date)"
+          >
+            <span class="operations-calendar-day-number">{{ day.dayNumber }}</span>
+            @if (day.deliveries > 0 || day.collections > 0) {
+              <span class="operations-calendar-events">
+                @if (day.deliveries > 0) {
+                  <span class="calendar-delivery-count">{{ day.deliveries }} ent.</span>
+                }
+                @if (day.collections > 0) {
+                  <span class="calendar-collection-count">{{ day.collections }} rec.</span>
+                }
+              </span>
+            }
+          </button>
+        }
+      </div>
+      <div class="operations-calendar-legend" aria-label="Leyenda del calendario">
+        <span><i class="calendar-delivery-dot"></i>Entregas</span>
+        <span><i class="calendar-collection-dot"></i>Recolecciones</span>
+      </div>
+    </section>
+
+    <section class="panel operation-availability-panel" aria-labelledby="availability-title">
+      <div class="operations-calendar-heading">
+        <div>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="availability-title">Piezas libres</h2>
+        </div>
+        <span>{{ formatDate(occupationDate()) }}</span>
+      </div>
+      <p class="operations-calendar-hint">
+        Disponibles para renta durante el día seleccionado.
+      </p>
+      @if (availabilityError()) {
+        <p class="catalog-filter-error" role="alert">{{ availabilityError() }}</p>
+      }
+      <div class="operation-availability-list" [attr.aria-busy]="availabilityLoading()">
+        @if (availabilityLoading()) {
+          <p role="status">Consultando disponibilidad…</p>
+        } @else if (availableArticles().length === 0) {
+          <p>No hay artículos en el inventario.</p>
+        } @else {
+          @for (article of availableArticles(); track article.id) {
+            <div class="operation-availability-row">
+              <span>{{ article.nombre }}</span>
+              <strong>{{ article.disponibles }} <small>/ {{ article.existencias }} libres</small></strong>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="operations-board" [attr.aria-busy]="loading()">
+    <section class="panel operations-table-panel" aria-labelledby="delivery-table-title">
+      <div class="operations-table-heading">
+        <div>
+          <p class="eyebrow">SALIDA DE EQUIPO</p>
+          <h2 id="delivery-table-title">Entregas</h2>
+        </div>
+        <span>{{ deliveryReservations().length }} reservas</span>
+      </div>
+      <div
+        class="operation-table-scroll"
+        role="region"
+        aria-label="Tabla desplazable de entregas"
+        tabindex="0"
+      >
+        <table class="operations-table">
+          <thead>
+            <tr>
+              <th scope="col">Folio</th>
+              <th scope="col">Creación</th>
+              <th scope="col">Entrega</th>
+              <th scope="col">Recolección</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Renta</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              <tr>
+                <td colspan="6">Cargando entregas…</td>
+              </tr>
+            } @else if (deliveryReservations().length === 0) {
+              <tr>
+                <td colspan="6">No hay entregas para esta fecha.</td>
+              </tr>
+            } @else {
+              @for (operation of deliveryReservations(); track operation.reservation.id) {
+                <tr>
+                  <td>
+                    <a
+                      class="operation-folio-link"
+                      [attr.aria-label]="'Confirmar entrega de ' + operation.reservation.folio"
+                      routerLink="/operaciones"
+                      fragment="confirmar-entrega"
+                      (click)="selectOperation(operation, 'entrega')"
+                    >
+                      #{{ operation.reservation.folio }}
+                    </a>
+                  </td>
+                  <td>{{ formatDateTime(operation.reservation.creadoEn) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaEntrega) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaRecoleccion) }}</td>
+                  <td>{{ operation.clientName }}</td>
+                  <td class="operation-total">
+                    {{ formatCurrency(operation.reservation.montoTotal) }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel operations-table-panel" aria-labelledby="collection-table-title">
+      <div class="operations-table-heading">
+        <div>
+          <p class="eyebrow">REGRESO DE EQUIPO</p>
+          <h2 id="collection-table-title">Recolecciones</h2>
+        </div>
+        <span>{{ collectionReservations().length }} reservas</span>
+      </div>
+      <div
+        class="operation-table-scroll"
+        role="region"
+        aria-label="Tabla desplazable de recolecciones"
+        tabindex="0"
+      >
+        <table class="operations-table">
+          <thead>
+            <tr>
+              <th scope="col">Folio</th>
+              <th scope="col">Creación</th>
+              <th scope="col">Entrega</th>
+              <th scope="col">Recolección</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Renta</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              <tr>
+                <td colspan="6">Cargando recolecciones…</td>
+              </tr>
+            } @else if (collectionReservations().length === 0) {
+              <tr>
+                <td colspan="6">No hay recolecciones pendientes para esta fecha.</td>
+              </tr>
+            } @else {
+              @for (operation of collectionReservations(); track operation.reservation.id) {
+                <tr>
+                  <td>
+                    <a
+                      class="operation-folio-link"
+                      [attr.aria-label]="'Registrar recolección de ' + operation.reservation.folio"
+                      routerLink="/operaciones"
+                      fragment="confirmar-recoleccion"
+                      (click)="selectOperation(operation, 'recoleccion')"
+                    >
+                      #{{ operation.reservation.folio }}
+                    </a>
+                  </td>
+                  <td>{{ formatDateTime(operation.reservation.creadoEn) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaEntrega) }}</td>
+                  <td>{{ formatDate(operation.reservation.fechaRecoleccion) }}</td>
+                  <td>{{ operation.clientName }}</td>
+                  <td class="operation-total">
+                    {{ formatCurrency(operation.reservation.montoTotal) }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+@if (fragment() === 'confirmar-entrega' && selectedOperation(); as operation) {
+  <section
+    class="operation-modal-overlay is-open"
+    id="confirmar-entrega"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delivery-confirm-title"
+  >
+    <a
+      class="operation-modal-backdrop"
+      routerLink="/operaciones"
+      fragment="operaciones"
+      aria-label="Cerrar confirmación de entrega"
+    ></a>
+    <div class="operation-dialog delivery-confirm-dialog">
+      <a
+        class="operation-dialog-close"
+        routerLink="/operaciones"
+        fragment="operaciones"
+        aria-label="Cerrar confirmación de entrega"
+        >×</a
+      >
+      <p class="eyebrow">SALIDA DE EQUIPO</p>
+      <h2 id="delivery-confirm-title">Confirmar entrega · #{{ operation.reservation.folio }}</h2>
+      <div class="delivery-confirm-details">
+        <p
+          class="operation-date-status"
+          [class.is-blocked]="!canDeliver(operation)"
+          [class.is-late]="deliveryIsLate(operation)"
+          role="status"
+        >
+          {{ deliveryStatus(operation) }}
+        </p>
+        <div class="delivery-detail-grid">
+          <div>
+            <span>Período de renta</span
+            ><strong
+              >{{ formatDate(operation.reservation.fechaEntrega) }} —
+              {{ formatDate(operation.reservation.fechaRecoleccion) }}</strong
+            >
+          </div>
+          <div>
+            <span>Fecha de creación</span
+            ><strong>{{ formatDateTime(operation.reservation.creadoEn) }}</strong>
+          </div>
+          <div>
+            <span>Cliente</span><strong>{{ operation.clientName }}</strong>
+          </div>
+          <div>
+            <span>Dirección</span
+            ><strong
+              >{{ operation.reservation.calle }} {{ operation.reservation.numero }},
+              {{ operation.reservation.colonia }}</strong
+            >
+          </div>
+          <div>
+            <span>Renta</span
+            ><strong>{{ formatCurrency(operation.reservation.montoTotal) }}</strong>
+          </div>
+        </div>
+        <section class="collection-capture" aria-label="Artículos que se entregarán">
+          <div class="collection-capture-heading">
+            <h3>Artículos de la reserva</h3>
+            <p>
+              La entrega se registra con la hora actual. El depósito de garantía debe estar
+              confirmado.
+            </p>
+          </div>
+          @if (detailsLoading()) {
+            <p role="status">Cargando artículos…</p>
+          } @else {
+            <div class="collection-capture-list">
+              @for (item of selectedItems(); track item.id) {
+                <article class="collection-capture-item">
+                  <div class="collection-item-heading">
+                    <div>
+                      <strong>{{ item.nombre }}</strong>
+                    </div>
+                    <b>{{ item.cantidad }} piezas</b>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+      @if (detailsError()) {
+        <p class="catalog-filter-error" role="alert">{{ detailsError() }}</p>
+      }
+      <div class="operation-dialog-actions">
+        <a
+          class="operation-action-button operation-action-cancel"
+          routerLink="/operaciones"
+          fragment="operaciones"
+          >Volver</a
+        >
+        <button
+          class="operation-action-button operation-action-confirm"
+          type="button"
+          [disabled]="submitting() || detailsLoading() || selectedItems().length === 0 || !canDeliver(operation)"
+          (click)="confirmDelivery()"
+        >
+          {{ submitting() ? 'Registrando…' : 'Confirmar entrega' }}
+        </button>
+      </div>
+    </div>
+  </section>
+}
+
+@if (fragment() === 'confirmar-recoleccion' && selectedOperation(); as operation) {
+  <section
+    class="operation-modal-overlay is-open"
+    id="confirmar-recoleccion"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="collection-confirm-title"
+  >
+    <a
+      class="operation-modal-backdrop"
+      routerLink="/operaciones"
+      fragment="operaciones"
+      aria-label="Cerrar confirmación de recolección"
+    ></a>
+    <div class="operation-dialog collection-confirm-dialog">
+      <a
+        class="operation-dialog-close"
+        routerLink="/operaciones"
+        fragment="operaciones"
+        aria-label="Cerrar confirmación de recolección"
+        >×</a
+      >
+      <p class="eyebrow">REGRESO DE EQUIPO</p>
+      <h2 id="collection-confirm-title">
+        Registrar recolección · #{{ operation.reservation.folio }}
+      </h2>
+      <div class="collection-dialog-grid">
+        <aside class="collection-reservation-summary">
+          <p
+            class="operation-date-status"
+            [class.is-blocked]="!canCollect(operation)"
+            [class.is-late]="collectionIsLate(operation)"
+            [class.is-early]="collectionIsEarly(operation)"
+            role="status"
+          >
+            {{ collectionStatus(operation) }}
+          </p>
+          <div>
+            <span>Entrega realizada</span
+            ><strong>{{ operation.fechaEntregada ? formatDateTime(operation.fechaEntregada) : '—' }}</strong>
+          </div>
+          <div>
+            <span>Período</span
+            ><strong
+              >{{ formatDate(operation.reservation.fechaEntrega) }} —
+              {{ formatDate(operation.reservation.fechaRecoleccion) }}</strong
+            >
+          </div>
+          <div>
+            <span>Cliente</span><strong>{{ operation.clientName }}</strong>
+          </div>
+          <div>
+            <span>Dirección</span
+            ><strong
+              >{{ operation.reservation.calle }} {{ operation.reservation.numero }},
+              {{ operation.reservation.colonia }}</strong
+            >
+          </div>
+          <div>
+            <span>Renta</span
+            ><strong>{{ formatCurrency(operation.reservation.montoTotal) }}</strong>
+          </div>
+          <div>
+            <span>Depósito en garantía</span
+            ><strong>{{ formatCurrency(operation.montoTotalGarantia ?? 0) }}</strong>
+          </div>
+        </aside>
+        <section class="collection-capture" aria-labelledby="piece-capture-title">
+          <div class="collection-capture-heading">
+            <h3 id="piece-capture-title">Captura de piezas</h3>
+            <p>Distribuye todas las piezas entre intactas, dañadas o perdidas.</p>
+          </div>
+          @if (detailsLoading()) {
+            <p role="status">Cargando artículos…</p>
+          } @else {
+            <div
+              class="collection-capture-list"
+              role="region"
+              aria-label="Lista de piezas reservadas"
+              tabindex="0"
+            >
+              @for (item of selectedItems(); track item.id) {
+                <article class="collection-capture-item">
+                  <div class="collection-item-heading">
+                    <div>
+                      <strong>{{ item.nombre }}</strong>
+                    </div>
+                    <b>{{ item.cantidad }} piezas</b>
+                  </div>
+                  <p class="collection-item-unit-price">
+                    {{ formatCurrency(item.precioUnitario) }} por pieza / día
+                  </p>
+                  <div class="collection-piece-inputs">
+                    <label>
+                      <span>Intactas</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [max]="item.cantidad"
+                        [ngModel]="item.piezasCompletas"
+                        (ngModelChange)="updateInspection(item.id, 'piezasCompletas', $event)"
+                      />
+                    </label>
+                    <label>
+                      <span>Dañadas</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [max]="item.cantidad"
+                        [ngModel]="item.piezasDaniadas"
+                        (ngModelChange)="updateInspection(item.id, 'piezasDaniadas', $event)"
+                      />
+                    </label>
+                    <label>
+                      <span>Perdidas</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [max]="item.cantidad"
+                        [ngModel]="item.piezasFaltantes"
+                        (ngModelChange)="updateInspection(item.id, 'piezasFaltantes', $event)"
+                      />
+                    </label>
+                  </div>
+                  <p class="collection-item-deduction">
+                    Descuento estimado:
+                    <strong>{{ formatCurrency(itemDeduction(item)) }}</strong>
+                    <span>
+                      ({{ item.piezasDaniadas + item.piezasFaltantes }} piezas ×
+                      {{ formatCurrency(item.precioUnitario) }} × días de renta × 20%)
+                    </span>
+                  </p>
+                </article>
+              }
+            </div>
+          }
+          @if (!detailsLoading() && selectedItems().length > 0 && !inspectionIsComplete()) {
+            <p class="catalog-filter-error" role="alert">
+              La suma de piezas intactas, dañadas y perdidas debe coincidir con la cantidad
+              reservada.
+            </p>
+          }
+          @if (!detailsLoading() && selectedItems().length > 0) {
+            <section class="collection-deposit-calculation" aria-live="polite">
+              <div>
+                <span>Depósito original</span>
+                <strong>{{ formatCurrency(operation.montoTotalGarantia ?? 0) }}</strong>
+              </div>
+              <div>
+                <span>Descuento calculado</span>
+                <strong>{{ formatCurrency(totalDeduction()) }}</strong>
+              </div>
+              <div class="collection-deposit-refund">
+                <span>Depósito a devolver</span>
+                <strong>{{ formatCurrency(depositRefund()) }}</strong>
+              </div>
+            </section>
+          }
+        </section>
+      </div>
+      @if (detailsError()) {
+        <p class="catalog-filter-error" role="alert">{{ detailsError() }}</p>
+      }
+      <div class="operation-dialog-actions">
+        <a
+          class="operation-action-button operation-action-cancel"
+          routerLink="/operaciones"
+          fragment="operaciones"
+          >Cancelar</a
+        >
+        <button
+          class="operation-action-button operation-action-confirm"
+          type="button"
+          [disabled]="submitting() || detailsLoading() || !canCollect(operation) || !inspectionIsComplete()"
+          (click)="confirmCollection()"
+        >
+          {{ submitting() ? 'Registrando…' : 'Confirmar recolección' }}
+        </button>
+      </div>
+    </div>
+  </section>
+}

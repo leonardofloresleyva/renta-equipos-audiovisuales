@@ -1,0 +1,508 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/catalogo" />
+    </ion-buttons>
+    <ion-title>Detalle del artículo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cargando()) {
+    <div class="detail-state" role="status">
+      <ion-spinner name="crescent" />
+      <span>Cargando artículo…</span>
+    </div>
+  } @else if (noEncontrado()) {
+    <div class="detail-state" role="alert">
+      <h1>Artículo no encontrado</h1>
+      <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
+      <ion-button type="button" [routerLink]="['/catalogo']">Regresar al catálogo</ion-button>
+    </div>
+  } @else if (error(); as mensajeError) {
+    <div class="detail-state" role="alert">
+      <h1>No pudimos cargar el artículo</h1>
+      <p>{{ mensajeError }}</p>
+      <ion-button type="button" (click)="reintentar()">Reintentar</ion-button>
+    </div>
+  } @else if (articulo(); as articuloActual) {
+    <main class="detail-page">
+      <header class="detail-heading">
+        <p class="eyebrow">DETALLE DEL ARTÍCULO</p>
+        <div class="detail-title-row">
+          <h1>{{ articuloActual.nombre }}</h1>
+          <span class="status-badge" [class.is-inactive]="!articuloActual.activo">
+            {{ articuloActual.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+        <p class="detail-description">
+          Consulta las características y administra las existencias del equipo.
+        </p>
+        <div class="detail-heading-actions">
+          @if (!modoEdicion()) {
+            <ion-button class="primary-button" type="button" (click)="entrarEdicion()">
+              Editar artículo
+            </ion-button>
+          }
+          <ion-button
+            [className]="claseActivo()"
+            type="button"
+            [disabled]="cambiandoEstado() || modoEdicion()"
+            (click)="cambiarEstado(articuloActual)"
+          >
+            {{ cambiandoEstado() ? 'Guardando…' : (articuloActual.activo ? 'Desactivar artículo' : 'Activar artículo') }}
+          </ion-button>
+        </div>
+      </header>
+
+      @if (mensajeAccion()) {
+        <p class="action-success" role="status">{{ mensajeAccion() }}</p>
+      }
+
+      @if (errorEstado()) {
+        <p class="action-error" role="alert">{{ errorEstado() }}</p>
+      }
+
+      <section class="detail-panel" aria-label="Detalle del artículo">
+        <section class="image-editor" aria-label="Fotografías del artículo">
+          @if (modoEdicion()) {
+            <div
+              class="image-carousel"
+              role="region"
+              aria-label="Carrusel de fotografías; desliza para recorrer las imágenes"
+              tabindex="0"
+              (scroll)="actualizarIndiceImagen($event)"
+            >
+              @if (imagenesParaVista().length > 0) {
+                @for (imagen of imagenesParaVista(); track imagen.clave; let indice = $index) {
+                  <div class="image-slide">
+                    <img [src]="imagen.src" [alt]="'Fotografía ' + (indice + 1) + ' del artículo'" />
+                    @if (indiceImagenActual() === indice) {
+                      <ion-button
+                        class="image-delete"
+                        type="button"
+                        fill="clear"
+                        color="danger"
+                        [attr.aria-label]="'Eliminar fotografía ' + (indice + 1)"
+                        (click)="eliminarImagenActual()"
+                      >Eliminar</ion-button>
+                    }
+                  </div>
+                }
+              } @else {
+                <div class="image-placeholder">Sin fotografías</div>
+              }
+            </div>
+
+            <p class="image-count" aria-live="polite">
+              {{ totalFotos() }} / 5 fotografías
+            </p>
+
+            @if (puedeAgregarFoto()) {
+              <ion-button
+                class="image-add"
+                type="button"
+                fill="outline"
+                aria-label="Agregar fotografía"
+                [disabled]="guardandoEdicion()"
+                (click)="abrirOpcionesImagen()"
+              >+ Agregar fotografía</ion-button>
+            }
+
+            @if (opcionesImagenAbiertas()) {
+              <div class="image-source-options" role="group" aria-label="Origen de la fotografía">
+                <ion-button type="button" expand="block" (click)="agregarDesdeCamara()">
+                  Tomar fotografía
+                </ion-button>
+                <ion-button type="button" expand="block" fill="outline" (click)="agregarDesdeGaleria()">
+                  Elegir de la galería
+                </ion-button>
+                <ion-button type="button" expand="block" fill="clear" (click)="cerrarOpcionesImagen()">
+                  Cancelar
+                </ion-button>
+              </div>
+            }
+
+            <p class="image-hint">JPEG, PNG o WebP; máximo 5 MB por fotografía. Deja al menos una.</p>
+
+            @if (erroresImagenes().length > 0) {
+              <div class="form-errors" role="alert">
+                @for (error of erroresImagenes(); track $index) {
+                  <ion-note color="danger">{{ error }}</ion-note>
+                }
+              </div>
+            }
+          } @else {
+            <div class="image-carousel" aria-label="Fotografías del artículo">
+              @if (articuloActual.fotografiasUrl.length > 0) {
+                @for (foto of articuloActual.fotografiasUrl; track $index) {
+                  <div class="image-slide">
+                    <img [src]="urlFotografia(foto)" [alt]="'Fotografía de ' + articuloActual.nombre" />
+                  </div>
+                }
+              } @else {
+                <div class="image-placeholder">Sin fotografías</div>
+              }
+            </div>
+            <p class="image-count">{{ articuloActual.fotografiasUrl.length }} fotografía(s)</p>
+          }
+        </section>
+
+        <form class="detail-form" [formGroup]="formularioEdicion" (ngSubmit)="guardarEdicion()" novalidate aria-label="Datos del artículo">
+          @if (modoEdicion() && erroresEdicion().length > 0) {
+            <div class="form-errors" role="alert">
+              @for (error of erroresEdicion(); track $index) {
+                <ion-note color="danger">{{ error }}</ion-note>
+              }
+            </div>
+          }
+
+          <div class="form-field">
+            <ion-input
+              label="Nombre del artículo"
+              label-placement="stacked"
+              type="text"
+              formControlName="nombre"
+              maxlength="200"
+              [disabled]="formularioEdicion.disabled"
+              [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.nombre.invalid && (formularioEdicion.controls.nombre.touched || intentoGuardarEdicion())"
+            />
+            @if (modoEdicion() && (formularioEdicion.controls.nombre.touched || intentoGuardarEdicion())) {
+              @if (formularioEdicion.controls.nombre.hasError('required')) {
+                <ion-note color="danger">El nombre del artículo es obligatorio.</ion-note>
+              } @else if (formularioEdicion.controls.nombre.hasError('maxlength')) {
+                <ion-note color="danger">El nombre no puede superar los 200 caracteres.</ion-note>
+              }
+            }
+          </div>
+
+          <div class="form-field">
+            @if (modoEdicion()) {
+              <ion-select
+                label="Categoría"
+                label-placement="stacked"
+                formControlName="categoria"
+                interface="popover"
+                [attr.aria-invalid]="formularioEdicion.controls.categoria.invalid && (formularioEdicion.controls.categoria.touched || intentoGuardarEdicion())"
+              >
+                @for (categoria of categorias; track categoria) {
+                  <ion-select-option [value]="categoria">{{ categoria }}</ion-select-option>
+                }
+              </ion-select>
+              @if ((formularioEdicion.controls.categoria.touched || intentoGuardarEdicion()) && formularioEdicion.controls.categoria.hasError('required')) {
+                <ion-note color="danger">Selecciona una categoría.</ion-note>
+              }
+            } @else {
+              <ion-input
+                label="Categoría"
+                label-placement="stacked"
+                type="text"
+                [value]="articuloActual.categoria"
+                [disabled]="true"
+              />
+            }
+          </div>
+
+          <div class="form-field">
+            <ion-textarea
+              label="Descripción"
+              label-placement="stacked"
+              formControlName="descripcion"
+              rows="4"
+              maxlength="2000"
+              [disabled]="formularioEdicion.disabled"
+              [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.descripcion.invalid && (formularioEdicion.controls.descripcion.touched || intentoGuardarEdicion())"
+            ></ion-textarea>
+            @if (modoEdicion() && (formularioEdicion.controls.descripcion.touched || intentoGuardarEdicion())) {
+              @if (formularioEdicion.controls.descripcion.hasError('required')) {
+                <ion-note color="danger">La descripción es obligatoria.</ion-note>
+              } @else if (formularioEdicion.controls.descripcion.hasError('maxlength')) {
+                <ion-note color="danger">La descripción no puede superar los 2000 caracteres.</ion-note>
+              }
+            }
+          </div>
+
+          <div class="form-field">
+            <ion-input
+              label="Precio de renta por día (MXN)"
+              label-placement="stacked"
+              type="number"
+              formControlName="precioPorDia"
+              min="0"
+              step="0.01"
+              [disabled]="formularioEdicion.disabled"
+              [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.precioPorDia.invalid && (formularioEdicion.controls.precioPorDia.touched || intentoGuardarEdicion())"
+            />
+            @if (modoEdicion() && (formularioEdicion.controls.precioPorDia.touched || intentoGuardarEdicion())) {
+              @if (formularioEdicion.controls.precioPorDia.hasError('required')) {
+                <ion-note color="danger">El precio de renta es obligatorio.</ion-note>
+              } @else if (formularioEdicion.controls.precioPorDia.hasError('min')) {
+                <ion-note color="danger">El precio no puede ser negativo.</ion-note>
+              }
+            }
+          </div>
+
+          <div class="stock-management">
+            <div class="stock-count">
+              <span>Existencias totales</span>
+              <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+            </div>
+            <div class="stock-actions">
+              <ion-button
+                class="primary-button"
+                type="button"
+                [disabled]="modoEdicion()"
+                (click)="abrirModalAjuste()"
+              >Ajustar existencias</ion-button>
+              <ion-button
+                class="primary-button"
+                type="button"
+                [disabled]="modoEdicion()"
+                (click)="abrirModalMantenimiento()"
+              >Registrar mantenimiento</ion-button>
+            </div>
+          </div>
+
+          <section class="maintenance-records" aria-labelledby="maintenance-title">
+            <h2 id="maintenance-title">Mantenimientos registrados</h2>
+            @if (cargandoMantenimientos()) {
+              <p class="maintenance-empty" role="status">
+                <ion-spinner name="crescent" /> Cargando mantenimientos…
+              </p>
+            } @else if (errorMantenimientos(); as errorMant) {
+              <p class="action-error" role="alert">{{ errorMant }}</p>
+            } @else {
+              @for (mantenimiento of mantenimientos(); track mantenimiento.id) {
+                <div class="maintenance-record">
+                  <strong>{{ mantenimiento.cantidad }} {{ mantenimiento.cantidad === 1 ? 'pieza' : 'piezas' }}</strong>
+                  <span>{{ mantenimiento.motivo === 'reparacion' ? 'Reparación' : 'Limpieza' }}</span>
+                  <span>
+                    {{ formatearFecha(mantenimiento.fechaInicio) }} – {{ formatearFecha(mantenimiento.fechaTermino) }}
+                  </span>
+                </div>
+              } @empty {
+                <p class="maintenance-empty">Aún no hay bloqueos de mantenimiento para este artículo.</p>
+              }
+            }
+          </section>
+
+          @if (modoEdicion()) {
+            <div class="detail-form-actions">
+              <ion-button
+                class="secondary-button"
+                type="button"
+                [disabled]="guardandoEdicion()"
+                (click)="cancelarEdicion()"
+              >Cancelar</ion-button>
+              <ion-button class="primary-button" type="submit" [disabled]="guardandoEdicion()">
+                {{ guardandoEdicion() ? 'Guardando…' : 'Guardar cambios' }}
+              </ion-button>
+            </div>
+          }
+        </form>
+      </section>
+    </main>
+
+    <ion-modal
+      [isOpen]="mostrarModalAjuste()"
+      [backdropDismiss]="!guardandoAjuste()"
+      (didDismiss)="cerrarModalAjuste()"
+    >
+      <ng-template>
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Ajustar existencias</ion-title>
+            <ion-buttons slot="end">
+              <ion-button type="button" [disabled]="guardandoAjuste()" (click)="cerrarModalAjuste()">
+                Cerrar
+              </ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-padding">
+          <p class="modal-subtitle">
+            Registra una entrada o salida para {{ articuloActual.nombre }}.
+          </p>
+          <div class="stock-count">
+            <span>Existencias totales actuales</span>
+            <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+          </div>
+          <form [formGroup]="formularioAjuste" (ngSubmit)="guardarAjuste(articuloActual)" novalidate>
+            <div class="form-field">
+              <ion-select
+                label="Tipo de ajuste"
+                label-placement="stacked"
+                formControlName="esIncremento"
+                interface="popover"
+                [disabled]="guardandoAjuste()"
+              >
+                <ion-select-option [value]="true">Agregar</ion-select-option>
+                <ion-select-option [value]="false">Retirar</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="form-field">
+              <ion-input
+                label="Cantidad"
+                label-placement="stacked"
+                type="number"
+                formControlName="cantidad"
+                min="1"
+                step="1"
+                [disabled]="guardandoAjuste()"
+                [attr.aria-invalid]="formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid"
+              />
+              @if (formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid) {
+                <ion-note color="danger">
+                  @if (formularioAjuste.controls.cantidad.hasError('required')) {
+                    Indica la cantidad de piezas.
+                  } @else if (formularioAjuste.controls.cantidad.hasError('min')) {
+                    La cantidad debe ser mayor que cero.
+                  } @else {
+                    La cantidad debe ser un número entero.
+                  }
+                </ion-note>
+              }
+            </div>
+            <div class="form-field">
+              <ion-select
+                label="Motivo"
+                label-placement="stacked"
+                formControlName="motivo"
+                interface="popover"
+                [disabled]="guardandoAjuste()"
+              >
+                @if (formularioAjuste.controls.esIncremento.value) {
+                  <ion-select-option value="adquisicion">Adquisición de piezas nuevas</ion-select-option>
+                } @else {
+                  <ion-select-option value="perdida">Pérdida</ion-select-option>
+                  <ion-select-option value="deterioro">Baja por deterioro</ion-select-option>
+                }
+              </ion-select>
+            </div>
+            @if (errorAjuste()) {
+              <p class="action-error" role="alert">{{ errorAjuste() }}</p>
+            }
+            <div class="detail-form-actions">
+              <ion-button
+                class="secondary-button"
+                type="button"
+                [disabled]="guardandoAjuste()"
+                (click)="cerrarModalAjuste()"
+              >Cancelar</ion-button>
+              <ion-button class="primary-button" type="submit" [disabled]="guardandoAjuste()">
+                {{ guardandoAjuste() ? 'Guardando…' : 'Guardar ajuste' }}
+              </ion-button>
+            </div>
+          </form>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+
+    <ion-modal
+      [isOpen]="mostrarModalMantenimiento()"
+      [backdropDismiss]="!guardandoMantenimiento()"
+      (didDismiss)="cerrarModalMantenimiento()"
+    >
+      <ng-template>
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Registrar mantenimiento</ion-title>
+            <ion-buttons slot="end">
+              <ion-button type="button" [disabled]="guardandoMantenimiento()" (click)="cerrarModalMantenimiento()">
+                Cerrar
+              </ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-padding">
+          <p class="modal-subtitle">
+            Programa el mantenimiento de {{ articuloActual.nombre }}.
+          </p>
+          <form [formGroup]="formularioMantenimiento" (ngSubmit)="guardarMantenimiento(articuloActual)" novalidate>
+            <div class="form-field">
+              <ion-input
+                label="Unidades"
+                label-placement="stacked"
+                type="number"
+                formControlName="cantidad"
+                min="1"
+                step="1"
+                [disabled]="guardandoMantenimiento()"
+                [attr.aria-invalid]="formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid"
+              />
+              @if (formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid) {
+                <ion-note color="danger">
+                  @if (formularioMantenimiento.controls.cantidad.hasError('required')) {
+                    Indica cuántas piezas entrarán a mantenimiento.
+                  } @else if (formularioMantenimiento.controls.cantidad.hasError('min')) {
+                    La cantidad debe ser mayor que cero.
+                  } @else {
+                    La cantidad debe ser un número entero.
+                  }
+                </ion-note>
+              }
+            </div>
+            <div class="form-field">
+              <ion-select
+                label="Motivo"
+                label-placement="stacked"
+                formControlName="motivo"
+                interface="popover"
+                [disabled]="guardandoMantenimiento()"
+              >
+                <ion-select-option value="reparacion">Reparación</ion-select-option>
+                <ion-select-option value="limpieza">Limpieza</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="form-field">
+              <ion-input
+                label="Fecha de inicio"
+                label-placement="stacked"
+                type="date"
+                formControlName="fechaInicio"
+                [min]="fechaMinimaMantenimiento"
+                [disabled]="guardandoMantenimiento()"
+              />
+              @if (formularioMantenimiento.controls.fechaInicio.touched && formularioMantenimiento.controls.fechaInicio.invalid) {
+                <ion-note color="danger">Selecciona una fecha futura.</ion-note>
+              }
+              @if (formularioMantenimiento.hasError('fechaInicioNoFutura') && formularioMantenimiento.controls.fechaInicio.touched) {
+                <ion-note color="danger">Selecciona una fecha futura.</ion-note>
+              }
+            </div>
+            <div class="form-field">
+              <ion-input
+                label="Fecha estimada de fin"
+                label-placement="stacked"
+                type="date"
+                formControlName="fechaTermino"
+                [min]="formularioMantenimiento.controls.fechaInicio.value || fechaMinimaMantenimiento"
+                [disabled]="guardandoMantenimiento()"
+              />
+              @if (formularioMantenimiento.controls.fechaTermino.touched && formularioMantenimiento.controls.fechaTermino.invalid) {
+                <ion-note color="danger">Selecciona una fecha futura.</ion-note>
+              }
+              @if (formularioMantenimiento.hasError('rangoFechas') && formularioMantenimiento.controls.fechaTermino.touched) {
+                <ion-note color="danger">La fecha de término debe ser posterior al inicio.</ion-note>
+              }
+            </div>
+            @if (errorMantenimiento()) {
+              <p class="action-error" role="alert">{{ errorMantenimiento() }}</p>
+            }
+            <div class="detail-form-actions">
+              <ion-button
+                class="secondary-button"
+                type="button"
+                [disabled]="guardandoMantenimiento()"
+                (click)="cerrarModalMantenimiento()"
+              >Cancelar</ion-button>
+              <ion-button class="primary-button" type="submit" [disabled]="guardandoMantenimiento()">
+                {{ guardandoMantenimiento() ? 'Guardando…' : 'Guardar mantenimiento' }}
+              </ion-button>
+            </div>
+          </form>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+  }
+</ion-content>

@@ -1,0 +1,227 @@
+<main class="page-content article-create-screen route-visible" id="nuevo-articulo">
+  <a class="article-back-link" routerLink="/articulos">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+    Volver al catálogo
+  </a>
+
+  <header class="page-heading article-page-heading">
+    <div>
+      <p class="eyebrow">INVENTARIO</p>
+      <h1>Crear artículo</h1>
+      <p class="page-description">Registra el equipo audiovisual que estará disponible para renta.</p>
+    </div>
+    <span class="article-sample-badge">Nuevo artículo</span>
+  </header>
+
+  <section class="panel article-editor-panel" aria-label="Formulario para crear un artículo">
+    
+    <!-- Carrusel de imágenes -->
+    <div class="article-image-editor">
+      
+      <!-- Preview de la imagen seleccionada -->
+      <div class="article-gallery-preview" data-image-index="0">
+        @if (imagenSeleccionada(); as url) {
+          <img class="article-gallery-image" [src]="url" alt="Vista previa de imagen seleccionada" />
+        } @else {
+          <svg viewBox="0 0 160 110" aria-hidden="true">
+            <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+            <circle cx="80" cy="68" r="20" />
+            <circle cx="80" cy="68" r="11" />
+            <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+          </svg>
+        }
+        <span class="article-gallery-category">Vista previa</span>
+        <span>{{ imagenSeleccionada() ? 'Imagen seleccionada' : 'Imagen principal' }}</span>
+      </div>
+
+      <!-- Fila de imagenes inferior. Se recarga después de seleccionar o descartar una imagen.  -->
+      <div class="article-thumbnail-row" aria-label="Imágenes del artículo">
+
+        @for (imagen of imagenesParaVista(); track imagen.url; let indice = $index) {
+          <div class="article-thumbnail-item">
+            <button
+              class="article-thumbnail"
+              [class.is-active]="imagenSeleccionada() === imagen.url"
+              type="button"
+              [attr.aria-label]="'Seleccionar ' + imagen.archivo.name"
+              [attr.aria-pressed]="imagenSeleccionada() === imagen.url"
+              (click)="seleccionarImagen(imagen.url)"
+            >
+            <img [src]="imagen.url" [alt]="imagen.archivo.name" />
+            </button>
+            <button
+              class="article-thumbnail-remove"
+              type="button"
+              [attr.aria-label]="'Eliminar imagen ' + (indice + 1)"
+              (click)="quitarImg(imagen.url)"
+            >×</button>
+          </div>
+        }
+
+        <!-- Input escondido que selecciona la imagen -->
+        <input
+          #imgSelector
+          type="file"
+          style="display: none;"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="onFileSelected($event)"
+          [disabled]="!hayCupoImg()"
+        />
+
+        <!-- Botón que ejecuta el input de la selección de la imagen -->
+        <button
+          class="article-thumbnail article-thumbnail-add"
+          type="button"
+          (click)="imgSelector.click()"
+          [disabled]="!hayCupoImg()"
+          aria-label="Agregar imagen"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+        </button>
+
+      </div>
+
+      <p class="article-image-hint">Agrega hasta 5 fotografías JPEG, PNG o WebP (máximo 5 MB cada una).</p>
+
+    </div>
+
+    <!-- Formulario lateral del artículo -->
+    <form class="article-form-fields" [formGroup]="form" (ngSubmit)="guardar()" aria-label="Datos del artículo">
+      <!-- Muestra los errores del servidor -->
+      @if (erroresServidor().length > 0 || erroresImagenes().length > 0) {
+        <div class="article-form-errors article-field-full" role="alert">
+          @for (error of erroresServidor(); track $index) {
+            <p>{{ error }}</p>
+          }
+          @for (error of erroresImagenes(); track $index) {
+            <p>{{ error }}</p>
+          }
+        </div>
+      }
+
+      <!-- Nombre del artículo -->
+      <label class="article-field">
+        <span>Nombre del artículo</span>
+        <input
+          type="text"
+          formControlName="nombre"
+          placeholder="Ej. Cámara Sony Alpha A7 IV"
+          [attr.aria-invalid]="form.controls.nombre.invalid && (form.controls.nombre.touched || intentoGuardar())"
+        />
+        @if (form.controls.nombre.touched || intentoGuardar()) {
+          @if (form.controls.nombre.hasError('required')) {
+            <small class="article-field-error" role="alert">El nombre del artículo es obligatorio.</small>
+          } @else if (form.controls.nombre.hasError('maxlength')) {
+            <small class="article-field-error" role="alert">El nombre no puede superar los 200 caracteres.</small>
+          }
+        }
+      </label>
+
+      <!-- Selección de categorías -->
+      <label class="article-field">
+        <span>Categoría</span>
+        <select
+          formControlName="categoria"
+          [attr.aria-invalid]="form.controls.categoria.invalid && (form.controls.categoria.touched || intentoGuardar())"
+        >
+          <option>Cámaras</option>
+          <option>Lentes</option>
+          <option>Audio</option>
+          <option>Video</option>
+          <option>Iluminación</option>
+          <option>Accesorios</option>
+          <option>Proyectores</option>
+          <option>Pantallas</option>
+          <option>Escenarios</option>
+        </select>
+        @if ((form.controls.categoria.touched || intentoGuardar()) && form.controls.categoria.hasError('required')) {
+          <small class="article-field-error" role="alert">Selecciona una categoría.</small>
+        }
+      </label>
+
+      <!-- Precio por día -->
+      <label class="article-field">
+        <span>Precio de renta por día</span>
+        <span class="article-input-with-prefix">
+          $
+          <input
+            type="number"
+            formControlName="precioPorDia"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            [attr.aria-invalid]="form.controls.precioPorDia.invalid && (form.controls.precioPorDia.touched || intentoGuardar())"
+          />
+          <span class="article-input-suffix">MXN / día</span>
+        </span>
+        @if (form.controls.precioPorDia.touched || intentoGuardar()) {
+          @if (form.controls.precioPorDia.hasError('required')) {
+            <small class="article-field-error" role="alert">El precio de renta es obligatorio.</small>
+          } @else if (form.controls.precioPorDia.hasError('min')) {
+            <small class="article-field-error" role="alert">El precio no puede ser negativo.</small>
+          }
+        }
+      </label>
+
+      <!-- Existencias iniciales -->
+      <label class="article-field">
+        <span>Existencias iniciales</span>
+        <input
+          type="number"
+          formControlName="existencias"
+          min="0"
+          step="1"
+          placeholder="0"
+          [attr.aria-invalid]="form.controls.existencias.invalid && (form.controls.existencias.touched || intentoGuardar())"
+        />
+        @if (form.controls.existencias.touched || intentoGuardar()) {
+          @if (form.controls.existencias.hasError('required')) {
+            <small class="article-field-error" role="alert">Las existencias iniciales son obligatorias.</small>
+          } @else if (form.controls.existencias.hasError('min')) {
+            <small class="article-field-error" role="alert">Las existencias no pueden ser negativas.</small>
+          } @else if (form.controls.existencias.hasError('pattern')) {
+            <small class="article-field-error" role="alert">Las existencias deben ser un número entero.</small>
+          }
+        }
+      </label>
+
+      <!-- Descripción -->
+      <label class="article-field article-field-full">
+        <span>Descripción</span>
+        <textarea
+          formControlName="descripcion"
+          rows="3"
+          placeholder="Describe las características principales y el estado del artículo."
+          [attr.aria-invalid]="form.controls.descripcion.invalid && (form.controls.descripcion.touched || intentoGuardar())"
+        ></textarea>
+        @if (form.controls.descripcion.touched || intentoGuardar()) {
+          @if (form.controls.descripcion.hasError('required')) {
+            <small class="article-field-error" role="alert">La descripción es obligatoria.</small>
+          } @else if (form.controls.descripcion.hasError('maxlength')) {
+            <small class="article-field-error" role="alert">La descripción no puede superar los 2000 caracteres.</small>
+          }
+        }
+      </label>
+
+      <!-- Botón para ejecutar el registro del nuevo artículo -->
+      <div class="article-form-actions article-field-full">
+        <p>Los campos marcados son necesarios para identificar y rentar el equipo.</p>
+        <div>
+          <a class="article-secondary-button" routerLink="/articulos">Cancelar</a>
+          <button class="article-primary-button" type="submit" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="article-save-spinner" aria-hidden="true"></span>
+              Guardando…
+            } @else {
+              Crear artículo
+            }
+          </button>
+        </div>
+
+      </div>
+
+    </form>
+
+  </section>
+  
+</main>

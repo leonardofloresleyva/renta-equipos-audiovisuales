@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Iniciar sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="login-page">
+    <section class="login-card">
+      <h1>Acceso al inventario</h1>
+      <p>Inicia sesión con una cuenta de administrador.</p>
+
+      @if (vencio) {
+        <ion-note color="danger" role="alert">Tu sesión ha expirado. Vuelve a ingresar para continuar.</ion-note>
+      }
+
+      @if (problema(); as mensaje) {
+        <ion-note color="danger" role="alert">{{ mensaje }}</ion-note>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="enviar()">
+        <ion-item>
+          <ion-input
+            label="Correo"
+            labelPlacement="stacked"
+            type="email"
+            autocomplete="email"
+            formControlName="correo"
+          />
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Contraseña"
+            labelPlacement="stacked"
+            type="password"
+            autocomplete="current-password"
+            formControlName="password"
+          />
+        </ion-item>
+
+        <ion-button expand="block" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Ingresando…' : 'Iniciar sesión' }}
+        </ion-button>
+      </form>
+    </section>
+  </main>
+</ion-content>

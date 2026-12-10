@@ -1,0 +1,205 @@
+<main class="page-content reservations-screen" id="reservas">
+  <section class="page-heading reservations-heading" aria-labelledby="reservations-title">
+    <div>
+      <p class="eyebrow">GESTIÓN DEL NEGOCIO</p>
+      <h1 id="reservations-title">Reservas</h1>
+      <p class="page-description">Consulta y da seguimiento a las rentas de tus clientes.</p>
+    </div>
+    <div class="updated-label">
+      <span class="live-dot" aria-hidden="true"></span>
+      Datos en vivo
+    </div>
+  </section>
+
+  <section class="reservation-filters" aria-label="Filtros de reservas">
+    <div class="reservation-search">
+      <label for="customer-search">CLIENTE</label>
+      <div class="reservation-search-field">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4 4" />
+        </svg>
+        <input
+          id="customer-search"
+          type="search"
+          [formControl]="busqueda"
+          placeholder="Buscar por nombre del cliente"
+        />
+      </div>
+    </div>
+
+    <app-filtro-reservas />
+  </section>
+
+  <div class="reservations-workspace">
+    <section class="panel reservation-table-panel" aria-labelledby="reservation-table-title">
+      <div class="reservation-list-heading">
+        <div>
+          <p class="eyebrow">ACTIVIDAD</p>
+          <h2 id="reservation-table-title">Todas las reservas</h2>
+        </div>
+        <span class="reservation-count">{{ reservas.reservas().length }} registros</span>
+      </div>
+
+      <div class="reservation-table-scroll" aria-live="polite">
+        @if (reservas.cargando()) {
+          <p class="catalog-empty-state" role="status">Cargando reservas…</p>
+        } @else if (reservas.error()) {
+          <div class="catalog-empty-state" role="alert">
+            <p>{{ reservas.error() }}</p>
+            <button class="article-primary-button" type="button" (click)="reservas.recargar()">
+              Reintentar
+            </button>
+          </div>
+        } @else if (reservas.reservas().length === 0) {
+          <div class="catalog-empty-state">
+            <p>No hay reservas con estos filtros.</p>
+            <button class="article-primary-button" type="button" (click)="limpiarFiltros()">
+              Limpiar filtros
+            </button>
+          </div>
+        } @else {
+          <app-tabla-reservas
+            [reservas]="reservas.reservas()"
+            [clientes]="reservas.clientes()"
+            [seleccionadaId]="reservas.seleccionadaId()"
+            (seleccionar)="reservas.seleccionar($event)"
+          />
+        }
+      </div>
+
+      <div class="reservation-table-footer">
+        <span>Mostrando {{ reservas.reservas().length }} reservas</span>
+        <span>Desliza para ver más</span>
+      </div>
+    </section>
+
+    <app-detalle-reserva
+      class="panel reservation-detail-panel"
+      [reserva]="reservas.seleccionada()"
+      [cliente]="reservas.clienteSeleccionado()"
+      [articulos]="reservas.detalleArticulos()"
+      [garantia]="reservas.detalleGarantia()"
+      [catalogo]="reservas.articulosPorId()"
+      [cargando]="reservas.detalleCargando()"
+      [errorDetalle]="reservas.detalleError()"
+      [puedeCancelar]="reservas.puedeCancelarSeleccionada()"
+      [cancelando]="reservas.cancelando()"
+      (reintentar)="reservas.reintentarDetalle()"
+      (cancelar)="abrirCancelacion()"
+    />
+  </div>
+</main>
+
+@if (mostrarCancelacion()) {
+  <section
+    class="reservation-cancel-overlay is-open"
+    id="confirmar-cancelacion"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cancel-confirm-title"
+  >
+    <button
+      type="button"
+      class="reservation-cancel-backdrop"
+      aria-label="Cerrar confirmación"
+      (click)="cerrarCancelacion()"
+    ></button>
+
+    <div class="cancel-confirm-dialog">
+      @if (reservas.mensajeCancelacion(); as mensaje) {
+        <span class="cancel-confirm-icon cancel-confirm-icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <p class="eyebrow">RESERVA CANCELADA</p>
+        <h2 id="cancel-confirm-title">{{ mensaje }}</h2>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      } @else if (reservas.seleccionada(); as reserva) {
+        <span class="cancel-confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 21 19H3L12 3Z" />
+            <path d="M12 9v4m0 3h.01" />
+          </svg>
+        </span>
+        <p class="eyebrow">CONFIRMAR ACCIÓN</p>
+        <h2 id="cancel-confirm-title">¿Cancelar la reserva #{{ reserva.folio }}?</h2>
+
+        <div class="cancel-confirm-context">
+          <p class="cancel-confirm-copy">
+            @if (reservas.solicitudSeleccionada()) {
+              Se aprobará la solicitud de cancelación del cliente.
+            } @else {
+              La fecha de entrega ya pasó; se cancelará por inasistencia del cliente.
+            }
+          </p>
+
+          @if (reservas.solicitudSeleccionada(); as solicitud) {
+            <aside class="cancel-request-card" aria-label="Solicitud de cancelación pendiente">
+              <div class="cancel-request-heading">
+                <strong>Solicitud pendiente</strong>
+                <span>{{ formatearFechaHora(solicitud.fechaSolicitud) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + solicitud.clienteId) }}
+              </p>
+            </aside>
+          } @else {
+            <aside class="cancel-request-card" aria-label="Detalle de la inasistencia">
+              <div class="cancel-request-heading">
+                <strong>Inasistencia</strong>
+                <span>{{ formatearFecha(reserva.fechaEntrega) }}</span>
+              </div>
+              <p>
+                {{ reservas.clienteSeleccionado()?.nombre ?? ('Cliente #' + reserva.clienteId) }}
+              </p>
+            </aside>
+          }
+        </div>
+
+        @if (reservas.errorCancelacion(); as error) {
+          <p class="cancel-confirm-error" role="alert">{{ error }}</p>
+        }
+
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="cerrarCancelacion()"
+          >
+            Volver
+          </button>
+          <button
+            class="cancel-confirm-button cancel-confirm-approve"
+            type="button"
+            [disabled]="reservas.cancelando()"
+            (click)="reservas.cancelarSeleccionada()"
+          >
+            {{ reservas.cancelando() ? 'Cancelando…' : 'Confirmar cancelación' }}
+          </button>
+        </div>
+      } @else {
+        <p class="catalog-empty-state">No hay una reserva seleccionada.</p>
+        <div class="cancel-confirm-actions">
+          <button
+            class="cancel-confirm-button cancel-confirm-dismiss"
+            type="button"
+            (click)="cerrarCancelacion()"
+          >
+            Cerrar
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+}

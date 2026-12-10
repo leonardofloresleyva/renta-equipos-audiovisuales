@@ -1,0 +1,41 @@
+<table class="reservation-table">
+  <thead>
+    <tr>
+      <th scope="col">Folio</th>
+      <th scope="col">Cliente</th>
+      <th scope="col">Inicio</th>
+      <th scope="col">Fin</th>
+      <th scope="col">Total</th>
+      <th scope="col">Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (reserva of reservas(); track reserva.id) {
+      <tr
+        [class.is-selected]="reserva.id === seleccionadaId()"
+        tabindex="0"
+        (click)="seleccionar.emit(reserva)"
+        (keydown.enter)="seleccionar.emit(reserva)"
+        (keydown.space)="seleccionar.emit(reserva)"
+      >
+        <td><span class="reservation-id">#{{ reserva.folio }}</span></td>
+        <td>
+          @if (clienteDe(reserva); as cliente) {
+            <span class="table-client">{{ cliente.nombre }}</span>
+            <span class="table-email">{{ cliente.correo }}</span>
+          } @else {
+            <span class="table-client">Cliente #{{ reserva.clienteId }}</span>
+          }
+        </td>
+        <td>{{ formatearFecha(reserva.fechaEntrega) }}</td>
+        <td>{{ formatearFecha(reserva.fechaRecoleccion) }}</td>
+        <td class="table-total">{{ formatearMoneda(reserva.montoTotal) }}</td>
+        <td>
+          <span [class]="'reservation-status ' + claseEstado(reserva.estado)">
+            {{ etiquetaEstado(reserva.estado) }}
+          </span>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

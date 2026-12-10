@@ -1,0 +1,566 @@
+<main class="page-content article-detail-screen route-visible" id="detalle-articulo">
+  @if (cargando()) {
+    <section class="panel article-editor-panel" role="status">Cargando artículo…</section>
+  } @else if (articulo(); as articuloActual) {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+
+    <header class="page-heading article-page-heading">
+      <div>
+        <p class="eyebrow">DETALLE DEL ARTÍCULO</p>
+        <div class="article-title-row">
+          <h1>{{ articuloActual.nombre }}</h1>
+          <span class="catalog-status-badge" [class.is-inactive]="!articuloActual.activo">
+            {{ articuloActual.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+        <p class="page-description">Consulta las características y administra las existencias del equipo.</p>
+      </div>
+      <div class="article-heading-actions">
+        @if (!modoEdicion()) {
+          <button class="article-primary-button" type="button" (click)="entrarEdicion()">
+            Editar artículo
+          </button>
+        }
+        <button
+          class="article-secondary-button"
+          type="button"
+          (click)="cambiarEstado(articuloActual)"
+          [disabled]="cambiandoEstado() || modoEdicion()"
+        >
+          {{ cambiandoEstado() ? 'Guardando…' : (articuloActual.activo ? 'Desactivar artículo' : 'Activar artículo') }}
+        </button>
+      </div>
+    </header>
+
+    @if (mensajeAccion()) {
+      <p class="article-action-success" role="status">{{ mensajeAccion() }}</p>
+    }
+
+    @if (errorEstado()) {
+      <p class="catalog-filter-error" role="alert">{{ errorEstado() }}</p>
+    }
+
+    <section class="panel article-editor-panel article-detail-panel" aria-label="Detalle del artículo">
+      <div class="article-image-editor">
+        @if (modoEdicion()) {
+          <div class="article-gallery-preview" data-image-index="0">
+            @if (fotoSeleccionada(); as url) {
+              <img
+                class="article-gallery-image"
+                [src]="urlFotografia(url)"
+                [alt]="'Vista previa de ' + articuloActual.nombre"
+              />
+            } @else {
+              <svg viewBox="0 0 160 110" aria-hidden="true">
+                <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+                <circle cx="80" cy="68" r="20" />
+                <circle cx="80" cy="68" r="11" />
+                <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+              </svg>
+            }
+            <span class="article-gallery-category">Vista previa</span>
+            <span>{{ fotoSeleccionada() ? 'Imagen seleccionada' : 'Sin imágenes' }}</span>
+          </div>
+
+          <div class="article-thumbnail-row" aria-label="Imágenes del artículo">
+            @for (foto of fotosExistentes(); track foto; let indice = $index) {
+              <div class="article-thumbnail-item">
+                <button
+                  class="article-thumbnail"
+                  [class.is-active]="fotoSeleccionada() === foto"
+                  type="button"
+                  [attr.aria-label]="'Ver imagen ' + (indice + 1)"
+                  [attr.aria-pressed]="fotoSeleccionada() === foto"
+                  (click)="seleccionarFoto(foto)"
+                >
+                  <img [src]="urlFotografia(foto)" [alt]="'Fotografía ' + (indice + 1) + ' de ' + articuloActual.nombre" />
+                </button>
+                <button
+                  class="article-thumbnail-remove"
+                  type="button"
+                  [attr.aria-label]="'Eliminar imagen ' + (indice + 1)"
+                  (click)="quitarExistente(foto)"
+                >×</button>
+              </div>
+            }
+
+            @for (imagen of nuevasParaVista(); track imagen.url; let indice = $index) {
+              <div class="article-thumbnail-item">
+                <button
+                  class="article-thumbnail"
+                  [class.is-active]="fotoSeleccionada() === imagen.url"
+                  type="button"
+                  [attr.aria-label]="'Ver imagen nueva ' + (indice + 1)"
+                  [attr.aria-pressed]="fotoSeleccionada() === imagen.url"
+                  (click)="seleccionarFoto(imagen.url)"
+                >
+                  <img [src]="imagen.url" [alt]="imagen.archivo.name" />
+                </button>
+                <button
+                  class="article-thumbnail-remove"
+                  type="button"
+                  [attr.aria-label]="'Eliminar imagen nueva ' + (indice + 1)"
+                  (click)="quitarNueva(imagen.url)"
+                >×</button>
+              </div>
+            }
+
+            <input
+              #imgEditar
+              type="file"
+              style="display: none;"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onFileSelected($event)"
+              [disabled]="!puedeAgregarFoto()"
+            />
+
+            <button
+              class="article-thumbnail article-thumbnail-add"
+              type="button"
+              (click)="imgEditar.click()"
+              [disabled]="!puedeAgregarFoto()"
+              aria-label="Agregar imagen"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+            </button>
+          </div>
+
+          <p class="article-image-hint">Hasta 5 fotografías JPEG, PNG o WebP (máximo 5 MB cada una). Deja al menos una.</p>
+
+          @if (erroresImagenes().length > 0) {
+            <div class="article-form-errors" role="alert">
+              @for (error of erroresImagenes(); track $index) {
+                <p>{{ error }}</p>
+              }
+            </div>
+          }
+        } @else {
+          <div class="article-gallery-preview" [attr.data-image-index]="indiceImagen()">
+            @if (articuloActual.fotografiasUrl.length > 0) {
+              <img
+                class="article-gallery-image"
+                [src]="urlFotografia(articuloActual.fotografiasUrl[indiceImagen()])"
+                [alt]="'Fotografía de ' + articuloActual.nombre"
+              />
+            } @else {
+              <svg viewBox="0 0 160 110" aria-hidden="true">
+                <path d="M25 42h24l8-12h43l8 12h27a8 8 0 0 1 8 8v37a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" />
+                <circle cx="80" cy="68" r="20" />
+                <circle cx="80" cy="68" r="11" />
+                <path d="M31 53h14m-14 8h8M119 54h14v9h-14z" />
+              </svg>
+            }
+            <span class="article-gallery-category">{{ articuloActual.categoria }}</span>
+            @if (articuloActual.fotografiasUrl.length > 0) {
+              <span>Imagen {{ indiceImagen() + 1 }} de {{ articuloActual.fotografiasUrl.length }}</span>
+            }
+          </div>
+          <div class="article-thumbnail-row article-detail-thumbnails" aria-label="Imágenes del artículo">
+            @for (fotografia of articuloActual.fotografiasUrl; track $index; let indice = $index) {
+              <button
+                class="article-thumbnail"
+                [class.is-active]="indiceImagen() === indice"
+                type="button"
+                [attr.aria-label]="'Ver imagen ' + (indice + 1)"
+                [attr.aria-pressed]="indiceImagen() === indice"
+                (click)="cambiarImagen(indice)"
+              >
+                <img [src]="urlFotografia(fotografia)" [alt]="'Ver imagen ' + (indice + 1) + ' de ' + articuloActual.nombre" />
+              </button>
+            }
+          </div>
+          <p class="article-image-hint">Fotografías del artículo.</p>
+        }
+      </div>
+
+      <form class="article-detail-fields" [formGroup]="formularioEdicion" (ngSubmit)="guardarEdicion()" novalidate aria-label="Datos del artículo">
+        @if (modoEdicion() && erroresEdicion().length > 0) {
+          <div class="article-form-errors article-field-full" role="alert">
+            @for (error of erroresEdicion(); track $index) {
+              <p>{{ error }}</p>
+            }
+          </div>
+        }
+
+        <label class="article-field article-field-full">
+          <span>Nombre del artículo</span>
+          <input
+            type="text"
+            formControlName="nombre"
+            [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.nombre.invalid && (formularioEdicion.controls.nombre.touched || intentoGuardarEdicion())"
+          />
+          @if (modoEdicion() && (formularioEdicion.controls.nombre.touched || intentoGuardarEdicion())) {
+            @if (formularioEdicion.controls.nombre.hasError('required')) {
+              <small class="article-field-error" role="alert">El nombre del artículo es obligatorio.</small>
+            } @else if (formularioEdicion.controls.nombre.hasError('maxlength')) {
+              <small class="article-field-error" role="alert">El nombre no puede superar los 200 caracteres.</small>
+            }
+          }
+        </label>
+        <div class="article-detail-field-row">
+          <label class="article-field">
+            <span>Identificador</span>
+            <input type="text" [value]="articuloActual.id" disabled />
+          </label>
+          <label class="article-field">
+            <span>Categoría</span>
+            @if (modoEdicion()) {
+              <select formControlName="categoria">
+                @for (categoria of categorias; track categoria) {
+                  <option [value]="categoria">{{ categoria }}</option>
+                }
+              </select>
+            } @else {
+              <input type="text" [value]="articuloActual.categoria" disabled />
+            }
+          </label>
+        </div>
+        <label class="article-field article-field-full">
+          <span>Descripción</span>
+          <textarea
+            rows="3"
+            formControlName="descripcion"
+            [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.descripcion.invalid && (formularioEdicion.controls.descripcion.touched || intentoGuardarEdicion())"
+          ></textarea>
+          @if (modoEdicion() && (formularioEdicion.controls.descripcion.touched || intentoGuardarEdicion())) {
+            @if (formularioEdicion.controls.descripcion.hasError('required')) {
+              <small class="article-field-error" role="alert">La descripción es obligatoria.</small>
+            } @else if (formularioEdicion.controls.descripcion.hasError('maxlength')) {
+              <small class="article-field-error" role="alert">La descripción no puede superar los 2000 caracteres.</small>
+            }
+          }
+        </label>
+        <label class="article-field">
+          <span>Precio de renta por día</span>
+          <span class="article-input-with-prefix">
+            $
+            <input
+              type="number"
+              formControlName="precioPorDia"
+              min="0"
+              step="0.01"
+              [attr.aria-invalid]="modoEdicion() && formularioEdicion.controls.precioPorDia.invalid && (formularioEdicion.controls.precioPorDia.touched || intentoGuardarEdicion())"
+            />
+            <span class="article-input-suffix">MXN / día</span>
+          </span>
+          @if (modoEdicion() && (formularioEdicion.controls.precioPorDia.touched || intentoGuardarEdicion())) {
+            @if (formularioEdicion.controls.precioPorDia.hasError('required')) {
+              <small class="article-field-error" role="alert">El precio de renta es obligatorio.</small>
+            } @else if (formularioEdicion.controls.precioPorDia.hasError('min')) {
+              <small class="article-field-error" role="alert">El precio no puede ser negativo.</small>
+            }
+          }
+        </label>
+        <div class="article-stock-management">
+          <div class="article-stock-count">
+            <span>Existencias totales</span>
+            <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+          </div>
+          <div class="article-stock-actions">
+            <button
+              class="article-secondary-button"
+              type="button"
+              (click)="abrirModalAjuste()"
+              [disabled]="modoEdicion()"
+            >
+              Ajustar existencias
+            </button>
+            <button
+              class="article-secondary-button article-maintenance-button"
+              type="button"
+              (click)="abrirModalMantenimiento()"
+              [disabled]="modoEdicion()"
+            >
+              Registrar mantenimiento
+            </button>
+          </div>
+        </div>
+        <section
+          class="article-maintenance-records"
+          aria-labelledby="article-maintenance-records-title"
+          [attr.aria-busy]="cargandoMantenimientos()"
+        >
+          <h2 id="article-maintenance-records-title">Mantenimientos registrados</h2>
+          @if (cargandoMantenimientos()) {
+            <p class="article-maintenance-empty" role="status">Cargando mantenimientos…</p>
+          } @else if (errorMantenimientos()) {
+            <p class="catalog-filter-error" role="alert">
+              {{ errorMantenimientos() }}
+              <button class="article-secondary-button" type="button" (click)="recargarMantenimientos()">Reintentar</button>
+            </p>
+          } @else {
+            <ul class="article-maintenance-record-list">
+              @for (mantenimiento of mantenimientos(); track mantenimiento.id) {
+                <li class="article-maintenance-record">
+                  <strong>{{ mantenimiento.cantidad }} {{ mantenimiento.cantidad === 1 ? 'pieza' : 'piezas' }}</strong>
+                  <span>{{ mantenimiento.motivo === 'reparacion' ? 'Reparación' : 'Limpieza' }}</span>
+                  <span>
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaInicio) }}
+                    –
+                    {{ formatearFechaMantenimiento(mantenimiento.fechaTermino) }}
+                  </span>
+                </li>
+              } @empty {
+                <li class="article-maintenance-empty">Aún no hay bloqueos de mantenimiento para este artículo.</li>
+              }
+            </ul>
+          }
+        </section>
+
+        @if (modoEdicion()) {
+          <div class="article-dialog-actions article-field-full">
+            <button
+              class="article-secondary-button"
+              type="button"
+              (click)="cancelarEdicion()"
+              [disabled]="guardandoEdicion()"
+            >Cancelar</button>
+            <button class="article-primary-button" type="submit" [disabled]="guardandoEdicion()">
+              @if (guardandoEdicion()) {
+                <span class="article-save-spinner" aria-hidden="true"></span>
+                Guardando…
+              } @else {
+                Guardar cambios
+              }
+            </button>
+          </div>
+        }
+      </form>
+    </section>
+
+    @if (mostrarModalAjuste()) {
+      <div class="article-modal-overlay is-open">
+        <button
+          class="article-modal-backdrop"
+          type="button"
+          aria-label="Cerrar ajuste de existencias"
+          (click)="cerrarModalAjuste()"
+          [disabled]="guardandoAjuste()"
+        ></button>
+        <section
+          class="article-dialog article-stock-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="stock-dialog-title"
+        >
+          <button
+            class="article-dialog-close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="cerrarModalAjuste()"
+            [disabled]="guardandoAjuste()"
+          >×</button>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="stock-dialog-title">Ajustar existencias</h2>
+          <p class="article-dialog-subtitle">Registra una entrada o salida para {{ articuloActual.nombre }}.</p>
+          <div class="article-current-stock">
+            <span>Existencias totales actuales</span>
+            <strong>{{ articuloActual.existencias }} <small>unidades</small></strong>
+          </div>
+          <form [formGroup]="formularioAjuste" (ngSubmit)="guardarAjuste(articuloActual)" novalidate>
+            <fieldset class="article-dialog-fieldset">
+              <legend>Tipo de ajuste</legend>
+              <div class="article-direction-options">
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="true" [disabled]="guardandoAjuste()" />
+                  Agregar
+                </label>
+                <label>
+                  <input type="radio" formControlName="esIncremento" [value]="false" [disabled]="guardandoAjuste()" />
+                  Retirar
+                </label>
+              </div>
+            </fieldset>
+            <div class="article-dialog-fields">
+              <label class="article-field">
+                <span>Cantidad</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid"
+                  [disabled]="guardandoAjuste()"
+                />
+                @if (formularioAjuste.controls.cantidad.touched && formularioAjuste.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioAjuste.controls.cantidad.hasError('required')) {
+                      Indica la cantidad de piezas.
+                    } @else if (formularioAjuste.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoAjuste()">
+                  @if (formularioAjuste.controls.esIncremento.value) {
+                    <option value="adquisicion">Adquisición de piezas nuevas</option>
+                  } @else {
+                    <option value="perdida">Pérdida</option>
+                    <option value="deterioro">Baja por deterioro</option>
+                  }
+                </select>
+              </label>
+            </div>
+            @if (errorAjuste()) {
+              <p class="catalog-filter-error" role="alert">{{ errorAjuste() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalAjuste()"
+                [disabled]="guardandoAjuste()"
+              >
+                Cancelar
+              </button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoAjuste()"
+              >
+                {{ guardandoAjuste() ? 'Guardando…' : 'Guardar ajuste' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
+
+    @if (mostrarModalMantenimiento()) {
+      <div class="article-modal-overlay is-open">
+        <button
+          class="article-modal-backdrop"
+          type="button"
+          aria-label="Cerrar registro de mantenimiento"
+          (click)="cerrarModalMantenimiento()"
+          [disabled]="guardandoMantenimiento()"
+        ></button>
+        <section class="article-dialog" role="dialog" aria-modal="true" aria-labelledby="maintenance-dialog-title">
+          <button
+            class="article-dialog-close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="cerrarModalMantenimiento()"
+            [disabled]="guardandoMantenimiento()"
+          >×</button>
+          <p class="eyebrow">INVENTARIO</p>
+          <h2 id="maintenance-dialog-title">Registrar mantenimiento</h2>
+          <p class="article-dialog-subtitle">Programa el mantenimiento de {{ articuloActual.nombre }}.</p>
+          <form [formGroup]="formularioMantenimiento" (ngSubmit)="guardarMantenimiento(articuloActual)" novalidate>
+            <div class="article-maintenance-period">
+              <label class="article-field">
+                <span>Unidades</span>
+                <input
+                  type="number"
+                  formControlName="cantidad"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.cantidad.touched && formularioMantenimiento.controls.cantidad.invalid) {
+                  <small class="catalog-filter-error" role="alert">
+                    @if (formularioMantenimiento.controls.cantidad.hasError('required')) {
+                      Indica cuántas piezas entrarán a mantenimiento.
+                    } @else if (formularioMantenimiento.controls.cantidad.hasError('min')) {
+                      La cantidad debe ser mayor que cero.
+                    } @else {
+                      La cantidad debe ser un número entero.
+                    }
+                  </small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Motivo</span>
+                <select formControlName="motivo" [disabled]="guardandoMantenimiento()">
+                  <option value="reparacion">Reparación</option>
+                  <option value="limpieza">Limpieza</option>
+                </select>
+              </label>
+              <label class="article-field">
+                <span>Fecha de inicio</span>
+                <input
+                  type="date"
+                  formControlName="fechaInicio"
+                  [min]="fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaInicio.touched && formularioMantenimiento.controls.fechaInicio.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('fechaInicioNoFutura') && formularioMantenimiento.controls.fechaInicio.touched) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+              </label>
+              <label class="article-field">
+                <span>Fecha estimada de fin</span>
+                <input
+                  type="date"
+                  formControlName="fechaTermino"
+                  [min]="formularioMantenimiento.controls.fechaInicio.value || fechaMinimaMantenimiento"
+                  [disabled]="guardandoMantenimiento()"
+                />
+                @if (formularioMantenimiento.controls.fechaTermino.touched && formularioMantenimiento.controls.fechaTermino.invalid) {
+                  <small class="catalog-filter-error" role="alert">Selecciona una fecha futura.</small>
+                }
+                @if (formularioMantenimiento.hasError('rangoFechas') && formularioMantenimiento.controls.fechaTermino.touched) {
+                  <small class="catalog-filter-error" role="alert">La fecha de término debe ser posterior al inicio.</small>
+                }
+              </label>
+            </div>
+            @if (errorMantenimiento()) {
+              <p class="catalog-filter-error" role="alert">{{ errorMantenimiento() }}</p>
+            }
+            <div class="article-dialog-actions">
+              <button
+                class="article-dialog-button"
+                type="button"
+                (click)="cerrarModalMantenimiento()"
+                [disabled]="guardandoMantenimiento()"
+              >Cancelar</button>
+              <button
+                class="article-dialog-button article-dialog-confirm"
+                type="submit"
+                [disabled]="guardandoMantenimiento()"
+              >
+                {{ guardandoMantenimiento() ? 'Guardando…' : 'Guardar mantenimiento' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
+  } @else if (noEncontrado()) {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="panel article-editor-panel article-not-found-panel">
+      <div class="article-not-found-content">
+        <h1>Artículo no encontrado</h1>
+        <p>{{ error() || 'No encontramos el artículo solicitado en el catálogo.' }}</p>
+        <a class="article-primary-button" routerLink="/articulos">Regresar al catálogo</a>
+      </div>
+    </section>
+  } @else {
+    <a class="article-back-link" routerLink="/articulos">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5M5 8h9" /></svg>
+      Volver al catálogo
+    </a>
+    <section class="panel article-editor-panel">
+      <div class="article-form-fields article-field-full">
+        <h1>No pudimos cargar el artículo</h1>
+        <p role="alert">{{ error() || 'Ocurrió un error al consultar el artículo.' }}</p>
+        <button class="article-primary-button" type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    </section>
+  }
+</main>

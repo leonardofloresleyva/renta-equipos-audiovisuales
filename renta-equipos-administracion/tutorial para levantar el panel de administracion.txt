@@ -1,0 +1,26 @@
+Siga los siguientes pasos para levantar el servidor de administración:
+
+Antes de seguir los siguientes pasos, asegúrese de tener instalado como mínimo MySQL 8.0, Node.js 22.18, Angular CLI 22 y Nest CLI 11
+
+------------------------------
+PRIMERA PARTE: LEVANTAR LA API
+------------------------------
+
+1.- Asegurarse de que la base de datos "renta-equipos" exista en su base de datos MySQL (crearla en caso contrario).
+2.- Después de ubicarse en el directorio raíz del proyecto, ejecutar "cd ./renta-equipos-dominio" para entrar al directorio de la API.
+3.- Ejecutar "cp .env.ejemplo .env" para crear el archivo .env a partir del archivo de ejemplo.
+4.- Ejecutar "npm install" para instalar las dependencias del proyecto.
+5.- Editar el archivo .env con las credenciales de tu base de datos y una llave secreta de JWT.
+6.- Ejecuta "npx prisma migrate dev" para aplicar las migraciones que crearán o actualizarán las tablas.
+7.- Opcionalmente, ejecute "npx prisma db seed" para cargar datos de ejemplo en la base de datos (puede explorar el archivo "prisma/seed.ts" para inspeccionar las entidades cargadas). ADVERTENCIA: ejecutar este comando elimina toda la información previa de la base de datos.
+8.- Ejecute "npm run start:dev" para iniciar la API. La misma estará disponible, por defecto, en http://localhost:3000 y su documentación estará disponible en http://localhost:3000/docs.
+
+--------------------------------------------------
+SEGUNDA PARTE: LEVANTAR EL PANEL DE ADMINISTRACIÓN
+--------------------------------------------------
+
+1.- Después de ubicarse en la raíz del proyecto, ejecutar "cd ./renta-equipos-administracion" para ubicarse en el proyecto del panel de administración.
+2.- Ejecutar "npm install" para instalar las dependencias del proyecto.
+3.- Ejecutar "ng serve" para iniciar el proyecto. El mismo estará disponible en la ruta http://localhost:4200".
+
+Igualmente, estos pasos están disponibles en el archivo README.md del directorio del frontend.

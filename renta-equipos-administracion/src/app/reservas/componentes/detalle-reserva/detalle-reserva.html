@@ -1,0 +1,125 @@
+@if (reserva(); as r) {
+  <div class="reservation-detail-heading">
+    <div>
+      <p class="eyebrow">RESERVA SELECCIONADA</p>
+      <div class="detail-title-line">
+        <h2 id="reservation-detail-title">Detalle</h2>
+        <span class="reservation-id">#{{ r.folio }}</span>
+      </div>
+    </div>
+    <div class="reservation-detail-actions">
+      <span [class]="'reservation-status ' + claseEstado(r.estado)">
+        {{ etiquetaEstado(r.estado) }}
+      </span>
+      @if (r.estado === 'apartada') {
+        <button
+          type="button"
+          class="cancel-reservation-link"
+          [disabled]="!puedeCancelar() || cancelando()"
+          [title]="puedeCancelar()
+            ? 'Cancelar esta reserva'
+            : 'La reserva no tiene una solicitud de cancelación pendiente y su fecha de entrega aún no ha pasado.'"
+          (click)="cancelar.emit()"
+        >
+          Cancelar reserva
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="reservation-facts">
+    <div class="reservation-fact">
+      <span>PERÍODO DE RENTA</span>
+      <strong>
+        {{ formatearFecha(r.fechaEntrega) }} – {{ formatearFecha(r.fechaRecoleccion) }}
+      </strong>
+    </div>
+    <div class="reservation-fact">
+      <span>FECHA DE CREACIÓN</span>
+      <strong>{{ formatearFechaHora(r.creadoEn) }}</strong>
+    </div>
+    <div class="reservation-fact">
+      <span>DIRECCIÓN DE ENTREGA</span>
+      <strong>{{ r.calle }} {{ r.numero }}, {{ r.colonia }}</strong>
+    </div>
+    <div class="reservation-fact">
+      <span>ARTÍCULOS / PIEZAS</span>
+      <strong>{{ cantidadArticulos() }} artículos · {{ cantidadPiezas() }} piezas</strong>
+    </div>
+  </div>
+
+  @if (cliente(); as c) {
+    <div class="reservation-client">
+      <span>CLIENTE</span>
+      <strong>{{ c.nombre }}</strong>
+      <p>{{ c.correo }} · {{ c.telefono }}</p>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="catalog-empty-state" role="status">Cargando detalle…</p>
+  } @else if (errorDetalle()) {
+    <div class="catalog-empty-state" role="alert">
+      <p>{{ errorDetalle() }}</p>
+      <button class="article-primary-button" type="button" (click)="reintentar.emit()">
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    <section class="reservation-articles" aria-labelledby="reservation-articles-title">
+      <div class="reservation-articles-heading">
+        <div>
+          <h3 id="reservation-articles-title">Artículos de la reserva</h3>
+          <p>Equipo incluido en esta renta</p>
+        </div>
+        <span>{{ cantidadArticulos() }} artículos</span>
+      </div>
+      <div class="reservation-articles-list">
+        @if (articulos().length === 0) {
+          <p class="catalog-empty-state">Esta reserva no tiene artículos registrados.</p>
+        } @else {
+          @for (articulo of articulos(); track articulo.id) {
+            <article class="reservation-article">
+              <div class="article-thumbnail">
+                @if (imagenArticulo(articulo); as imagen) {
+                  <img [src]="imagen" [alt]="articuloDe(articulo)?.nombre ?? 'Artículo'" />
+                } @else {
+                  <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="10" y="19" width="44" height="32" rx="7" />
+                    <path d="m18 19 4-7h17l5 7" />
+                    <circle cx="33" cy="35" r="10" />
+                    <circle cx="33" cy="35" r="5" />
+                  </svg>
+                }
+              </div>
+              <div class="reservation-article-info">
+                <h4>{{ articuloDe(articulo)?.nombre ?? ('Artículo #' + articulo.articuloId) }}</h4>
+                <p>{{ articuloDe(articulo)?.descripcion ?? 'Artículo de la reserva' }}</p>
+                <span>
+                  {{ articulo.cantidad }} {{ articulo.cantidad === 1 ? 'pieza' : 'piezas' }}
+                  · {{ dias() }} {{ dias() === 1 ? 'día' : 'días' }}
+                </span>
+              </div>
+              <strong class="reservation-article-price">{{ formatearMoneda(precioLinea(articulo)) }}</strong>
+            </article>
+          }
+        }
+      </div>
+    </section>
+
+    <div class="reservation-total">
+      <div class="reservation-cost-breakdown">
+        <span>Monto de artículos <strong>{{ formatearMoneda(montoArticulos()) }}</strong></span>
+        <span>Garantía <strong>{{ formatearMoneda(montoGarantia()) }}</strong></span>
+      </div>
+      <div class="reservation-total-amount">
+        <span>Total de la reserva</span>
+        <strong>{{ formatearMoneda(montoTotal()) }}<span> MXN</span></strong>
+      </div>
+    </div>
+  }
+} @else if (cargando()) {
+  <p class="catalog-empty-state" role="status">Cargando reserva…</p>
+} @else {
+  <p class="catalog-empty-state">Selecciona una reserva para ver su detalle.</p>
+}
